@@ -11,7 +11,7 @@
 <!-- 공통 디자인 (전체 디자인 담당) -->
 <link rel="stylesheet" href="../assets/style.css?v=3">
 <!-- 이 카테고리만의 디자인 -->
-<link rel="stylesheet" href="page.css?v=5">
+<link rel="stylesheet" href="page.css?v=6">
 </head>
 <body>
 <header class="top">
@@ -29,7 +29,7 @@
     <button class="tab" type="button" role="tab" data-ver="draft">✏️ 초안 <small>혼자 먼저 써 보기</small></button>
     <button class="tab" type="button" role="tab" data-ver="final">🤝 최종안 <small>탐구버디와 함께 고치기</small></button>
     <button class="btn ghost small" type="button" id="g-copy" hidden>📥 초안 내용 불러오기</button>
-    <span class="save-st" id="save-st"></span>
+    <span class="save-top"><span class="save-st" id="save-st"></span><button class="btn" type="button" data-save>💾 임시저장</button><a class="btn ghost" href="../results/index.html" style="text-decoration:none">결과 정리로 넘어가기 →</a></span>
   </div>
   <div class="tip" id="ver-tip"></div>
 </div>
@@ -209,7 +209,6 @@
     <a class="btn ghost" href="../results/index.html" style="text-decoration:none">결과 정리하러 가기 →</a>
   </div>
 </form>
-<button class="btn save-fab no-print" type="button" data-save aria-label="임시저장">💾 임시저장</button>
 <!-- ===== 여기까지 이 페이지 내용 ===== -->
 </main>
 <footer class="foot">💛 이지쌤의 이지한 과학 💛 · 적은 내용은 이 기기의 브라우저에 저장돼요</footer>
