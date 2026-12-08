@@ -1,0 +1,153 @@
+// 📮 제출·피드백 공통 (제출과 피드백 쓰레드 담당)
+// 탐구 설계(design)와 결과 정리(results)에서 "선생님께 제출"한 내용을 어떻게 모으고 보여 줄지 정해요.
+// 학생 화면(review/submit.js)과 선생님 화면(review/teacher.js)이 같이 써요.
+//
+// Firestore 문서: submissions/{uid}_{page}
+//   { uid, sid, name, year, page, json(제출본), prevJson(바로 전 제출본), count(제출 횟수),
+//     status: "submitted" | "resubmitted" | "feedback", submittedAt,
+//     feedback: { overall: "전체 피드백", fields: { 칸 이름: "칸별 피드백" } }, feedbackAt, seen(학생이 피드백 확인함) }
+(function () {
+  var SDK = "https://www.gstatic.com/firebasejs/13.4.0/";
+  function t(x) { return String(x == null ? "" : x).trim(); }
+  function lines(x) { return esc(t(x)).replace(/\n/g, "<br>"); }
+
+  // ---------- 지금 이 기기에 적힌 내용 모으기 (store = 공통 저장 도우미) ----------
+  var COLLECT = {
+    design: function () {
+      return { draft: store.get("design:draft", {}), final: store.get("design:final", {}) };
+    },
+    results: function () {
+      return {
+        info: store.get("form:results", {}),
+        obs: store.get("form:results-obs", {}),
+        text: store.get("form:results-text", {}),
+        rows: store.get("rows", []).map(function (r) { return { v: r }; }),
+        trials: store.get("trials", 3),
+        match: store.get("match", "")
+      };
+    }
+  };
+
+  // ---------- 칸 목록: key = 피드백 이름, show = 선생님이 보는 글, go = 학생 화면에서 그 칸 ----------
+  var DESIGN = [
+    { key: "topic", label: "탐구 No. · 날짜 · 주제", go: "#design [name=topic]", show: function (d) {
+      return [t(d.no) && "No. " + esc(t(d.no)), t(d.date) && esc(t(d.date)), t(d.topic) && "<b>" + esc(t(d.topic)) + "</b>"].filter(Boolean).join(" · "); } },
+    { key: "question", label: "1. 탐구 질문", go: "#design [name=question]", show: function (d) { return lines(d.question); } },
+    { key: "iv", label: "2. 조작 변인", go: "#design [name=ivTerm]", show: function (d) {
+      return row3("과학 용어", d.ivTerm, "도구", d.ivTool, "단위", d.ivUnit); } },
+    { key: "iv1", label: "구체화1 (무엇을 어떻게?)", go: "#design [name=iv1]", show: function (d) { return lines(d.iv1); } },
+    { key: "iv2", label: "구체화2 (숫자 정하기)", go: "#design [name=iv2]", show: function (d) { return lines(d.iv2); } },
+    { key: "iv3", label: "구체화3 (어떻게 바꿀까?)", go: "#design [name=iv3]", show: function (d) { return lines(d.iv3); } },
+    { key: "dv", label: "2. 종속 변인", go: "#design [name=dvTerm]", show: function (d) {
+      return row3("무엇을", d.dvTerm, "도구", d.dvTool, "단위", d.dvUnit) + (t(d.dvHow) ? "<br><small>측정 방법:</small> " + lines(d.dvHow) : ""); } },
+    { key: "cv", label: "3. 통제 변인", go: "#design [name=cv1]", show: function (d) {
+      var a = [1, 2, 3, 4, 5, 6].map(function (i) { return t(d["cv" + i]); }).filter(Boolean);
+      return a.length ? "<ol>" + a.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>" : ""; } },
+    { key: "materials", label: "4. 준비물", go: "#design [name=materials]", show: function (d) { return lines(d.materials); } },
+    { key: "steps", label: "4. 실험 과정", go: "#proc textarea", show: function (d) {
+      var a = (d.steps || []).map(t).filter(Boolean);
+      return (a.length ? "<ol>" + a.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>" : "") +
+        (t(d.reps) ? "<small>조건마다 " + esc(t(d.reps)) + "회 반복</small>" : ""); } },
+    { key: "safety", label: "안전 수칙", go: "#design [name=safetyEtc]", show: function (d) {
+      var name = { s1: "보안경", s2: "장갑", s3: "불·뜨거운 것", s4: "전선 합선", s5: "약품 맛·냄새", s6: "정리하기" };
+      var a = (d.safe || []).map(function (s) { return name[s] || s; });
+      if (t(d.safetyEtc)) a.push(t(d.safetyEtc));
+      return esc(a.join(", ")); } }
+  ];
+  function row3(a, av, b, bv, c, cv) {
+    return [[a, av], [b, bv], [c, cv]].filter(function (p) { return t(p[1]); })
+      .map(function (p) { return "<small>" + p[0] + ":</small> " + esc(t(p[1])); }).join(" · ");
+  }
+  function num(v) { return parseFloat(String(v).replace(",", ".")); }
+  function tableHtml(d) {
+    var n = +d.trials || 3, rows = (d.rows || []).map(function (r) { return r && r.v ? r.v : r || []; })
+      .filter(function (r) { return r.some(function (x) { return t(x); }); });
+    if (!rows.length) return "";
+    var h = '<table class="data rv-table"><thead><tr><th>' + esc(t((d.info || {}).xname) || "조건") + "</th>";
+    for (var i = 1; i <= n; i++) h += "<th>" + i + "회</th>";
+    h += "<th>평균</th></tr></thead><tbody>";
+    rows.forEach(function (r) {
+      var vals = r.slice(1, n + 1).map(num).filter(function (v) { return !isNaN(v); });
+      var avg = vals.length ? Math.round(vals.reduce(function (a, b) { return a + b; }, 0) / vals.length * 100) / 100 : "-";
+      h += "<tr><td>" + esc(r[0]) + "</td>";
+      for (var j = 1; j <= n; j++) h += "<td>" + esc(r[j] == null ? "" : r[j]) + "</td>";
+      h += "<td><b>" + avg + "</b></td></tr>";
+    });
+    return h + "</tbody></table>" + (t((d.info || {}).yname) ? "<small>잰 것: " + esc(t(d.info.yname)) + "</small>" : "");
+  }
+  var RESULTS = [
+    { key: "title", label: "① 탐구 질문 · 실험한 날", go: "#r-title", show: function (d) {
+      var i = d.info || {}; return lines(i.title) + (t(i.date) ? " <small>(" + esc(t(i.date)) + ")</small>" : ""); } },
+    { key: "hypothesis", label: "① 나의 가설", go: "#r-hypo", show: function (d) { return lines((d.info || {}).hypothesis); } },
+    { key: "vars", label: "① 변인", go: "#r-x", show: function (d) {
+      var i = d.info || {}; return row3("다르게 한 것", i.xname, "잰 것", i.yname, "같게 한 것", i.cv); } },
+    { key: "table", label: "② 측정 결과 표", go: "#r-body input", show: tableHtml },
+    { key: "observe", label: "④ 숫자로 잴 수 없는 것", go: "#r-obs", show: function (d) { return lines((d.obs || {}).observe); } },
+    { key: "odd", label: "④ 예상과 다르게 일어난 일", go: "#r-odd", show: function (d) { return lines((d.obs || {}).odd); } },
+    { key: "found", label: "⑤ 결과에서 알게 된 것", go: "#r-what", show: function (d) { return lines((d.text || {}).found); } },
+    { key: "match", label: "⑤ 가설과 비교", go: "#m1", show: function (d) { return esc(t(d.match)); } },
+    { key: "conclusion", label: "⑤ 결론", go: "#r-con", show: function (d) { return lines((d.text || {}).conclusion); } },
+    { key: "improve", label: "⑤ 아쉬운 점", go: "#r-err", show: function (d) { return lines((d.text || {}).improve); } },
+    { key: "next", label: "⑤ 더 궁금해진 것", go: "#r-next", show: function (d) { return lines((d.text || {}).next); } },
+    { key: "feeling", label: "⑤ 느낀 점", go: "#r-feel", show: function (d) { return lines((d.text || {}).feeling); } }
+  ];
+
+  // 칸 목록을 [{fkey(피드백 이름), label, part(초안/최종안), html, go}] 로 펼쳐요
+  function sections(page, data) {
+    data = data || {};
+    if (page === "design") {
+      var out = [];
+      [["draft", "초안"], ["final", "최종안"]].forEach(function (v) {
+        DESIGN.forEach(function (f) {
+          out.push({ fkey: v[0] + "." + f.key, ver: v[0], part: v[1], label: f.label, html: f.show(data[v[0]] || {}), go: f.go });
+        });
+      });
+      return out;
+    }
+    return RESULTS.map(function (f) { return { fkey: f.key, label: f.label, html: f.show(data), go: f.go }; });
+  }
+  function hasContent(page, data) {
+    return sections(page, data).some(function (s) { return String(s.html).replace(/<[^>]*>/g, "").trim(); });
+  }
+
+  var STATUS = {
+    none: ["rv-st-none", "✏️ 아직 제출 전"],
+    submitted: ["rv-st-sub", "📮 제출함 · 선생님 확인 중"],
+    resubmitted: ["rv-st-re", "🔁 다시 제출함 · 선생님 확인 중"],
+    feedback: ["rv-st-fb", "💬 피드백 왔어요"]
+  };
+  var PAGE_NAME = { design: "📝 탐구 설계", results: "📊 탐구 결과 정리" };
+
+  function when(ts) {
+    var ms = ts && ts.toMillis ? ts.toMillis() : +ts || 0;
+    if (!ms) return "";
+    var d = new Date(ms), now = new Date();
+    var tm = d.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" });
+    return d.toDateString() === now.toDateString() ? "오늘 " + tm : (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + tm;
+  }
+
+  // 로그인과 Firestore 준비: { fs, db, user, profile, admin }
+  var readyP = null;
+  function ready() {
+    if (readyP) return readyP;
+    readyP = new Promise(function (res) {
+      (function wait(n) {
+        if (window.siteAuth && window.siteAuth.ready) res(window.siteAuth.ready);
+        else if (n > 0) setTimeout(function () { wait(n - 1); }, 200);
+      })(100);
+    }).then(function (a) {
+      return import(SDK + "firebase-firestore.js").then(function (fs) {
+        var db = fs.getFirestore(a.app);
+        return fs.getDoc(fs.doc(db, "admins", a.user.uid)).then(function (s) { return s.exists(); }, function () { return false; })
+          .then(function (admin) { return { fs: fs, db: db, user: a.user, profile: a.profile, admin: admin }; });
+      });
+    });
+    return readyP;
+  }
+
+  window.scienceReview = {
+    collect: function (page) { return COLLECT[page](); },
+    sections: sections, hasContent: hasContent, STATUS: STATUS, PAGE_NAME: PAGE_NAME, when: when, ready: ready,
+    docId: function (uid, page) { return uid + "_" + page; }
+  };
+})();
