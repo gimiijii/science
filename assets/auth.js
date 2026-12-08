@@ -165,7 +165,7 @@
   }
 
   // ---------- 계정에 임시저장: window.scienceCloud ----------
-  // users/{uid}/saves/{key} 문서 하나에 { json: "...", time: 숫자 } 로 저장해요. (Firestore는 배열 속 배열을 못 담아서 글자로 바꿔 저장)
+  // users/{uid}/saves/{key} 문서 하나에 { json: "...", time: 숫자, savedAt: 콘솔에서 날짜로 보이는 저장 시각, sid, name, year, page } 로 저장해요. (Firestore는 배열 속 배열을 못 담아서 글자로 바꿔 저장)
   var cloudUser = null, listeners = [];
   window.scienceCloud = {
     user: function () { return cloudUser; },
@@ -174,7 +174,7 @@
       var json = JSON.stringify(data);
       if (json.length > 900000) return Promise.reject(new Error("너무 커서 계정에 저장할 수 없어요"));
       return firestore().then(function (F) {
-        return F.fs.setDoc(F.fs.doc(F.db, "users", cloudUser.uid, "saves", key), { json: json, time: Date.now() });
+        return F.fs.setDoc(F.fs.doc(F.db, "users", cloudUser.uid, "saves", key), { json: json, time: Date.now(), savedAt: F.fs.serverTimestamp(), sid: cloudUser.sid, name: cloudUser.name, year: cloudUser.year || 0, page: key });
       });
     },
     load: function (key) {
