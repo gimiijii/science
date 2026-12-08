@@ -282,7 +282,7 @@
     store.set("results:savedAt", at); store.set("results:savedWhere", "local");
     if (!cloud) { showSaved(); toast("이 기기에 임시저장했어요 💾"); return; }
     $("r-save").disabled = $("r-save-fab").disabled = true;
-    cloud.fs.setDoc(cloud.ref, { at: at, data: JSON.parse(JSON.stringify(data)) }).then(function () {
+    cloud.save({ at: at, data: JSON.parse(JSON.stringify(data)) }).then(function () {
       store.set("results:savedWhere", "cloud"); showSaved(); toast("내 계정에 임시저장했어요 ☁️");
     }).catch(function (e) {
       console.warn(e); showSaved(); toast("계정 저장은 실패했지만 이 기기에는 저장했어요");
@@ -294,30 +294,48 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(); }
   });
 
-  function connect(a) {
-    if (!a || !a.app || !a.user) { cloud = null; showSaved(); return; }
+  // 계정 저장: 공통 assets/auth.js의 window.scienceCloud(users/{uid}/saves/results)를 먼저 쓰고,
+  // 없으면 window.siteAuth로 직접 Firestore(saves/{uid}/pages/results)에 저장해요.
+  function offer(v) {
+    if (!v || !v.at || v.at <= store.get("results:savedAt", 0) || store.get("results:skipAt", 0) === v.at) { $("r-cloud").hidden = true; return; }
+    $("r-cloud-msg").textContent = "☁️ 내 계정에 " + when(v.at) + "에 임시저장한 내용이 있어요. 불러올까요?";
+    $("r-cloud").hidden = false;
+    $("r-cloud-load").onclick = function () {
+      store.set("results:savedAt", v.at); store.set("results:savedWhere", "cloud"); restore(v.data);
+    };
+    $("r-cloud-skip").onclick = function () { store.set("results:skipAt", v.at); $("r-cloud").hidden = true; };
+  }
+  function ready(c) {
+    cloud = c; showSaved();
+    if (c) c.load().then(offer).catch(function (e) { console.warn(e); });
+    else $("r-cloud").hidden = true;
+  }
+  function viaScienceCloud() {
+    var sc = window.scienceCloud;
+    if (!sc || !sc.user) return false;
+    ready(sc.user() ? { save: function (o) { return sc.save("results", o); }, load: function () { return sc.load("results"); } } : null);
+    return true;
+  }
+  function viaSiteAuth(a) {
+    if (viaScienceCloud()) return;
+    if (!a || !a.app || !a.user) { ready(null); return; }
     import(SDK + "firebase-firestore.js").then(function (fs) {
       var ref = fs.doc(fs.getFirestore(a.app), "saves", a.user.uid, "pages", "results");
-      cloud = { fs: fs, ref: ref }; showSaved();
-      return fs.getDoc(ref).then(function (snap) {
-        if (!snap.exists()) return;
-        var v = snap.data(), mine = store.get("results:savedAt", 0);
-        if (!v || !v.at || v.at <= mine || store.get("results:skipAt", 0) === v.at) return;
-        $("r-cloud-msg").textContent = "☁️ 내 계정에 " + when(v.at) + "에 임시저장한 내용이 있어요. 불러올까요?";
-        $("r-cloud").hidden = false;
-        $("r-cloud-load").onclick = function () {
-          store.set("results:savedAt", v.at); store.set("results:savedWhere", "cloud"); restore(v.data);
-        };
-        $("r-cloud-skip").onclick = function () { store.set("results:skipAt", v.at); $("r-cloud").hidden = true; };
+      ready({
+        save: function (o) { return fs.setDoc(ref, o); },
+        load: function () { return fs.getDoc(ref).then(function (s) { return s.exists() ? s.data() : null; }); }
       });
-    }).catch(function (e) { console.warn(e); cloud = null; showSaved(); });
+    }).catch(function (e) { console.warn(e); ready(null); });
   }
-  function waitAuth(n) {
-    if (window.siteAuth && window.siteAuth.ready) { window.siteAuth.ready.then(connect, function () { connect(null); }); return; }
-    if (n > 0) setTimeout(function () { waitAuth(n - 1); }, 300);
+  function hook() {
+    if (viaScienceCloud()) return;
+    if (window.siteAuth && window.siteAuth.ready) window.siteAuth.ready.then(viaSiteAuth, function () { ready(null); });
   }
-  waitAuth(20);
-  document.addEventListener("science:auth", function () { if (window.siteAuth && window.siteAuth.ready) window.siteAuth.ready.then(connect); });
+  document.addEventListener("science:auth", hook);
+  (function wait(n) {
+    if (window.scienceCloud || (window.siteAuth && window.siteAuth.ready)) { hook(); return; }
+    if (n > 0) setTimeout(function () { wait(n - 1); }, 300);
+  })(30);
   showSaved();
 
   drawTable(); drawChart(); check();
