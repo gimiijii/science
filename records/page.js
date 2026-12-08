@@ -1,56 +1,61 @@
 // 😣 불편함 기록소: 우리 반 모두가 같이 보는 불편함 게시판
-// 글은 Firebase(Cloud Firestore)의 "discomforts" 모음에 저장돼요.
-// FIREBASE_CONFIG가 비어 있으면 이 기기에만 저장하는 연습 모드로 돌아가요.
+// - 로그인은 사이트 공통 ../assets/auth.js 가 해요. 여기서는 window.siteAuth.ready 로
+//   { app, user, profile: { sid, name } } 를 받아서 Firestore(같은 Firebase 앱)를 써요.
+// - 글은 Cloud Firestore "discomforts" {sid, name, title, place, level, why, likes, time}.
+// - 글은 학번에 묶여 있어서, 계정을 지우고 같은 학번으로 다시 가입해도 예전 글을 지울 수 있어요.
+// - 선생님(관리자, Firestore admins/{uid} 문서가 있는 계정)은 모든 글을 지울 수 있어요.
+// - 누가 무엇을 할 수 있는지는 Firestore 보안 규칙이 정해요.
+// - window.siteAuth 가 없으면(로그인 파일이 아직 없을 때) 이 기기에만 저장하는 연습 모드예요.
 (function () {
-  // 웹 앱 공개 설정값이에요(비밀번호 아님). 누가 무엇을 쓸 수 있는지는 Firestore 보안 규칙이 정해요.
-  var FIREBASE_CONFIG = {
-    apiKey: "AIzaSyAMXMKt9ocsKv5-L7kiUWZU_OrQulLSz0w",
-    authDomain: "gimiijii-science.firebaseapp.com",
-    projectId: "gimiijii-science",
-    storageBucket: "gimiijii-science.firebasestorage.app",
-    messagingSenderId: "676951362180",
-    appId: "1:676951362180:web:213cb8220d622a29f690d1"
-  };
   var SDK = "https://www.gstatic.com/firebasejs/13.4.0/";
-  var COL = "discomforts";
 
   var $ = function (id) { return document.getElementById(id); };
   var form = $("rc-form"), list = $("rc-list"), status = $("rc-status");
   var filter = $("rc-filter"), sort = $("rc-sort");
+  var app = $("rc-app");
   var faces = { 1: "😐", 2: "😣", 3: "😫" };
   var items = [];
   var liked = store.get("records:liked", {});
-  var mine = store.get("records:mine", {});
   var db = null, fs = null;
+  var me = null; // { sid, name, admin }
 
-  // ---------- 이름 기억하기 ----------
-  $("rc-name").value = store.get("records:name", "");
-
-  // ---------- 저장소 연결 ----------
   function setStatus(msg, warn) { status.textContent = msg; status.classList.toggle("warn", !!warn); }
 
+  // ---------- 연습 모드 (로그인 없음) ----------
   function startLocal() {
-    setStatus("🐣 아직 반 게시판이 연결되지 않아서, 지금은 이 기기에만 저장돼요.", true);
+    app.hidden = false;
+    me = { sid: "", name: "나", admin: true };
+    $("rc-me").textContent = "연습 모드예요.";
+    setStatus("🐣 아직 로그인이 연결되지 않아서, 지금은 이 기기에만 저장돼요.", true);
     items = store.get("records:local", []);
     draw();
   }
 
-  function startFirebase() {
+  // ---------- 로그인한 학생 ----------
+  function start(a) {
+    var profile = a.profile || {};
+    var sid = profile.sid || (a.user.email || "").split("@")[0];
+    me = { sid: sid, name: profile.name || "", admin: false };
+    app.hidden = false;
+    $("rc-me").innerHTML = "✏️ <b>" + esc(sid + " " + me.name) + "</b>(으)로 쓰고 있어요.";
     setStatus("게시판을 불러오는 중이에요…");
-    Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-firestore.js")]).then(function (m) {
-      fs = m[1];
-      db = fs.getFirestore(m[0].initializeApp(FIREBASE_CONFIG));
-      var q = fs.query(fs.collection(db, COL), fs.orderBy("time", "desc"), fs.limit(300));
+    import(SDK + "firebase-firestore.js").then(function (m) {
+      fs = m;
+      db = fs.getFirestore(a.app);
+      fs.getDoc(fs.doc(db, "admins", a.user.uid)).then(function (snap) {
+        if (snap.exists()) { me.admin = true; $("rc-me").innerHTML += " <span class=\"tag rc-mine\">선생님</span>"; draw(); }
+      }).catch(function () {});
+      var q = fs.query(fs.collection(db, "discomforts"), fs.orderBy("time", "desc"), fs.limit(300));
       fs.onSnapshot(q, function (snap) {
         items = snap.docs.map(function (d) {
           var v = d.data();
-          return { id: d.id, name: v.name || "", title: v.title || "", place: v.place || "기타", level: v.level || 2, why: v.why || "", likes: v.likes || 0, time: v.time ? v.time.toMillis() : Date.now(), hidden: !!v.hidden };
+          return { id: d.id, sid: v.sid || "", name: v.name || "", title: v.title || "", place: v.place || "기타", level: v.level || 2, why: v.why || "", likes: v.likes || 0, time: v.time ? v.time.toMillis() : Date.now(), hidden: !!v.hidden };
         }).filter(function (x) { return !x.hidden; });
         setStatus("");
         draw();
       }, function (err) {
         console.warn(err);
-        setStatus("😢 게시판을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.", true);
+        setStatus("😢 게시판을 불러오지 못했어요. 새로고침해 주세요.", true);
       });
     }).catch(function (err) {
       console.warn(err);
@@ -63,6 +68,7 @@
     var d = new Date(t);
     return (d.getMonth() + 1) + "월 " + d.getDate() + "일";
   }
+  function isMine(d) { return !!me && (db ? d.sid === me.sid : true); }
   function draw() {
     var f = filter.value;
     var shown = items.filter(function (d) { return !f || d.place === f; });
@@ -73,15 +79,17 @@
       return;
     }
     list.innerHTML = shown.map(function (d) {
+      var mine = isMine(d);
       return '<article class="note">' +
         "<h3>" + (faces[d.level] || "😣") + " " + esc(d.title) + "</h3>" +
         '<p class="meta"><span class="tag">' + esc(d.place) + "</span>" +
-        (mine[d.id] ? '<span class="tag rc-mine">내 글</span>' : "") +
-        '<span class="rc-who">' + esc(d.name || "익명") + "</span> · " + when(d.time) + "</p>" +
+        (mine ? '<span class="tag rc-mine">내 글</span>' : "") +
+        '<span class="rc-who">' + esc((d.sid ? d.sid + " " : "") + (d.name || "")) + "</span> · " + when(d.time) + "</p>" +
         (d.why ? "<p><b>왜?</b> " + esc(d.why) + "</p>" : "") +
         '<div class="rc-acts">' +
         '<button type="button" data-like="' + esc(d.id) + '" aria-pressed="' + (liked[d.id] ? "true" : "false") + '">🙋 나도! ' + (d.likes || 0) + "</button>" +
         '<button type="button" data-explore="' + esc(d.id) + '">🔍 탐구해 볼래</button>' +
+        (mine || (me && me.admin) ? '<button type="button" class="rc-del" data-del="' + esc(d.id) + '">🗑️ 지우기</button>' : "") +
         "</div></article>";
     }).join("");
   }
@@ -92,9 +100,11 @@
   // ---------- 글 올리기 ----------
   form.addEventListener("submit", function (e) {
     e.preventDefault();
+    if (!me) return;
     var fd = new FormData(form);
     var d = {
-      name: String(fd.get("name") || "").trim().slice(0, 20),
+      sid: me.sid,
+      name: me.name,
       title: String(fd.get("title") || "").trim().slice(0, 100),
       place: fd.get("place"),
       level: Number(fd.get("level")) || 2,
@@ -102,39 +112,45 @@
       likes: 0
     };
     if (!d.title) return;
-    store.set("records:name", d.name);
     var btn = $("rc-send"); btn.disabled = true;
-    function done(id) {
-      mine[id] = 1; store.set("records:mine", mine);
+    function done() {
       form.title.value = ""; form.why.value = "";
       btn.disabled = false; draw(); toast("올렸어요! 🐥");
     }
     if (!db) {
       d.id = "L" + Date.now(); d.time = Date.now();
-      items.unshift(d); store.set("records:local", items); done(d.id);
+      items.unshift(d); store.set("records:local", items); done();
       return;
     }
     d.time = fs.serverTimestamp();
-    fs.addDoc(fs.collection(db, COL), d).then(function (ref) { done(ref.id); }).catch(function (err) {
+    fs.addDoc(fs.collection(db, "discomforts"), d).then(done).catch(function (err) {
       console.warn(err); btn.disabled = false; toast("😢 올리지 못했어요. 다시 해 볼까요?");
     });
   });
 
-  // ---------- 나도! / 탐구해 볼래 ----------
+  // ---------- 나도! / 탐구해 볼래 / 지우기 ----------
   list.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     if (b.dataset.like) like(b.dataset.like);
     if (b.dataset.explore) openExplore(b.dataset.explore);
+    if (b.dataset.del) del(b.dataset.del);
   });
   function like(id) {
     if (liked[id]) { toast("이미 공감했어요 🙋"); return; }
     liked[id] = 1; store.set("records:liked", liked);
     var it = items.filter(function (x) { return x.id === id; })[0];
     if (!db) { if (it) it.likes = (it.likes || 0) + 1; store.set("records:local", items); draw(); return; }
-    fs.updateDoc(fs.doc(db, COL, id), { likes: fs.increment(1) }).catch(function (err) {
+    fs.updateDoc(fs.doc(db, "discomforts", id), { likes: fs.increment(1) }).catch(function (err) {
       console.warn(err); delete liked[id]; store.set("records:liked", liked); draw();
     });
     if (it) { it.likes = (it.likes || 0) + 1; draw(); }
+  }
+  function del(id) {
+    if (!confirm("이 글을 지울까요? 지우면 되돌릴 수 없어요.")) return;
+    if (!db) { items = items.filter(function (x) { return x.id !== id; }); store.set("records:local", items); draw(); return; }
+    fs.deleteDoc(fs.doc(db, "discomforts", id)).then(function () { toast("지웠어요 🗑️"); }).catch(function (err) {
+      console.warn(err); toast("😢 지우지 못했어요.");
+    });
   }
 
   // ---------- 탐구 질문 만들기 (선택) ----------
@@ -186,5 +202,12 @@
   }
   drawTopic();
 
-  if (FIREBASE_CONFIG) startFirebase(); else startLocal();
+  // auth.js 가 늦게 붙을 수도 있어서 잠깐 기다려요.
+  var tries = 0;
+  (function wait() {
+    if (window.siteAuth && window.siteAuth.ready) {
+      window.siteAuth.ready.then(start).catch(function (err) { console.warn(err); app.hidden = false; setStatus("😢 로그인 정보를 불러오지 못했어요. 새로고침해 주세요.", true); });
+    } else if (tries++ < 20) setTimeout(wait, 150);
+    else startLocal();
+  })();
 })();
