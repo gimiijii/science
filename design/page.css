@@ -63,7 +63,6 @@ details.hint div { background: #fffdf0; border: 2px solid var(--line); border-ra
   .page-head, .ex { display: none !important; }
   ::placeholder { color: transparent; }
   .print-only { display: block; font-family: var(--font); font-size: 1.3rem; margin: 0 0 8px; }
-  .step { padding-left: 46px; }
   textarea { min-height: 0 !important; resize: none; }
   .vcard { border: 1px solid #ccc; }
 }
@@ -73,3 +72,20 @@ details.hint div { background: #fffdf0; border: 2px solid var(--line); border-ra
 .save-st.dirty { color: #e8590c; }
 .save-fab { position: fixed; right: 18px; bottom: 18px; z-index: 6; font-size: 1.1rem; padding: 12px 20px; box-shadow: 0 5px 0 var(--sun-deep), 0 6px 16px rgba(168,111,0,.25); }
 @media print { .save-fab { display: none !important; } }
+
+/* 단계 번호: 제목 왼쪽 동그란 배지 */
+#design.steps { counter-reset: dstep; }
+#design .step { padding-left: 20px; counter-increment: dstep; }
+#design .step::before { content: none; }
+#design .step > h2 { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 2px dashed var(--line); }
+#design .step > h2::before {
+  content: counter(dstep); flex: none; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 1.45rem; line-height: 1;
+  background: var(--sun); border: 3px solid #fff; box-shadow: 0 0 0 3px var(--sun-deep), 0 4px 0 3px var(--sun-deep);
+  transform: rotate(-6deg);
+}
+#design .step:nth-of-type(even) > h2::before { transform: rotate(6deg); }
+#design .step > .ask { margin: -6px 0 12px; }
+@media print {
+  #design .step > h2::before { box-shadow: none; border: 2px solid #999; background: #fff; transform: none; width: 34px; height: 34px; font-size: 1.1rem; }
+}
