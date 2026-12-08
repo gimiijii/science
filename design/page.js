@@ -7,6 +7,12 @@
     draft: "✏️ 먼저 혼자 힘으로 끝까지 써 보세요. 틀려도 괜찮아요! 막히면 💡 힌트를 눌러 보세요.",
     final: "🤝 탐구버디와 초안을 같이 읽고 고쳐 써요. '초안 내용 불러오기'를 누르면 초안에서 시작할 수 있어요."
   };
+  // 학번·이름은 로그인 정보에서 가져와요
+  function me() {
+    var u = (window.scienceCloud && window.scienceCloud.user && window.scienceCloud.user()) || (window.siteAuth && window.siteAuth.who && window.siteAuth.who()) || {};
+    return { sid: String(u.sid || "").trim(), name: String(u.name || "").trim() };
+  }
+  function meText() { var m = me(); return [m.sid, m.name].filter(Boolean).join(" "); }
   var ver = store.get("design:ver", "draft");
   if (!VER_NAME[ver]) ver = "draft";
 
@@ -57,7 +63,7 @@
       question: t(d.question), hypothesis: "",
       iv: unit(d.ivTerm, d.ivUnit), dv: unit(d.dvTerm, d.dvUnit),
       cv: [1, 2, 3, 4, 5, 6].map(function (i) { return t(d["cv" + i]); }).filter(Boolean).join(", "),
-      name: [t(d.sid), t(d.name)].filter(Boolean).join(" "), date: t(d.date),
+      name: meText(), date: t(d.date),
       materials: t(d.materials),
       procedure: (d.steps || []).map(t).filter(Boolean).map(function (s, i) { return (i + 1) + ". " + s; }).join("\n")
     });
@@ -90,7 +96,7 @@
     });
     document.getElementById("g-copy").hidden = v !== "final";
     document.getElementById("ver-tip").textContent = VER_TIP[v];
-    document.getElementById("print-title").textContent = "탐구 설계하기 (" + VER_NAME[v] + ")";
+    document.getElementById("print-title").textContent = "탐구 설계하기 (" + VER_NAME[v] + ")" + (meText() ? " · " + meText() : "");
     fill(store.get("design:" + v, {}));
   }
 
@@ -197,7 +203,7 @@
     if (!res.xname) res.xname = t(f.ivTerm.value) + (t(f.ivUnit.value) ? "(" + t(f.ivUnit.value) + ")" : "");
     if (!res.yname) res.yname = t(f.dvTerm.value) + (t(f.dvUnit.value) ? "(" + t(f.dvUnit.value) + ")" : "");
     if (!res.cv) res.cv = [1, 2, 3, 4, 5, 6].map(function (i) { return t(f["cv" + i].value); }).filter(Boolean).join(", ");
-    if (!res.who) res.who = [t(f.sid.value), t(f.name.value)].filter(Boolean).join(" ");
+    if (!res.who) res.who = meText();
     store.set("form:results", res);
     toast("표를 보냈어요! 결과 정리 페이지에서 이어서 써요 📊");
   });
@@ -303,7 +309,7 @@
     var d = collect(), L = [];
     function v(x) { return String(x || "").trim() || "-"; }
     L.push("[탐구 설계하기 - " + VER_NAME[ver] + "]");
-    L.push("학번: " + v(d.sid) + " / 이름: " + v(d.name) + " / 탐구 No.: " + v(d.no) + " / 날짜: " + v(d.date));
+    L.push("학번: " + v(me().sid) + " / 이름: " + v(me().name) + " / 탐구 No.: " + v(d.no) + " / 날짜: " + v(d.date));
     L.push("탐구 주제: " + v(d.topic), "");
     L.push("1. 탐구 질문: " + v(d.question), "");
     L.push("2. 변인 정하기");
@@ -325,6 +331,10 @@
       navigator.clipboard.writeText(text).then(function () { toast("복사했어요! 원하는 곳에 붙여 넣으세요 📋"); }, fallback);
     } else fallback();
   });
+  window.addEventListener("beforeprint", function () {
+    document.getElementById("print-title").textContent = "탐구 설계하기 (" + VER_NAME[ver] + ")" + (meText() ? " · " + meText() : "");
+  });
+
   // ---------- 시작 ----------
   setVer(ver);
   // 불편함 기록소에서 넘어온 경우: 탐구 주제에 넣어 줘요
