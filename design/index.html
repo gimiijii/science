@@ -22,61 +22,192 @@
 </header>
 <main class="wrap">
 <!-- ===== 여기부터 이 페이지 내용 ===== -->
-<div class="page-head"><span class="icon" aria-hidden="true">📝</span><div><h1>탐구 설계</h1><p>순서대로 칸을 채우면 탐구 계획서가 완성돼요. 적는 내용은 자동으로 저장돼요.</p></div></div>
-<form class="steps" data-autosave="design" id="design" onsubmit="return false">
+<div class="page-head"><span class="icon" aria-hidden="true">📝</span><div><h1>탐구 설계</h1><p>1번부터 차례대로 채우면 탐구 계획서가 완성돼요. 적는 내용은 이 기기에 자동으로 저장돼요.</p></div></div>
+
+<div class="box no-print">
+  <div class="ver" role="tablist" aria-label="초안과 최종안">
+    <button class="tab" type="button" role="tab" data-ver="draft">✏️ 초안 <small>혼자 먼저 써 보기</small></button>
+    <button class="tab" type="button" role="tab" data-ver="final">🤝 최종안 <small>탐구버디와 함께 고치기</small></button>
+    <button class="btn ghost small" type="button" id="g-copy" hidden>📥 초안 내용 불러오기</button>
+  </div>
+  <div class="tip" id="ver-tip"></div>
+</div>
+
+<div class="progress no-print">
+  <div class="bar"><i id="p-bar"></i></div>
+  <div class="lbl"><span class="jump" id="p-jump"></span><span id="p-text"></span></div>
+</div>
+
+<form class="steps" id="design" onsubmit="return false" autocomplete="off">
+  <p class="print-only" id="print-title">탐구 설계하기</p>
   <div class="box">
-    <div class="grid2">
-      <div><label for="g-name">이름 / 모둠</label><input type="text" id="g-name" name="name" placeholder="예) 3모둠 김노랑, 이병아리"></div>
+    <div class="grid5">
+      <div><label for="g-sid">학번</label><input type="text" id="g-sid" name="sid" placeholder="예) 20315"></div>
+      <div><label for="g-name">이름</label><input type="text" id="g-name" name="name" placeholder="예) 김노랑"></div>
+      <div><label for="g-no">탐구 No.</label><input type="text" id="g-no" name="no" placeholder="예) 1"></div>
       <div><label for="g-date">날짜</label><input type="date" id="g-date" name="date"></div>
+      <div class="wide"><label for="g-topic">탐구 주제</label><input type="text" id="g-topic" name="topic" placeholder="예) 빛과 광합성"></div>
     </div>
   </div>
-  <div class="box step">
-    <h2>탐구 질문</h2>
-    <label for="g-q">무엇이 궁금한가요?</label>
-    <textarea id="g-q" name="question" placeholder="예) 우산 천의 종류에 따라 물이 맺히는 양이 달라질까?"></textarea>
-    <div class="tip">"~에 따라 ~은 어떻게 달라질까?" 모양으로 쓰면 실험하기 좋아요.</div>
-  </div>
-  <div class="box step">
-    <h2>가설</h2>
-    <label for="g-h">내 예상은?</label>
-    <textarea id="g-h" name="hypothesis" placeholder="예) 비닐 코팅된 천은 물이 덜 맺힐 것이다."></textarea>
-    <label for="g-hr">그렇게 생각한 까닭</label>
-    <textarea id="g-hr" name="reason"></textarea>
-  </div>
-  <div class="box step">
+
+  <!-- 1. 탐구 질문 -->
+  <section class="box step" id="st1">
+    <h2>탐구 질문 만들기</h2>
+    <p class="ask">무엇을 어떻게 바꾸면 무엇이 어떻게 될까?</p>
+    <div class="builder no-print">
+      <b>🧩 빈칸을 채우면 질문이 만들어져요</b>
+      <div class="sent">
+        <input type="text" name="qThing" aria-label="바꿀 것" placeholder="바꿀 것 (예: 전압)">
+        <span>을/를</span>
+        <select name="qDir" aria-label="어떻게">
+          <option value="">어떻게?</option>
+          <option>늘리면</option><option>줄이면</option>
+          <option>증가시키면</option><option>감소시키면</option>
+          <option>높이면</option><option>낮추면</option>
+          <option>세게 하면</option><option>약하게 하면</option>
+          <option>길게 하면</option><option>짧게 하면</option>
+        </select>
+        <input type="text" name="qResult" aria-label="달라지는 것" placeholder="달라지는 것 (예: 전류의 세기)">
+        <span>은/는 어떻게 될까?</span>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn small" type="button" id="q-make">⬇️ 아래 칸에 넣기</button><span class="ex inline">넣은 뒤에 자연스럽게 다듬어도 돼요.</span></div>
+    </div>
+    <label for="g-q">탐구 질문</label>
+    <textarea id="g-q" name="question" placeholder="예) 광원과 검정말 사이의 거리를 늘리면 1분 동안 나오는 기포 수는 어떻게 될까?"></textarea>
+    <ul class="check no-print" id="q-check">
+      <li data-k="dir">'어떻게'가 구체적이에요 (늘리면, 줄이면, 세지면, 약해지면 …)</li>
+      <li data-k="res">무엇이 달라지는지 들어 있어요</li>
+      <li data-k="mark">물음표(?)로 끝나는 질문이에요</li>
+    </ul>
+    <details class="hint"><summary>💡 질문이 잘 안 떠오르면?</summary><div>
+      ① 내가 <b>바꿀 수 있는 것</b>(전압, 온도, 거리, 양, 시간…)을 하나 골라요.<br>
+      ② 그걸 바꾸면 <b>달라질 것 같은 것</b>(빠르기, 밝기, 개수, 길이…)을 하나 골라요.<br>
+      ③ "①을 늘리면/줄이면 ②는 어떻게 될까?"로 이어 붙여요.<br>
+      예) 물의 온도를 높이면 설탕이 다 녹는 데 걸리는 시간은 어떻게 될까?
+    </div></details>
+  </section>
+
+  <!-- 2. 변인 정하기 -->
+  <section class="box step" id="st2">
     <h2>변인 정하기</h2>
-    <div class="var3">
-      <div class="v1"><label for="g-iv">🔧 다르게 할 것 <small>(조작 변인)</small></label><textarea id="g-iv" name="iv" placeholder="예) 천의 종류"></textarea></div>
-      <div class="v2"><label for="g-cv">🔒 똑같이 할 것 <small>(통제 변인)</small></label><textarea id="g-cv" name="cv" placeholder="예) 천의 크기, 뿌리는 물의 양, 기울기"></textarea></div>
-      <div class="v3"><label for="g-dv">📏 재어 볼 것 <small>(종속 변인)</small></label><textarea id="g-dv" name="dv" placeholder="예) 천에 남은 물의 무게(g)"></textarea></div>
+    <p class="ask">무엇을 바꾸고, 무엇을 측정할까?</p>
+
+    <div class="vcard iv">
+      <h3>🔧 변인1. 조작 변인 <small>내가 바꾸는 것</small></h3>
+      <div class="trio">
+        <div><label for="g-ivt">과학 용어</label><input type="text" id="g-ivt" name="ivTerm" placeholder="예) 전압"></div>
+        <div><label for="g-ivo">도구</label><input type="text" id="g-ivo" name="ivTool" placeholder="예) 1.5 V 건전지"></div>
+        <div><label for="g-ivu">단위 <small>(있으면)</small></label><input type="text" id="g-ivu" name="ivUnit" placeholder="예) V"></div>
+      </div>
+      <div class="spec">
+        <label for="g-iv1">구체화1. 탐구 질문의 '무엇을 어떻게?' 부분을 적어요
+          <span class="ex">예) 전압을 늘린다</span></label>
+        <input type="text" id="g-iv1" name="iv1">
+        <label for="g-iv2">구체화2. 단위가 있다면 숫자를 어떻게 정할까요?
+          <span class="ex">예) 전압을 늘린다면 0, 1.5, 3, 4.5 V / 저항을 줄인다면 3, 2, 1 Ω<br>👉 쉼표(,)로 나눠 쓰면 아래 결과 기록표에 저절로 들어가요.</span></label>
+        <input type="text" id="g-iv2" name="iv2">
+        <label for="g-iv3">구체화3. 어떤 도구(물체)를 어떻게 써서 바꿀까요?
+          <span class="ex">예) 1.5 V 건전지 개수를 늘려서 전압을 높인다. / 가열 장치로 가열해서 온도를 높인다.</span></label>
+        <textarea id="g-iv3" name="iv3" style="min-height:60px"></textarea>
+      </div>
     </div>
-    <div class="tip">다르게 할 것은 딱 한 가지! 나머지는 모두 똑같이 해야 공정한 실험이에요.</div>
-  </div>
-  <div class="box step">
-    <h2>준비물</h2>
-    <textarea id="g-mat" name="materials" placeholder="예) 천 3종류(10cm×10cm), 분무기, 전자저울, 집게"></textarea>
-  </div>
-  <div class="box step">
-    <h2>실험 과정</h2>
-    <textarea id="g-proc" name="procedure" style="min-height:140px" placeholder="1. 천의 무게를 잰다.&#10;2. 분무기로 물을 10번 뿌린다.&#10;3. 30초 기다린 뒤 다시 무게를 잰다.&#10;4. 3번씩 반복한다."></textarea>
-    <div class="tip">같은 실험을 3번 이상 반복하면 더 믿을 수 있는 결과가 나와요.</div>
-  </div>
-  <div class="box step">
-    <h2>안전 약속 ⚠️</h2>
+
+    <div class="vcard dv">
+      <h3>📏 변인2. 종속 변인 <small>그 결과로 달라지는 것</small></h3>
+      <div class="trio">
+        <div><label for="g-dvt">무엇을 <small>(과학 용어)</small></label><input type="text" id="g-dvt" name="dvTerm" placeholder="예) 전류의 세기"></div>
+        <div><label for="g-dvo">어떤 도구로</label><input type="text" id="g-dvo" name="dvTool" placeholder="예) 전류계"></div>
+        <div><label for="g-dvu">어떤 단위로</label><input type="text" id="g-dvu" name="dvUnit" placeholder="예) mA"></div>
+      </div>
+      <label for="g-dvh">언제, 어떻게 잴까요?</label>
+      <input type="text" id="g-dvh" name="dvHow" placeholder="예) 스위치를 켜고 10초 뒤에 전류계 눈금을 읽는다.">
+    </div>
+    <details class="hint"><summary>💡 자주 쓰는 도구와 단위</summary><div>
+      길이 → 자, 줄자 (cm, mm) · 무게 → 전자저울 (g) · 시간 → 초시계 (초, 분)<br>
+      온도 → 온도계 (℃) · 부피 → 눈금실린더 (mL) · 전압 → 전압계 (V) · 전류 → 전류계 (A, mA)<br>
+      밝기 → 스마트폰 조도 앱 (lx) · 개수 → 직접 세기 (개)
+    </div></details>
+    <div class="tip">조작 변인은 <b>딱 한 가지</b>! 종속 변인은 <b>숫자로 잴 수 있게</b> 정하면 결과 정리가 쉬워요.</div>
+  </section>
+
+  <!-- 3. 통제 변인 -->
+  <section class="box step" id="st3">
+    <h2>통제 변인 정하기</h2>
+    <p class="ask">공정한 실험이 되려면 무엇을 똑같이 해야 할까?</p>
+    <div class="vcard cv" style="margin-top:0">
+      <div class="cvgrid">
+        <div class="n"><b>1</b><input type="text" name="cv1" aria-label="통제 변인 1" placeholder="예) 꼬마전구의 종류"></div>
+        <div class="n"><b>2</b><input type="text" name="cv2" aria-label="통제 변인 2" placeholder="예) 전선의 길이"></div>
+        <div class="n"><b>3</b><input type="text" name="cv3" aria-label="통제 변인 3"></div>
+        <div class="n"><b>4</b><input type="text" name="cv4" aria-label="통제 변인 4"></div>
+        <div class="n"><b>5</b><input type="text" name="cv5" aria-label="통제 변인 5"></div>
+        <div class="n"><b>6</b><input type="text" name="cv6" aria-label="통제 변인 6"></div>
+      </div>
+      <div class="pick no-print" id="cv-pick">
+        <span class="ex inline">아이디어 눌러서 넣기 →</span>
+        <button type="button">재료의 종류</button><button type="button">재료의 양</button><button type="button">크기와 모양</button>
+        <button type="button">온도</button><button type="button">측정 시간</button><button type="button">측정 도구</button>
+        <button type="button">장소와 빛의 밝기</button><button type="button">거리와 높이</button><button type="button">측정하는 사람</button>
+      </div>
+    </div>
+    <details class="hint"><summary>💡 통제 변인 찾는 방법</summary><div>
+      "조작 변인 말고 <b>결과(종속 변인)를 바꿀 수 있는 것</b>이 또 뭐가 있지?" 하고 떠올려 보세요.<br>
+      그것들이 모두 통제 변인이에요. 바뀌면 안 되니까 <b>똑같이</b> 맞춰야 해요. 3개 이상 찾아보세요!<br>
+      아이디어 버튼을 누른 뒤에는 내 실험에 맞게 고쳐 써요. (예: 재료의 양 → 물 100 mL)
+    </div></details>
+  </section>
+
+  <!-- 4. 실험 설계 -->
+  <section class="box step" id="st4">
+    <h2>실험 설계</h2>
+    <label for="g-mat">준비물 <small>실험에 필요한 재료와 도구를 모두 적어 볼까?</small></label>
+    <textarea id="g-mat" name="materials" placeholder="예) 검정말, 비커, 스탠드, 스마트폰(조도 측정), 줄자"></textarea>
+    <div class="row no-print" style="margin-top:6px"><button class="btn ghost small" type="button" id="mat-fill">🧰 변인에 적은 도구 가져오기</button></div>
+
+    <label>실험 과정 <small>친구가 읽고 그대로 따라 할 수 있게 순서대로 써 볼까?</small></label>
+    <ol class="proc" id="proc"></ol>
+    <div class="row no-print" style="margin-top:4px"><button class="btn ghost small" type="button" id="proc-add">➕ 과정 한 줄 더</button></div>
+    <details class="hint"><summary>💡 따라 하기 쉬운 과정 쓰는 법</summary><div>
+      · 한 줄에 한 가지 행동만 써요. (예: ① 광원과의 거리를 10 cm로 맞춘다. ② 1분 동안 기포 수를 센다.)<br>
+      · 숫자를 넣어요. "조금" 대신 "10 mL", "잠깐" 대신 "30초".<br>
+      · 조작 변인을 바꾸는 순서도 써요. (예: ③ 거리를 20, 30 cm로 바꿔 반복한다.)
+    </div></details>
+
+    <label for="g-reps">반복 횟수</label>
+    <div class="row" style="margin-top:0">
+      <span>조건마다</span>
+      <select id="g-reps" name="reps" style="width:auto">
+        <option value="1">1회</option><option value="2">2회</option><option value="3">3회</option><option value="4">4회</option><option value="5">5회</option>
+      </select>
+      <span class="ex inline">여러 번 해서 평균을 내면 더 믿을 수 있어요.</span>
+    </div>
+
+    <label>결과 기록표 미리보기</label>
+    <div class="preview" id="preview"></div>
+    <div class="row no-print" style="margin-top:8px"><button class="btn ghost small" type="button" id="to-results">📊 이 표를 결과 정리 페이지로 보내기</button></div>
+
+    <label>안전 약속 ⚠️</label>
     <div class="chips" id="safety">
-      <input type="checkbox" id="s1"><label for="s1">🥽 보안경 쓰기</label>
-      <input type="checkbox" id="s2"><label for="s2">🧤 장갑 끼기</label>
-      <input type="checkbox" id="s3"><label for="s3">🔥 불·뜨거운 것 조심</label>
-      <input type="checkbox" id="s4"><label for="s4">🧪 약품 맛보거나 냄새 직접 맡지 않기</label>
-      <input type="checkbox" id="s5"><label for="s5">🧹 끝나면 정리하기</label>
+      <input type="checkbox" id="s1" name="safe" value="s1"><label for="s1">🥽 보안경 쓰기</label>
+      <input type="checkbox" id="s2" name="safe" value="s2"><label for="s2">🧤 장갑 끼기</label>
+      <input type="checkbox" id="s3" name="safe" value="s3"><label for="s3">🔥 불·뜨거운 것 조심</label>
+      <input type="checkbox" id="s4" name="safe" value="s4"><label for="s4">⚡ 전선 합선 조심</label>
+      <input type="checkbox" id="s5" name="safe" value="s5"><label for="s5">🧪 약품 맛보거나 직접 냄새 맡지 않기</label>
+      <input type="checkbox" id="s6" name="safe" value="s6"><label for="s6">🧹 끝나면 정리하기</label>
     </div>
-    <label for="g-safe">그 밖에 조심할 점</label>
-    <input type="text" id="g-safe" name="safety">
-  </div>
+    <input type="text" name="safetyEtc" aria-label="그 밖에 조심할 점" placeholder="그 밖에 조심할 점" style="margin-top:8px">
+  </section>
+
+  <section class="box" id="self">
+    <h2>🔍 스스로 점검 <small style="font-family:var(--body);font-size:.9rem;color:var(--muted)">다 채웠으면 탐구버디와 같이 확인해요</small></h2>
+    <ul class="selfcheck" id="selfcheck"></ul>
+  </section>
+
   <div class="row">
     <button class="btn" type="button" onclick="window.print()">🖨️ 계획서 인쇄하기</button>
+    <button class="btn ghost" type="button" id="g-text">📋 글로 복사하기</button>
     <a class="btn ghost" href="../results/index.html" style="text-decoration:none">결과 정리하러 가기 →</a>
-    <button class="btn ghost" type="button" id="g-clear">🧽 모두 지우기</button>
+    <button class="btn ghost" type="button" id="g-clear">🧽 이 안 모두 지우기</button>
   </div>
 </form>
 <!-- ===== 여기까지 이 페이지 내용 ===== -->

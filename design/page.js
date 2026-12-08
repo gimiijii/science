@@ -1,22 +1,267 @@
+// 탐구 설계: 초안 / 최종안(탐구버디와 함께) 두 개를 따로 저장해요
 (function () {
   var f = document.getElementById("design");
-  var q = new URLSearchParams(location.search).get("q");
-  if (q && !f.question.value) {
-    f.question.value = '"' + q + '" 문제를 해결하려면 무엇이 달라져야 할까?';
-    f.dispatchEvent(new Event("input"));
-    toast("불편함 기록을 가져왔어요 🐥");
-  }
-  var safe = store.get("safety", []);
-  document.querySelectorAll("#safety input").forEach(function (c) {
-    c.checked = safe.indexOf(c.id) >= 0;
-    c.addEventListener("change", function () {
-      store.set("safety", [].filter.call(document.querySelectorAll("#safety input"), function (x) { return x.checked; }).map(function (x) { return x.id; }));
+  var proc = document.getElementById("proc");
+  var VER_NAME = { draft: "초안", final: "탐구버디와 함께한 최종안" };
+  var VER_TIP = {
+    draft: "✏️ 먼저 혼자 힘으로 끝까지 써 보세요. 틀려도 괜찮아요! 막히면 💡 힌트를 눌러 보세요.",
+    final: "🤝 탐구버디와 초안을 같이 읽고 고쳐 써요. '초안 내용 불러오기'를 누르면 초안에서 시작할 수 있어요."
+  };
+  var ver = store.get("design:ver", "draft");
+  if (!VER_NAME[ver]) ver = "draft";
+
+  // 예전 버전 페이지에 적어 둔 내용이 있으면 초안으로 옮겨요
+  (function migrate() {
+    var old = store.get("form:design", null);
+    if (!old || store.get("design:draft", null)) return;
+    var steps = String(old.procedure || "").split(/\n+/).map(function (s) { return s.replace(/^\s*\d+[.)]\s*/, "").trim(); }).filter(Boolean);
+    store.set("design:draft", {
+      name: old.name || "", date: old.date || "", question: old.question || "",
+      ivTerm: old.iv || "", dvTerm: old.dv || "", cv1: old.cv || "",
+      materials: old.materials || "", safetyEtc: old.safety || "", steps: steps
     });
+  })();
+
+  // ---------- 저장 / 불러오기 ----------
+  function stepEls() { return proc.querySelectorAll("textarea"); }
+  function addStep(val, focus) {
+    var li = document.createElement("li");
+    li.innerHTML = '<textarea rows="2" aria-label="실험 과정"></textarea><button type="button" class="x" aria-label="이 줄 지우기">✖</button>';
+    li.querySelector("textarea").value = val || "";
+    proc.appendChild(li);
+    if (focus) li.querySelector("textarea").focus();
+  }
+  function collect() {
+    var o = { safe: [] };
+    Array.prototype.forEach.call(f.elements, function (el) {
+      if (!el.name) return;
+      if (el.type === "checkbox") { if (el.checked) o[el.name].push(el.value); }
+      else o[el.name] = el.value;
+    });
+    o.steps = [].map.call(stepEls(), function (t) { return t.value; });
+    return o;
+  }
+  function save() { store.set("design:" + ver, collect()); refresh(); }
+  function fill(d) {
+    d = d || {};
+    Array.prototype.forEach.call(f.elements, function (el) {
+      if (!el.name) return;
+      if (el.type === "checkbox") el.checked = (d.safe || []).indexOf(el.value) >= 0;
+      else el.value = d[el.name] != null ? d[el.name] : "";
+    });
+    if (!f.reps.value) f.reps.value = "3";
+    proc.innerHTML = "";
+    var steps = d.steps && d.steps.length ? d.steps : ["", "", ""];
+    steps.forEach(function (s) { addStep(s); });
+    refresh();
+  }
+  function hasContent(d) {
+    if (!d) return false;
+    return Object.keys(d).some(function (k) {
+      if (k === "reps") return false;
+      var v = d[k];
+      return Array.isArray(v) ? v.some(function (x) { return String(x).trim(); }) : String(v || "").trim();
+    });
+  }
+  function setVer(v) {
+    ver = v; store.set("design:ver", v);
+    document.querySelectorAll("[data-ver]").forEach(function (b) {
+      b.setAttribute("aria-selected", b.dataset.ver === v ? "true" : "false");
+    });
+    document.getElementById("g-copy").hidden = v !== "final";
+    document.getElementById("ver-tip").textContent = VER_TIP[v];
+    document.getElementById("print-title").textContent = "탐구 설계하기 (" + VER_NAME[v] + ")";
+    fill(store.get("design:" + v, {}));
+  }
+
+  f.addEventListener("input", save);
+  f.addEventListener("change", save);
+  proc.addEventListener("click", function (e) {
+    if (!e.target.classList.contains("x")) return;
+    e.target.parentNode.remove();
+    if (!stepEls().length) addStep("");
+    save();
+  });
+  document.getElementById("proc-add").addEventListener("click", function () { addStep("", true); save(); });
+  document.querySelectorAll("[data-ver]").forEach(function (b) {
+    b.addEventListener("click", function () { setVer(b.dataset.ver); });
+  });
+  document.getElementById("g-copy").addEventListener("click", function () {
+    var draft = store.get("design:draft", {});
+    if (!hasContent(draft)) { toast("초안에 적은 내용이 아직 없어요"); return; }
+    if (hasContent(collect()) && !confirm("최종안에 적은 내용을 초안 내용으로 바꿀까요?")) return;
+    store.set("design:final", JSON.parse(JSON.stringify(draft)));
+    fill(draft);
+    toast("초안을 불러왔어요. 이제 같이 고쳐 볼까요? 🐥");
+  });
+
+  // ---------- 1. 질문 만들기 ----------
+  function josa(word, a, b) {
+    var c = word.charCodeAt(word.length - 1);
+    if (c < 0xac00 || c > 0xd7a3) return a + "/" + b;
+    return (c - 0xac00) % 28 ? a : b;
+  }
+  var VERB = { "늘리면": "늘린다", "줄이면": "줄인다", "증가시키면": "증가시킨다", "감소시키면": "감소시킨다", "높이면": "높인다", "낮추면": "낮춘다", "세게 하면": "세게 한다", "약하게 하면": "약하게 한다", "길게 하면": "길게 한다", "짧게 하면": "짧게 한다" };
+  document.getElementById("q-make").addEventListener("click", function () {
+    var t = f.qThing.value.trim(), d = f.qDir.value, r = f.qResult.value.trim();
+    if (!t || !d || !r) { toast("빈칸 세 개를 모두 채워 주세요"); return; }
+    var q = t + josa(t, "을", "를") + " " + d + " " + r + josa(r, "은", "는") + " 어떻게 될까?";
+    if (f.question.value.trim() && f.question.value.trim() !== q && !confirm("지금 적힌 탐구 질문을 새 질문으로 바꿀까요?")) return;
+    f.question.value = q;
+    var filled = false;
+    if (!f.ivTerm.value.trim()) { f.ivTerm.value = t; filled = true; }
+    if (!f.iv1.value.trim()) { f.iv1.value = t + josa(t, "을", "를") + " " + VERB[d]; filled = true; }
+    if (!f.dvTerm.value.trim()) { f.dvTerm.value = r; filled = true; }
+    save();
+    toast(filled ? "질문 완성! 2번 변인 칸에도 미리 적어 뒀어요 🐥" : "질문을 넣었어요 🐥");
+  });
+
+  // ---------- 3. 통제 변인 아이디어 ----------
+  document.getElementById("cv-pick").addEventListener("click", function (e) {
+    if (e.target.tagName !== "BUTTON") return;
+    for (var i = 1; i <= 6; i++) {
+      var el = f["cv" + i];
+      if (!el.value.trim()) { el.value = e.target.textContent; el.focus(); el.select(); save(); return; }
+    }
+    toast("6칸이 모두 찼어요");
+  });
+
+  // ---------- 4. 준비물 / 결과표 ----------
+  document.getElementById("mat-fill").addEventListener("click", function () {
+    var cur = f.materials.value;
+    var add = [f.ivTool.value, f.dvTool.value].map(function (s) { return s.trim(); })
+      .filter(function (s) { return s && cur.indexOf(s) < 0; });
+    if (!add.length) { toast(f.ivTool.value || f.dvTool.value ? "이미 다 들어 있어요" : "2번에 도구를 먼저 적어 주세요"); return; }
+    f.materials.value = (cur.trim() ? cur.trim().replace(/[,\s]*$/, ", ") : "") + add.join(", ");
+    save(); toast("도구를 가져왔어요");
+  });
+
+  function conditions() {
+    var unit = f.ivUnit.value.trim();
+    return f.iv2.value.split(/[,，、\/]/).map(function (p) {
+      p = p.trim(); if (!p) return "";
+      var m = p.match(/(-?\d+(?:\.\d+)?)\s*([^\d\s]*)$/);
+      if (m) return m[1] + ((m[2] || unit) ? " " + (m[2] || unit) : "");
+      return p;
+    }).filter(Boolean);
+  }
+  function reps() { return parseInt(f.reps.value, 10) || 3; }
+  function drawPreview() {
+    var c = conditions(), n = reps();
+    var rows = c.length ? c : ["조건 1", "조건 2", "조건 3"];
+    var dv = f.dvTerm.value.trim(), du = f.dvUnit.value.trim();
+    var h = '<table class="data"><thead><tr><th>' + esc(f.ivTerm.value.trim() || "조작 변인") + "</th>";
+    for (var i = 1; i <= n; i++) h += "<th>" + i + "회</th>";
+    h += "<th>평균</th></tr></thead><tbody>";
+    rows.forEach(function (r) {
+      h += "<tr><td" + (c.length ? "" : ' style="color:#c9b458;font-weight:400"') + ">" + esc(r) + "</td>";
+      for (var i = 0; i <= n; i++) h += "<td>·</td>";
+      h += "</tr>";
+    });
+    h += "</tbody></table>";
+    h += '<p class="ex">' + (dv ? "칸에는 <b>" + esc(dv) + (du ? " (" + esc(du) + ")" : "") + "</b>을(를) 적어요." : "2번에 종속 변인을 적으면 무엇을 기록할지 알려 줄게요.") +
+      (c.length ? "" : " 구체화2에 숫자를 쉼표로 나눠 쓰면 조건이 채워져요.") + "</p>";
+    document.getElementById("preview").innerHTML = h;
+  }
+  document.getElementById("to-results").addEventListener("click", function () {
+    var c = conditions();
+    if (!c.length) { toast("구체화2에 조건을 먼저 적어 주세요"); return; }
+    var old = store.get("rows", []);
+    var used = old.some(function (r) { return r.some(function (v) { return String(v).trim(); }); });
+    if (used && !confirm("결과 정리 페이지의 표를 새 조건으로 바꿀까요? (전에 적은 숫자는 지워져요)")) return;
+    store.set("rows", c.map(function (x) { return [x, "", "", ""]; }));
+    var res = store.get("form:results", {});
+    var cvs = [1, 2, 3, 4, 5, 6].map(function (i) { return f["cv" + i].value.trim(); }).filter(Boolean).join(", ");
+    var y = f.dvTerm.value.trim() + (f.dvUnit.value.trim() ? "(" + f.dvUnit.value.trim() + ")" : "");
+    if (!res.title) res.title = f.question.value.trim();
+    if (!res.xname) res.xname = f.ivTerm.value.trim() + (f.ivUnit.value.trim() ? "(" + f.ivUnit.value.trim() + ")" : "");
+    if (!res.yname) res.yname = y;
+    if (!res.cv) res.cv = cvs;
+    if (!res.who) res.who = [f.sid.value.trim(), f.name.value.trim()].filter(Boolean).join(" ");
+    store.set("form:results", res);
+    toast("결과 정리 페이지에 표를 보냈어요 📊");
+  });
+
+  // ---------- 진행 상황 / 스스로 점검 ----------
+  var DIR = /(늘리|줄이|증가|감소|높이|낮추|세게|세지|약하게|약해|길게|짧게|크게|작게|많게|적게|올리|내리|빠르게|느리게|두껍게|얇게|진하게|묽게)/;
+  function filledCv() { return [1, 2, 3, 4, 5, 6].filter(function (i) { return f["cv" + i].value.trim(); }).length; }
+  function filledSteps() { return [].filter.call(stepEls(), function (t) { return t.value.trim(); }); }
+  function refresh() {
+    var q = f.question.value.trim();
+    var qc = { dir: DIR.test(q), res: q.length > 10 && /(될까|달라|변할|할까|일까|질까)/.test(q), mark: /\?$/.test(q) };
+    document.querySelectorAll("#q-check li").forEach(function (li) { li.classList.toggle("ok", !!qc[li.dataset.k]); });
+
+    var st = [
+      ["1 질문", !!q],
+      ["2 변인", !!(f.ivTerm.value.trim() && f.dvTerm.value.trim())],
+      ["3 통제 변인", filledCv() >= 3],
+      ["4 실험 설계", !!(f.materials.value.trim() && filledSteps().length)]
+    ];
+    var done = st.filter(function (s) { return s[1]; }).length;
+    document.getElementById("p-bar").style.width = (done / st.length * 100) + "%";
+    document.getElementById("p-text").textContent = done === st.length ? "다 썼어요! 🎉 스스로 점검을 확인해요" : done + " / " + st.length + " 단계 완료";
+    document.getElementById("p-jump").innerHTML = st.map(function (s, i) {
+      return '<a href="#st' + (i + 1) + '"' + (s[1] ? ' class="done"' : "") + ">" + (s[1] ? "✓ " : "") + s[0] + "</a>";
+    }).join("");
+
+    var steps = filledSteps();
+    var iv = f.ivTerm.value.trim();
+    var checks = [
+      [qc.dir && qc.mark, "탐구 질문에 '어떻게 바꾸는지'가 구체적으로 들어 있어요", "늘리면, 줄이면, 높이면처럼 방향이 보이게 써요."],
+      [iv && !/[,，、]|(와|과|및) /.test(iv), "조작 변인은 딱 한 가지예요", "두 가지를 한꺼번에 바꾸면 무엇 때문인지 알 수 없어요."],
+      [conditions().length >= 3, "조작 변인을 3단계 이상으로 나눴어요", "예) 0, 1.5, 3, 4.5 V처럼 조건이 여러 개면 변화가 잘 보여요."],
+      [f.dvTool.value.trim() && f.dvUnit.value.trim(), "종속 변인을 어떤 도구로, 어떤 단위로 잴지 정했어요", "숫자로 재야 결과표와 그래프를 그릴 수 있어요."],
+      [filledCv() >= 3, "통제 변인을 3개 이상 찾았어요", "결과에 영향을 줄 수 있는 것을 더 떠올려 봐요."],
+      [steps.length >= 3 && steps.some(function (t) { return /\d/.test(t.value); }), "실험 과정이 3단계 이상이고 숫자가 들어 있어요", "'조금' 대신 '10 mL'처럼 숫자로 쓰면 친구도 똑같이 할 수 있어요."],
+      [reps() >= 2, "조건마다 2번 이상 반복해요", "여러 번 재서 평균을 내면 더 믿을 수 있어요."]
+    ];
+    document.getElementById("selfcheck").innerHTML = checks.map(function (c) {
+      return "<li" + (c[0] ? ' class="ok"' : "") + ">" + c[1] + (c[0] ? "" : "<small>" + c[2] + "</small>") + "</li>";
+    }).join("") + '<li>탐구버디가 내 실험 과정을 읽고 그대로 따라 할 수 있나요?<small>버디에게 소리 내어 읽어 달라고 하고, 헷갈리는 곳을 고쳐요.</small></li>';
+    drawPreview();
+  }
+
+  // ---------- 글로 복사 / 지우기 ----------
+  document.getElementById("g-text").addEventListener("click", function () {
+    var d = collect(), L = [];
+    function v(x) { return String(x || "").trim() || "-"; }
+    L.push("[탐구 설계하기 - " + VER_NAME[ver] + "]");
+    L.push("학번: " + v(d.sid) + " / 이름: " + v(d.name) + " / 탐구 No.: " + v(d.no) + " / 날짜: " + v(d.date));
+    L.push("탐구 주제: " + v(d.topic), "");
+    L.push("1. 탐구 질문: " + v(d.question), "");
+    L.push("2. 변인 정하기");
+    L.push("- 조작 변인: " + v(d.ivTerm) + " / 도구: " + v(d.ivTool) + " / 단위: " + v(d.ivUnit));
+    L.push("  구체화1: " + v(d.iv1), "  구체화2: " + v(d.iv2), "  구체화3: " + v(d.iv3));
+    L.push("- 종속 변인: " + v(d.dvTerm) + " / 도구: " + v(d.dvTool) + " / 단위: " + v(d.dvUnit));
+    L.push("  측정 방법: " + v(d.dvHow), "");
+    L.push("3. 통제 변인: " + ([1, 2, 3, 4, 5, 6].map(function (i) { return String(d["cv" + i] || "").trim(); }).filter(Boolean).join(", ") || "-"), "");
+    L.push("4. 실험 설계", "- 준비물: " + v(d.materials), "- 실험 과정:");
+    d.steps.filter(function (s) { return s.trim(); }).forEach(function (s, i) { L.push("  " + (i + 1) + ". " + s.trim()); });
+    L.push("- 반복 횟수: 조건마다 " + v(d.reps) + "회");
+    var text = L.join("\n");
+    function fallback() {
+      var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); toast("복사했어요! 원하는 곳에 붙여 넣으세요 📋"); } catch (e) { toast("복사가 안 돼요. 인쇄 버튼을 써 주세요"); }
+      t.remove();
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { toast("복사했어요! 원하는 곳에 붙여 넣으세요 📋"); }, fallback);
+    } else fallback();
   });
   document.getElementById("g-clear").addEventListener("click", function () {
-    if (!confirm("적은 내용을 모두 지울까요?")) return;
-    f.reset(); store.set("form:design", {}); store.set("safety", []);
-    document.querySelectorAll("#safety input").forEach(function (c) { c.checked = false; });
+    if (!confirm(VER_NAME[ver] + "에 적은 내용을 모두 지울까요?")) return;
+    store.set("design:" + ver, {});
+    fill({});
     toast("깨끗하게 지웠어요");
   });
+
+  // ---------- 시작 ----------
+  setVer(ver);
+  // 불편함 기록소에서 넘어온 경우: 탐구 주제에 넣어 줘요
+  var fromQ = new URLSearchParams(location.search).get("q");
+  if (fromQ) {
+    if (ver !== "draft") setVer("draft");
+    if (!f.topic.value.trim()) { f.topic.value = fromQ; save(); toast("불편함 기록을 탐구 주제로 가져왔어요 🐥"); }
+    history.replaceState(null, "", location.pathname);
+  }
 })();
