@@ -2,7 +2,7 @@
 // Firebase Authentication(무료 Spark 요금제)의 이메일/비밀번호 방식을 써요.
 // 학번은 내부적으로 "학번@science-class.local" 이메일로 바꿔서 써요. 학생은 학번과 비밀번호만 알면 돼요.
 // 다른 페이지에서는: window.siteAuth.ready.then(function (a) { a.app, a.user, a.profile.sid, a.profile.name, a.profile.year, a.sdk })
-// 이메일: 숫자 학번은 "학년도_학번@science-class.local", 영어 아이디(선생님)는 "아이디@science-class.local".
+// 이메일: 숫자 학번은 "학년도-학번@science-class.local", 영어 아이디(선생님)는 "아이디@science-class.local".
 (function () {
   var CONFIG = {
     apiKey: "AIzaSyAMXMKt9ocsKv5-L7kiUWZU_OrQulLSz0w",
@@ -45,8 +45,8 @@
     for (var y = 2026; y <= Math.max(2030, cur + 1); y++) html += '<option value="' + y + '"' + (y === cur ? " selected" : "") + ">" + y + "학년도</option>";
     sel.innerHTML = html;
   })();
-  // 숫자 학번은 "학년도_학번", 선생님 같은 영어 아이디는 학년도 없이 써요.
-  function emailOf(year, sid) { return (/^[0-9]+$/.test(sid) ? year + "_" + sid : sid).toLowerCase() + DOMAIN; }
+  // 숫자 학번은 "학년도-학번", 선생님 같은 영어 아이디는 학년도 없이 써요.
+  function emailOf(year, sid) { return (/^[0-9]+$/.test(sid) ? year + "-" + sid : sid).toLowerCase() + DOMAIN; }
   function $(id) { return document.getElementById(id); }
   function err(msg) { $("lg-err").textContent = msg || ""; }
   function setMode(m) {
@@ -110,7 +110,7 @@
   });
 
   function profileOf(u, nameHint) {
-    var id = (u.email || "").replace(DOMAIN, ""), m = id.match(/^(\d{4})_(.+)$/);
+    var id = (u.email || "").replace(DOMAIN, ""), m = id.match(/^(\d{4})-(.+)$/);
     var p = { uid: u.uid, sid: m ? m[2] : id, name: u.displayName || nameHint || "" };
     if (m) p.year = +m[1];
     return p;

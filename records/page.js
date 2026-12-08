@@ -1,4 +1,4 @@
-// 😣 불편함 기록소: 우리 반 모두가 같이 보는 불편함 게시판
+// 😣 불편함 기록소: 모두가 같이 보는 불편함 게시판
 // - 로그인은 사이트 공통 ../assets/auth.js 가 해요. 여기서는 window.siteAuth.ready 로
 //   { app, user, profile: { sid, name } } 를 받아서 Firestore(같은 Firebase 앱)를 써요.
 // - 글은 Cloud Firestore "discomforts" {sid, name, title, place, level, why, likes, time}.
