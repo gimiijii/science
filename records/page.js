@@ -2,7 +2,15 @@
 // 글은 Firebase(Cloud Firestore)의 "discomforts" 모음에 저장돼요.
 // FIREBASE_CONFIG가 비어 있으면 이 기기에만 저장하는 연습 모드로 돌아가요.
 (function () {
-  var FIREBASE_CONFIG = null; // { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." }
+  // 웹 앱 공개 설정값이에요(비밀번호 아님). 누가 무엇을 쓸 수 있는지는 Firestore 보안 규칙이 정해요.
+  var FIREBASE_CONFIG = {
+    apiKey: "AIzaSyAMXMKt9ocsKv5-L7kiUWZU_OrQulLSz0w",
+    authDomain: "gimiijii-science.firebaseapp.com",
+    projectId: "gimiijii-science",
+    storageBucket: "gimiijii-science.firebasestorage.app",
+    messagingSenderId: "676951362180",
+    appId: "1:676951362180:web:213cb8220d622a29f690d1"
+  };
   var SDK = "https://www.gstatic.com/firebasejs/13.4.0/";
   var COL = "discomforts";
 
