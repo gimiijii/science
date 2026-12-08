@@ -120,20 +120,44 @@
   }
   info.addEventListener("input", function () { drawChart(); head.rows[0].cells[0].textContent = info.xname.value || "조건"; check(); });
 
-  // ── 탐구 설계 불러오기
+  // ── 탐구 설계 불러오기 (최종안 우선, 없으면 초안)
+  function designConds(d) {
+    var unit = String(d.ivUnit || "").trim();
+    return String(d.iv2 || "").split(/[,，、\/]/).map(function (p) {
+      p = p.trim(); if (!p) return "";
+      var m = p.match(/(-?\d+(?:\.\d+)?)\s*([^\d\s]*)$/);
+      return m ? m[1] + ((m[2] || unit) ? " " + (m[2] || unit) : "") : p;
+    }).filter(Boolean);
+  }
   $("r-import").addEventListener("click", function () {
-    var d = store.get("form:design", {});
-    var pick = function () { for (var i = 0; i < arguments.length; i++) { var v = d[arguments[i]]; if (v && String(v).trim()) return String(v).trim(); } return ""; };
-    var map = { title: pick("question", "title"), hypothesis: pick("hypothesis", "hypo"), xname: pick("iv", "change"), yname: pick("dv", "measure"), cv: pick("cv", "same"), who: pick("name", "who"), date: pick("date") };
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(map.date)) map.date = "";
+    var fin = store.get("design:final", null), d = fin && Object.keys(fin).length ? fin : store.get("design:draft", {});
+    var v = function (k) { return String(d[k] == null ? "" : d[k]).trim(); };
+    var withUnit = function (t, u) { return v(t) ? v(t) + (v(u) ? "(" + v(u) + ")" : "") : ""; };
+    var map = {
+      title: v("question") || v("topic"),
+      xname: withUnit("ivTerm", "ivUnit"),
+      yname: withUnit("dvTerm", "dvUnit"),
+      cv: [1, 2, 3, 4, 5, 6].map(function (i) { return v("cv" + i); }).filter(Boolean).join(", "),
+      who: [v("sid") || (v("no") ? v("no") + "번" : ""), v("name")].filter(Boolean).join(" "),
+      date: /^\d{4}-\d{2}-\d{2}$/.test(v("date")) ? v("date") : ""
+    };
+    var conds = designConds(d), reps = parseInt(v("reps"), 10);
     var keys = Object.keys(map).filter(function (k) { return map[k]; });
-    if (!keys.length) { toast("탐구 설계에 적은 내용이 아직 없어요 📝"); return; }
+    if (!keys.length && !conds.length) { toast("탐구 설계에 적은 내용이 아직 없어요 📝"); return; }
     var clash = keys.some(function (k) { return info[k].value && info[k].value !== map[k]; });
     var over = clash && confirm("이미 적은 칸이 있어요. 탐구 설계 내용으로 바꿀까요?\n(취소를 누르면 빈칸만 채워요)");
     var n = 0;
     keys.forEach(function (k) { if (!info[k].value || over) { info[k].value = map[k]; n++; } });
+    if (conds.length) {
+      var used = rows.some(function (r) { return r.slice(1).some(function (x) { return String(x).trim(); }); });
+      if (!used || confirm("표의 조건을 탐구 설계의 조건(" + conds.join(", ") + ")으로 바꿀까요?\n(전에 적은 숫자는 지워져요)")) {
+        rows = conds.map(function (c) { var r = blank(); r[0] = c; return r; }); saveRows(); n++;
+        if (reps >= 1 && reps <= MAXT) { trials = reps; store.set("trials", trials); var tr = $("t" + reps); if (tr) tr.checked = true; }
+      }
+    }
     info.dispatchEvent(new Event("input"));
-    toast(n ? "탐구 설계에서 " + n + "칸을 가져왔어요 🐥" : "채울 빈칸이 없어요");
+    drawTable(); drawChart(); check();
+    toast(n ? "탐구 설계 " + (fin && Object.keys(fin).length ? "최종안" : "초안") + "에서 가져왔어요 🐥" : "채울 빈칸이 없어요");
   });
 
   // ── 사진
