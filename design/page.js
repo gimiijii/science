@@ -190,7 +190,15 @@
     if (used && !confirm("결과 정리 페이지의 표를 새 조건으로 바꿀까요? (전에 적은 숫자는 지워져요)")) return;
     store.set("rows", c.map(function (x) { return [x, "", "", "", "", ""]; }));
     store.set("trials", Math.min(reps(), 5));
-    toast("표를 보냈어요! 결과 정리에서 \u2018탐구 설계 불러오기\u2019를 누르면 나머지 칸도 채워져요 📊");
+    var res = store.get("form:results", {});
+    var t = function (x) { return String(x || "").trim(); };
+    if (!res.title) res.title = t(f.question.value);
+    if (!res.xname) res.xname = t(f.ivTerm.value) + (t(f.ivUnit.value) ? "(" + t(f.ivUnit.value) + ")" : "");
+    if (!res.yname) res.yname = t(f.dvTerm.value) + (t(f.dvUnit.value) ? "(" + t(f.dvUnit.value) + ")" : "");
+    if (!res.cv) res.cv = [1, 2, 3, 4, 5, 6].map(function (i) { return t(f["cv" + i].value); }).filter(Boolean).join(", ");
+    if (!res.who) res.who = [t(f.sid.value), t(f.name.value)].filter(Boolean).join(" ");
+    store.set("form:results", res);
+    toast("표를 보냈어요! 결과 정리 페이지에서 이어서 써요 📊");
   });
 
   // ---------- 진행 상황 / 스스로 점검 ----------
