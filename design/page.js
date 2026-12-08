@@ -239,9 +239,66 @@
       return "<li" + (c[0] ? ' class="ok"' : "") + ">" + c[1] + (c[0] ? "" : "<small>" + c[2] + "</small>") + "</li>";
     }).join("") + '<li>탐구버디가 내 실험 과정을 읽고 그대로 따라 할 수 있나요?<small>버디에게 소리 내어 읽어 달라고 하고, 헷갈리는 곳을 고쳐요.</small></li>';
     drawPreview();
+    markChanges();
   }
 
-  // ---------- 글로 복사 / 지우기 ----------
+  // ---------- 최종안: 초안과 달라진 곳을 빨간색으로 ----------
+  var SKIP = { qThing: 1, qDir: 1, qResult: 1 };
+  function words(t) { return String(t || "").trim().split(/(\s+)/).filter(function (w) { return w !== ""; }); }
+  function wordDiff(a, b) { // a = 초안, b = 최종안 → [종류, 낱말]
+    var A = words(a), B = words(b), n = A.length, m = B.length, i, j;
+    var L = []; for (i = 0; i <= n; i++) { L.push(new Array(m + 1).fill(0)); }
+    for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    var out = []; i = 0; j = 0;
+    while (i < n && j < m) {
+      if (A[i] === B[j]) { out.push(["=", A[i]]); i++; j++; }
+      else if (L[i + 1][j] >= L[i][j + 1]) out.push(["-", A[i++]]);
+      else out.push(["+", B[j++]]);
+    }
+    while (i < n) out.push(["-", A[i++]]);
+    while (j < m) out.push(["+", B[j++]]);
+    return out;
+  }
+  function diffHtml(a, b) {
+    return wordDiff(a, b).map(function (d) {
+      if (/^\s+$/.test(d[1])) return d[0] === "-" ? "" : " ";
+      var w = esc(d[1]);
+      return d[0] === "=" ? w : d[0] === "-" ? "<del>" + w + "</del> " : "<ins>" + w + "</ins> ";
+    }).join("").replace(/\n/g, "<br>");
+  }
+  function wasBox(el, show, html) {
+    var host = el.parentNode.classList.contains("n") || el.parentNode.tagName === "LI" ? el.parentNode : null;
+    var box = host ? host.querySelector(":scope > .was") : (el.nextElementSibling && el.nextElementSibling.classList.contains("was") ? el.nextElementSibling : null);
+    if (!show) { if (box) box.remove(); return; }
+    if (!box) {
+      box = document.createElement("details"); box.className = "was";
+      box.innerHTML = '<summary>✏️ 바뀜 · 초안과 비교</summary><div></div>';
+      if (host) host.appendChild(box); else el.insertAdjacentElement("afterend", box);
+    }
+    box.querySelector("div").innerHTML = html;
+  }
+  function markChanges() {
+    var on = ver === "final", d = on ? store.get("design:draft", {}) : {}, count = 0;
+    function check(el, before) {
+      var now = String(el.value || "").trim(), was = String(before == null ? "" : before).trim();
+      if (el.name === "reps" && !before) was = "3";
+      var ch = on && now !== was && (now || was);
+      el.classList.toggle("changed", !!ch);
+      if (ch) count++;
+      var label = el.tagName === "SELECT" ? "" : "<b>초안:</b> " + (was ? esc(was).replace(/\n/g, "<br>") : "<i>(비어 있었어요)</i>") + "<br><b>바뀐 곳:</b> " + (now ? diffHtml(was, now) : "<i>(지웠어요)</i>");
+      wasBox(el, ch && el.tagName !== "SELECT", label);
+    }
+    Array.prototype.forEach.call(f.elements, function (el) {
+      if (!el.name || SKIP[el.name] || el.type === "checkbox") return;
+      check(el, d[el.name]);
+    });
+    var ds = d.steps || [];
+    [].forEach.call(stepEls(), function (t, i) { check(t, ds[i]); });
+    var tip = document.getElementById("ver-tip");
+    tip.textContent = VER_TIP[ver] + (on ? (count ? " 초안과 달라진 칸 " + count + "곳은 빨간 글씨로 보여요." : " 초안과 달라진 칸은 빨간 글씨로 보여요.") : "");
+  }
+
+
   document.getElementById("g-text").addEventListener("click", function () {
     var d = collect(), L = [];
     function v(x) { return String(x || "").trim() || "-"; }

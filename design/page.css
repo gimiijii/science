@@ -89,3 +89,22 @@ details.hint div { background: #fffdf0; border: 2px solid var(--line); border-ra
 @media print {
   #design .step > h2::before { box-shadow: none; border: 2px solid #999; background: #fff; transform: none; width: 34px; height: 34px; font-size: 1.1rem; }
 }
+
+/* 최종안: 초안과 달라진 칸 */
+#design .changed { color: #e03131; border-color: #ffa8a8; background: #fff5f5; }
+#design .changed:focus { border-color: #fa5252; }
+.was { flex-basis: 100%; margin: 4px 0 2px; font-size: .88rem; }
+.proc li .was { margin-left: 38px; }
+.cvgrid .n { flex-wrap: wrap; align-content: flex-start; }
+.cvgrid .n input { flex: 1 1 0; min-width: 0; }
+.cvgrid .n .was { margin-left: 34px; }
+.proc li { flex-wrap: wrap; }
+.proc li textarea { flex: 1 1 0; }
+.was summary { cursor: pointer; color: #e03131; font-weight: 700; display: inline-block; }
+.was div { background: #fff; border: 2px dashed #ffc9c9; border-radius: 12px; padding: 6px 10px; margin-top: 4px; color: var(--ink); line-height: 1.7; }
+.was del { color: #868e96; text-decoration: line-through; }
+.was ins { color: #e03131; text-decoration: none; font-weight: 700; background: #fff0f0; border-radius: 4px; padding: 0 2px; }
+@media print {
+  #design .changed { color: #e03131 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .was { display: none !important; }
+}
