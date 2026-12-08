@@ -1,7 +1,8 @@
 // 💛 사이트 전체 로그인 (전체 디자인 쓰레드 담당)
 // Firebase Authentication(무료 Spark 요금제)의 이메일/비밀번호 방식을 써요.
 // 학번은 내부적으로 "학번@science-class.local" 이메일로 바꿔서 써요. 학생은 학번과 비밀번호만 알면 돼요.
-// 다른 페이지에서는: window.siteAuth.ready.then(function (a) { a.app, a.user, a.profile.sid, a.profile.name, a.sdk })
+// 다른 페이지에서는: window.siteAuth.ready.then(function (a) { a.app, a.user, a.profile.sid, a.profile.name, a.profile.year, a.sdk })
+// 이메일: 숫자 학번은 "학년도_학번@science-class.local", 영어 아이디(선생님)는 "아이디@science-class.local".
 (function () {
   var CONFIG = {
     apiKey: "AIzaSyAMXMKt9ocsKv5-L7kiUWZU_OrQulLSz0w",
@@ -25,6 +26,7 @@
     '<p class="login-sub" id="lg-sub">학번과 비밀번호로 들어와요</p>' +
     '<div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-m="in" aria-selected="true">로그인</button><button type="button" class="tab" role="tab" data-m="up" aria-selected="false">처음이에요 (가입)</button></div>' +
     '<form id="lg-form" novalidate>' +
+    '<label for="lg-year">학년도</label><select id="lg-year"></select>' +
     '<label for="lg-sid">학번</label><input type="text" id="lg-sid" inputmode="numeric" autocomplete="username" placeholder="예) 30105" required>' +
     '<div class="lg-up" hidden><label for="lg-name">이름</label><input type="text" id="lg-name" autocomplete="name" placeholder="예) 김노랑"></div>' +
     '<label for="lg-pw">비밀번호 <small class="lg-up" hidden>(6자 이상)</small></label><input type="password" id="lg-pw" autocomplete="current-password" required>' +
@@ -36,6 +38,15 @@
     '</div>';
 
   var mode = "in", busy = false;
+  // 학년도: 3월에 새 학년이 시작돼요. 1~2월은 지난해 학년도로 골라 둬요.
+  (function () {
+    var now = new Date(), cur = now.getFullYear() - (now.getMonth() < 2 ? 1 : 0);
+    var sel = box.querySelector("#lg-year"), html = "";
+    for (var y = 2026; y <= Math.max(2030, cur + 1); y++) html += '<option value="' + y + '"' + (y === cur ? " selected" : "") + ">" + y + "학년도</option>";
+    sel.innerHTML = html;
+  })();
+  // 숫자 학번은 "학년도_학번", 선생님 같은 영어 아이디는 학년도 없이 써요.
+  function emailOf(year, sid) { return (/^[0-9]+$/.test(sid) ? year + "_" + sid : sid).toLowerCase() + DOMAIN; }
   function $(id) { return document.getElementById(id); }
   function err(msg) { $("lg-err").textContent = msg || ""; }
   function setMode(m) {
@@ -67,7 +78,8 @@
   box.addEventListener("click", function (e) { var t = e.target.closest(".tab"); if (t) setMode(t.dataset.m); });
   box.addEventListener("submit", function (e) {
     e.preventDefault();
-    var sid = $("lg-sid").value.replace(/\s/g, ""), pw = $("lg-pw").value, name = $("lg-name").value.trim();
+    var year = +$("lg-year").value;
+    var sid = $("lg-sid").value.replace(/\s/g, "").toLowerCase(), pw = $("lg-pw").value, name = $("lg-name").value.trim();
     if (!/^[0-9A-Za-z]{2,12}$/.test(sid)) return err("학번을 숫자로 적어 주세요.");
     if (mode === "up") {
       if (!name) return err("이름을 적어 주세요.");
@@ -76,24 +88,32 @@
     } else if (!pw) return err("비밀번호를 적어 주세요.");
     if (!auth) return err("잠깐만요, 아직 준비 중이에요. 다시 눌러 주세요.");
     err(""); $("lg-go").disabled = true; busy = true;
-    var email = sid.toLowerCase() + DOMAIN;
+    var email = emailOf(year, sid);
+    var withYear = /^[0-9]+$/.test(sid);
     if (mode === "up" && name.length > 20) { busy = false; $("lg-go").disabled = false; return err("이름은 20자까지 적어 주세요."); }
     var job = mode === "up"
       ? au.createUserWithEmailAndPassword(auth, email, pw).then(function (c) {
           return au.updateProfile(c.user, { displayName: name }).then(function () {
             return import(SDK + "firebase-firestore.js").then(function (fs) {
-              return fs.setDoc(fs.doc(fs.getFirestore(app), "users", c.user.uid), { sid: sid.toLowerCase(), name: name.slice(0, 20) });
+              return fs.setDoc(fs.doc(fs.getFirestore(app), "users", c.user.uid), withYear ? { sid: sid, name: name.slice(0, 20), year: year } : { sid: sid, name: name.slice(0, 20) });
             }).catch(function (x) { console.warn("users 문서 저장 실패", x); });
           }).then(function () { return c.user; });
         })
-      : au.signInWithEmailAndPassword(auth, email, pw).then(function (c) { return c.user; });
+      : au.signInWithEmailAndPassword(auth, email, pw).catch(function (x) {
+          // 학년도를 넣기 전에 가입한 숫자 학번 계정도 들어올 수 있게 한 번 더 시도해요.
+          if (withYear && /invalid-credential|user-not-found/.test(x.code || "")) return au.signInWithEmailAndPassword(auth, sid + DOMAIN, pw);
+          throw x;
+        }).then(function (c) { return c.user; });
     job.then(function (u) { busy = false; enter(u, name); })
       .catch(function (x) { console.warn(x); err(MSG[x.code] || "들어가지 못했어요. 다시 해 주세요. (" + (x.code || x.message) + ")"); })
       .then(function () { busy = false; $("lg-go").disabled = false; });
   });
 
   function profileOf(u, nameHint) {
-    return { uid: u.uid, sid: (u.email || "").replace(DOMAIN, ""), name: u.displayName || nameHint || "" };
+    var id = (u.email || "").replace(DOMAIN, ""), m = id.match(/^(\d{4})_(.+)$/);
+    var p = { uid: u.uid, sid: m ? m[2] : id, name: u.displayName || nameHint || "" };
+    if (m) p.year = +m[1];
+    return p;
   }
   function enter(u, nameHint) {
     var p = profileOf(u, nameHint);
@@ -118,7 +138,7 @@
       return F.fs.getDoc(ref).then(function (snap) {
         if (snap.exists()) return;
         askName(p.name, function (name) {
-          return F.fs.setDoc(ref, { sid: p.sid, name: name }).then(function () {
+          return F.fs.setDoc(ref, p.year ? { sid: p.sid, name: name, year: p.year } : { sid: p.sid, name: name }).then(function () {
             if (name !== u.displayName) return au.updateProfile(u, { displayName: name });
           }).then(function () {
             p.name = name; localStorage.setItem("science:who", JSON.stringify(p)); A.drawUser();
