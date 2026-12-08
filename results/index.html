@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>탐구 결과 정리 · 💛 이지쌤의 이지한 과학 💛</title>
+<meta name="claude:search" content="노란색 병아리 테마의 귀여운 과학 수업 웹사이트. 불편함 기록소, 탐구 설계, 탐구 결과 정리, 과학 게임 네 카테고리로 학생이 직접 기록하고 게임을 해요.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐥</text></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<!-- 공통 디자인 (전체 디자인 담당) -->
+<link rel="stylesheet" href="../assets/style.css">
+<!-- 이 카테고리만의 디자인 -->
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html"><span class="chick" aria-hidden="true">🐥</span> 💛 이지쌤의 이지한 과학 💛</a>
+    <nav class="menu" aria-label="카테고리"></nav>
+  </div>
+</header>
+<main class="wrap">
+<!-- ===== 여기부터 이 페이지 내용 ===== -->
+<div class="page-head"><span class="icon" aria-hidden="true">📊</span><div><h1>탐구 결과 정리</h1><p>측정값을 표에 넣으면 평균과 그래프가 저절로 만들어져요.</p></div></div>
+<form data-autosave="results" id="results" onsubmit="return false">
+  <div class="box">
+    <div class="grid2">
+      <div><label for="r-title">탐구 제목</label><input type="text" id="r-title" name="title" placeholder="예) 천의 종류에 따라 맺히는 물의 양"></div>
+      <div class="grid2" style="gap:12px">
+        <div><label for="r-x">다르게 한 것 (가로축)</label><input type="text" id="r-x" name="xname" placeholder="예) 천의 종류"></div>
+        <div><label for="r-y">잰 것과 단위 (세로축)</label><input type="text" id="r-y" name="yname" placeholder="예) 물의 무게(g)"></div>
+      </div>
+    </div>
+  </div>
+</form>
+<div class="box">
+  <h2>🧮 측정 결과 표</h2>
+  <div style="overflow-x:auto">
+    <table class="data">
+      <thead><tr><th>조건</th><th>1회</th><th>2회</th><th>3회</th><th>평균</th><th class="no-print"></th></tr></thead>
+      <tbody id="r-body"></tbody>
+    </table>
+  </div>
+  <div class="row no-print"><button class="btn small" type="button" id="r-add">➕ 줄 추가</button></div>
+</div>
+<div class="box">
+  <h2>📈 평균 그래프</h2>
+  <svg class="chart" id="r-chart" viewBox="0 0 640 320" role="img" aria-label="조건별 평균 막대그래프"></svg>
+</div>
+<form class="box" data-autosave="results-text" onsubmit="return false">
+  <h2>🔎 결과 해석하기</h2>
+  <label for="r-what">결과에서 알게 된 것 <small>(그래프에서 어떤 규칙이 보이나요?)</small></label>
+  <textarea id="r-what" name="found"></textarea>
+  <label for="r-hyp">가설과 비교하면?</label>
+  <div class="chips">
+    <input type="radio" name="match" id="m1" value="맞았다"><label for="m1">⭕ 가설이 맞았어요</label>
+    <input type="radio" name="match" id="m2" value="일부 맞았다"><label for="m2">🔺 일부 맞았어요</label>
+    <input type="radio" name="match" id="m3" value="틀렸다"><label for="m3">❌ 달랐어요</label>
+  </div>
+  <label for="r-con">결론</label>
+  <textarea id="r-con" name="conclusion"></textarea>
+  <label for="r-err">아쉬운 점, 다음에 바꾸고 싶은 점</label>
+  <textarea id="r-err" name="improve"></textarea>
+  <label for="r-feel">느낀 점</label>
+  <textarea id="r-feel" name="feeling"></textarea>
+  <div class="row">
+    <button class="btn" type="button" onclick="window.print()">🖨️ 보고서 인쇄하기</button>
+    <button class="btn ghost" type="button" id="r-clear">🧽 모두 지우기</button>
+  </div>
+</form>
+<!-- ===== 여기까지 이 페이지 내용 ===== -->
+</main>
+<footer class="foot">💛 이지쌤의 이지한 과학 💛 · 적은 내용은 이 기기의 브라우저에 저장돼요</footer>
+<script src="../assets/common.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

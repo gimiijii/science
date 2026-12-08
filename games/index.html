@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>과학 게임 · 💛 이지쌤의 이지한 과학 💛</title>
+<meta name="claude:search" content="노란색 병아리 테마의 귀여운 과학 수업 웹사이트. 불편함 기록소, 탐구 설계, 탐구 결과 정리, 과학 게임 네 카테고리로 학생이 직접 기록하고 게임을 해요.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐥</text></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<!-- 공통 디자인 (전체 디자인 담당) -->
+<link rel="stylesheet" href="../assets/style.css">
+<!-- 이 카테고리만의 디자인 -->
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html"><span class="chick" aria-hidden="true">🐥</span> 💛 이지쌤의 이지한 과학 💛</a>
+    <nav class="menu" aria-label="카테고리"></nav>
+  </div>
+</header>
+<main class="wrap">
+<!-- ===== 여기부터 이 페이지 내용 ===== -->
+<div class="page-head"><span class="icon" aria-hidden="true">🎮</span><div><h1>과학 게임</h1><p>놀면서 과학 개념을 복습해요. 최고 점수에 도전!</p></div></div>
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" aria-selected="true" data-tab="ox">⭕❌ OX 퀴즈</button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="mem">🃏 짝 맞추기</button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="sort">🧺 분류 게임</button>
+</div>
+
+<section class="box game" id="tab-ox">
+  <p class="score">문제 <span id="ox-n">1</span> / 10 · 점수 <span id="ox-s">0</span> · 최고 <span id="ox-best">0</span></p>
+  <p class="q" id="ox-q"></p>
+  <div class="ox"><button class="o" data-a="1" aria-label="맞다 O">O</button><button class="x" data-a="0" aria-label="틀리다 X">X</button></div>
+  <p class="feedback" id="ox-f" aria-live="polite"></p>
+  <button class="btn" id="ox-again" hidden>다시 하기 🔁</button>
+</section>
+
+<section class="box game" id="tab-mem" hidden>
+  <p class="score">뒤집은 횟수 <span id="mem-t">0</span> · 찾은 짝 <span id="mem-p">0</span> / 8 · 최소 기록 <span id="mem-best">-</span></p>
+  <p>낱말과 알맞은 설명을 짝지어 보세요!</p>
+  <div class="memory" id="mem-board"></div>
+  <div class="row" style="justify-content:center"><button class="btn" id="mem-again">새 게임 🔁</button></div>
+</section>
+
+<section class="box game" id="tab-sort" hidden>
+  <p class="score">맞힌 개수 <span id="sort-s">0</span> / <span id="sort-total">0</span></p>
+  <p id="sort-guide">낱말을 하나 누르고, 알맞은 바구니를 누르세요!</p>
+  <div class="sort-items" id="sort-items"></div>
+  <div class="bins" id="sort-bins"></div>
+  <div class="row" style="justify-content:center"><button class="btn" id="sort-again">다른 문제 🔁</button></div>
+</section>
+<!-- ===== 여기까지 이 페이지 내용 ===== -->
+</main>
+<footer class="foot">💛 이지쌤의 이지한 과학 💛 · 적은 내용은 이 기기의 브라우저에 저장돼요</footer>
+<script src="../assets/common.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# 💛 이지쌤의 이지한 과학 💛
+
+주소(배포 후): https://gimiijii.github.io/science/
+저장소: gimiijii/science (main 브랜치 = 바로 배포)
+
+## 폴더와 담당
+| 폴더 | 내용 | 담당 |
+|---|---|---|
+| `index.html`, `assets/style.css`, `assets/common.js` | 홈, 공통 디자인, 윗줄 메뉴 | 전체 디자인 쓰레드 |
+| `records/` | 😣 불편함 기록소 | 불편함 기록소 쓰레드 |
+| `design/` | 📝 탐구 설계 | 탐구 설계 쓰레드 |
+| `results/` | 📊 탐구 결과 정리 | 탐구 결과 정리 쓰레드 |
+| `games/` | 🎮 과학 게임 | 과학 게임 쓰레드 |
+
+각 카테고리 폴더에는 `index.html`, `page.css`, `page.js` 세 파일이 있어요. 카테고리 쓰레드는 자기 폴더만 고쳐요.
+
+## 카테고리 페이지 규칙
+- `index.html`의 `<header>`와 `<footer>`, `../assets/…` 줄은 그대로 두고, `여기부터 이 페이지 내용` ~ `여기까지` 사이만 바꿔요.
+- 링크는 `../records/index.html`처럼 `index.html`까지 적어요(미리보기에서도 열리게).
+- 공통 클래스: `.page-head`, `.box`, `.grid2`, `.btn`(`.ghost`, `.small`), `.chips`, `.tip`, `.notes/.note`, `.empty`, `.tabs/.tab`, `.step`(번호 동그라미), `table.data`.
+- 공통 JS: `store.get(키, 기본값)` / `store.set(키, 값)` (localStorage, 앞에 `science:` 붙음), `toast("메시지")`, `esc(문자열)`, `<form data-autosave="키">` 글 칸 자동 저장.
+- 색: 노랑 `--sun #ffd43b`, 진노랑 `--sun-deep #fab005`, 글씨 `--ink #3a2e05`. 제목 글꼴은 Jua.
