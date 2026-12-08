@@ -75,3 +75,8 @@
 .res .cloud-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: #e7f5ff; border: 3px solid var(--sky); border-radius: 18px; padding: 10px 14px; margin: 0 0 16px; }
 .res .cloud-banner span { flex: 1 1 260px; }
 @media (max-width: 600px) { .res .save-fab { right: 12px; bottom: 12px; font-size: .95rem; padding: 8px 16px; } }
+
+/* 작성자 (로그인 정보) */
+.res .who-chip { padding: 10px 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--lemon); font-weight: 700; min-height: 46px; display: flex; align-items: center; }
+.res .who-chip.none { background: #fffdf0; color: var(--muted); font-weight: 400; }
+@media print { .res .who-chip { border: 1px solid #ccc; background: #fff; } .res .who-chip.none { color: transparent; } }

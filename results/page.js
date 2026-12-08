@@ -138,7 +138,6 @@
       xname: withUnit("ivTerm", "ivUnit"),
       yname: withUnit("dvTerm", "dvUnit"),
       cv: [1, 2, 3, 4, 5, 6].map(function (i) { return v("cv" + i); }).filter(Boolean).join(", "),
-      who: [v("sid") || (v("no") ? v("no") + "번" : ""), v("name")].filter(Boolean).join(" "),
       date: /^\d{4}-\d{2}-\d{2}$/.test(v("date")) ? v("date") : ""
     };
     var conds = designConds(d), reps = parseInt(v("reps"), 10);
@@ -337,6 +336,20 @@
     if (n > 0) setTimeout(function () { wait(n - 1); }, 300);
   })(30);
   showSaved();
+
+  // ── 작성자: 로그인 정보(학년도·학번·이름)를 그대로 보여 줘요
+  function showWho(p) {
+    var el = $("r-who");
+    if (!p || (!p.sid && !p.name)) { el.textContent = "🐣 로그인하면 학번과 이름이 나와요"; el.classList.add("none"); return; }
+    el.textContent = "👤 " + [p.year ? p.year + "학년도" : "", p.sid, p.name].filter(Boolean).join(" ");
+    el.classList.remove("none");
+  }
+  try { showWho(window.siteAuth && window.siteAuth.who ? window.siteAuth.who() : JSON.parse(localStorage.getItem("science:who") || "null")); } catch (e) { showWho(null); }
+  document.addEventListener("science:auth", function (e) { showWho(e.detail); });
+  (function waitWho(n) {
+    if (window.siteAuth && window.siteAuth.ready) { window.siteAuth.ready.then(function (a) { showWho(a && a.profile); }); return; }
+    if (n > 0) setTimeout(function () { waitWho(n - 1); }, 300);
+  })(30);
 
   drawTable(); drawChart(); check();
 })();
