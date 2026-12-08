@@ -37,3 +37,4 @@
 .rc-gate .tip { margin-top: 14px; }
 .rc-me { background: var(--lemon); border-radius: 12px; padding: 8px 12px; margin: 0 0 4px; }
 .rc-acts button.rc-del { margin-left: auto; color: var(--muted); }
+.rc-tools #rc-excel { white-space: nowrap; }

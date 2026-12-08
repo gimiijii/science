@@ -11,20 +11,20 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var form = $("rc-form"), list = $("rc-list"), status = $("rc-status");
-  var filter = $("rc-filter"), sort = $("rc-sort");
+  var filter = $("rc-filter"), sort = $("rc-sort"), yearSel = $("rc-year");
   var app = $("rc-app");
   var faces = { 1: "😐", 2: "😣", 3: "😫" };
   var items = [];
   var liked = store.get("records:liked", {});
   var db = null, fs = null;
-  var me = null; // { sid, name, admin }
+  var me = null; // { sid, name, year, admin }
 
   function setStatus(msg, warn) { status.textContent = msg; status.classList.toggle("warn", !!warn); }
 
   // ---------- 연습 모드 (로그인 없음) ----------
   function startLocal() {
     app.hidden = false;
-    me = { sid: "", name: "나", admin: true };
+    me = { sid: "", name: "나", year: 0, admin: true };
     $("rc-me").textContent = "연습 모드예요.";
     setStatus("🐣 아직 로그인이 연결되지 않아서, 지금은 이 기기에만 저장돼요.", true);
     items = store.get("records:local", []);
@@ -35,7 +35,8 @@
   function start(a) {
     var profile = a.profile || {};
     var sid = profile.sid || (a.user.email || "").split("@")[0];
-    me = { sid: sid, name: profile.name || "", admin: false };
+    me = { sid: sid.replace(/^\d{4}[-_]/, ""), name: profile.name || "", year: Number(profile.year) || 0, admin: false };
+    sid = me.sid;
     app.hidden = false;
     $("rc-me").innerHTML = "✏️ <b>" + esc(sid + " " + me.name) + "</b>(으)로 쓰고 있어요.";
     setStatus("게시판을 불러오는 중이에요…");
@@ -46,19 +47,23 @@
       fs.getDoc(fs.doc(db, "users", a.user.uid)).then(function (snap) {
         if (snap.exists() && snap.data().name) {
           me.name = snap.data().name;
+          if (snap.data().sid) me.sid = sid = snap.data().sid;
+          me.year = Number(snap.data().year) || 0;
+          if (me.year && !yearPicked) { fillYears(); yearSel.value = String(me.year); draw(); }
           $("rc-me").innerHTML = "✏️ <b>" + esc(sid + " " + me.name) + "</b>(으)로 쓰고 있어요." + (me.admin ? " <span class=\"tag rc-mine\">선생님</span>" : "");
         }
       }).catch(function () {});
       fs.getDoc(fs.doc(db, "admins", a.user.uid)).then(function (snap) {
-        if (snap.exists()) { me.admin = true; $("rc-me").innerHTML += " <span class=\"tag rc-mine\">선생님</span>"; draw(); }
+        if (snap.exists()) { me.admin = true; $("rc-excel").hidden = false; $("rc-me").innerHTML += " <span class=\"tag rc-mine\">선생님</span>"; draw(); }
       }).catch(function () {});
       var q = fs.query(fs.collection(db, "discomforts"), fs.orderBy("time", "desc"), fs.limit(300));
       fs.onSnapshot(q, function (snap) {
         items = snap.docs.map(function (d) {
           var v = d.data();
-          return { id: d.id, sid: v.sid || "", name: v.name || "", title: v.title || "", place: v.place || "기타", level: v.level || 2, why: v.why || "", likes: v.likes || 0, time: v.time ? v.time.toMillis() : Date.now(), hidden: !!v.hidden };
+          return { id: d.id, year: Number(v.year) || 0, sid: v.sid || "", name: v.name || "", title: v.title || "", place: v.place || "기타", level: v.level || 2, why: v.why || "", likes: v.likes || 0, time: v.time ? v.time.toMillis() : Date.now(), hidden: !!v.hidden };
         }).filter(function (x) { return !x.hidden; });
         setStatus("");
+        fillYears();
         draw();
       }, function (err) {
         console.warn(err);
@@ -75,10 +80,30 @@
     var d = new Date(t);
     return (d.getMonth() + 1) + "월 " + d.getDate() + "일";
   }
-  function isMine(d) { return !!me && (db ? d.sid === me.sid : true); }
+  function isMine(d) { return !!me && (db ? d.sid === me.sid && (d.year || 0) === (me.year || 0) : true); }
+
+  // ---------- 학년도 고르기 ----------
+  var yearPicked = false;
+  function fillYears() {
+    var ys = {};
+    items.forEach(function (d) { if (d.year) ys[d.year] = 1; });
+    if (me && me.year) ys[me.year] = 1;
+    ys[new Date().getFullYear()] = 1;
+    var cur = yearSel.value;
+    yearSel.innerHTML = '<option value="">전체 학년도</option>' + Object.keys(ys).sort().reverse().map(function (y) {
+      return '<option value="' + y + '">' + y + "학년도</option>";
+    }).join("");
+    yearSel.value = cur;
+    if (!yearPicked && me && me.year) yearSel.value = String(me.year);
+  }
+  yearSel.addEventListener("change", function () { yearPicked = true; draw(); });
+  function visible() {
+    var f = filter.value, y = yearSel.value;
+    return items.filter(function (d) { return (!f || d.place === f) && (!y || String(d.year || "") === y); });
+  }
+
   function draw() {
-    var f = filter.value;
-    var shown = items.filter(function (d) { return !f || d.place === f; });
+    var shown = visible();
     if (sort.value === "like") shown = shown.slice().sort(function (a, b) { return b.likes - a.likes || b.time - a.time; });
     $("rc-count").textContent = "(" + shown.length + "개)";
     if (!shown.length) {
@@ -90,6 +115,7 @@
       return '<article class="note">' +
         "<h3>" + (faces[d.level] || "😣") + " " + esc(d.title) + "</h3>" +
         '<p class="meta"><span class="tag">' + esc(d.place) + "</span>" +
+        (d.year ? '<span class="tag">' + d.year + "</span>" : "") +
         (mine ? '<span class="tag rc-mine">내 글</span>' : "") +
         '<span class="rc-who">' + esc((d.sid ? d.sid + " " : "") + (d.name || "")) + "</span> · " + when(d.time) + "</p>" +
         (d.why ? "<p><b>왜?</b> " + esc(d.why) + "</p>" : "") +
@@ -112,6 +138,7 @@
     var d = {
       sid: me.sid,
       name: me.name,
+      year: me.year || 0,
       title: String(fd.get("title") || "").trim().slice(0, 100),
       place: fd.get("place"),
       level: Number(fd.get("level")) || 2,
@@ -159,6 +186,26 @@
       console.warn(err); toast("😢 지우지 못했어요.");
     });
   }
+
+  // ---------- 선생님: 엑셀로 내려받기 (CSV, 엑셀에서 한글이 안 깨지게 BOM 붙임) ----------
+  $("rc-excel").addEventListener("click", function () {
+    var rows = visible().slice().sort(function (a, b) { return a.time - b.time; });
+    if (!rows.length) { toast("내려받을 글이 없어요"); return; }
+    var lv = { 1: "조금", 2: "꽤", 3: "엄청" };
+    function cell(v) { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
+    function day(t) { var d = new Date(t); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2) + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
+    var lines = [["학년도", "학번", "이름", "무엇이 불편했나요", "어디에서", "얼마나 불편해요", "왜 불편할까요", "나도! 수", "쓴 날짜"].map(cell).join(",")];
+    rows.forEach(function (d) {
+      lines.push([d.year || "", d.sid, d.name, d.title, d.place, lv[d.level] || d.level, d.why, d.likes || 0, day(d.time)].map(cell).join(","));
+    });
+    var blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "불편함기록소_" + (yearSel.value || "전체") + "_" + day(Date.now()).slice(0, 10) + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    toast("엑셀 파일을 내려받았어요 📥");
+  });
 
   // ---------- 탐구 질문 만들기 (선택) ----------
   var dlg = $("rc-dialog"), qa = $("rc-a"), qc = $("rc-c"), qq = $("rc-q");
