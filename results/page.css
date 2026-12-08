@@ -67,3 +67,11 @@
   .res ::placeholder { color: transparent; }
   .toast { display: none; }
 }
+
+/* 임시저장 */
+.res .save-status { text-align: center; color: var(--muted); font-size: .92rem; margin: 10px 0 0; min-height: 1.4em; }
+.res .save-fab { position: fixed; right: 18px; bottom: 18px; z-index: 6; box-shadow: 0 4px 0 var(--sun-deep), 0 6px 16px rgba(168,111,0,.25); }
+.res .btn:disabled { opacity: .6; cursor: wait; }
+.res .cloud-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: #e7f5ff; border: 3px solid var(--sky); border-radius: 18px; padding: 10px 14px; margin: 0 0 16px; }
+.res .cloud-banner span { flex: 1 1 260px; }
+@media (max-width: 600px) { .res .save-fab { right: 12px; bottom: 12px; font-size: .95rem; padding: 8px 16px; } }

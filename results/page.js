@@ -246,14 +246,79 @@
   function grow() { document.querySelectorAll("textarea").forEach(function (ta) { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 4 + "px"; }); }
   window.addEventListener("beforeprint", grow);
   $("r-print").addEventListener("click", function () { grow(); window.print(); });
-  $("r-clear").addEventListener("click", function () {
-    if (!confirm("표, 사진, 글을 모두 지울까요? 되돌릴 수 없어요.")) return;
-    rows = [blank(), blank(), blank()]; saveRows();
-    ["form:results", "form:results-obs", "form:results-text"].forEach(function (k) { store.set(k, {}); });
-    store.set("match", ""); store.set("photo", ""); match = "";
-    document.querySelectorAll("form").forEach(function (f) { f.reset(); });
-    showPhoto(""); showTip(); drawTable(); drawChart(); check(); toast("깨끗하게 지웠어요");
+
+  // ── 임시저장: 이 기기 + (로그인했으면) 내 계정 saves/{uid}/pages/results
+  // 학생은 저장(덮어쓰기)만 해요. 저장본 지우기는 선생님(관리자)만 할 수 있어요.
+  var SDK = "https://www.gstatic.com/firebasejs/13.4.0/";
+  var FORMS = ["results", "results-obs", "results-text"];
+  var cloud = null; // { fs, ref }
+  function snapshot() {
+    // Firestore는 배열 안의 배열을 못 담아서 줄마다 {v: [...]}로 감싸요
+    var data = { rows: rows.map(function (r) { return { v: r }; }), trials: trials, gtype: gtype, match: match };
+    FORMS.forEach(function (k) { data["form_" + k.replace("-", "_")] = store.get("form:" + k, {}); });
+    return data;
+  }
+  function restore(data) {
+    if (!data) return;
+    FORMS.forEach(function (k) { var v = data["form_" + k.replace("-", "_")]; if (v) store.set("form:" + k, v); });
+    if (data.rows) store.set("rows", data.rows.map(function (r) { return r && r.v ? r.v : r; }));
+    if (data.trials) store.set("trials", data.trials);
+    if (data.gtype) store.set("gtype", data.gtype);
+    store.set("match", data.match || "");
+    location.reload();
+  }
+  function when(ms) {
+    var d = new Date(ms), now = new Date();
+    var t = d.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" });
+    return d.toDateString() === now.toDateString() ? "오늘 " + t : (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + t;
+  }
+  function showSaved() {
+    var at = store.get("results:savedAt", 0), where = store.get("results:savedWhere", "");
+    $("r-save-status").textContent = at ? "💾 마지막 임시저장: " + when(at) + (where === "cloud" ? " (내 계정에 저장됨 ☁️)" : " (이 기기에 저장됨)") : (cloud ? "☁️ 로그인되어 있어요. 임시저장하면 다른 기기에서도 이어 쓸 수 있어요." : "");
+  }
+  function save() {
+    var at = Date.now(), data = snapshot();
+    store.set("results:saved", { at: at, data: data });
+    store.set("results:savedAt", at); store.set("results:savedWhere", "local");
+    if (!cloud) { showSaved(); toast("이 기기에 임시저장했어요 💾"); return; }
+    $("r-save").disabled = $("r-save-fab").disabled = true;
+    cloud.fs.setDoc(cloud.ref, { at: at, data: JSON.parse(JSON.stringify(data)) }).then(function () {
+      store.set("results:savedWhere", "cloud"); showSaved(); toast("내 계정에 임시저장했어요 ☁️");
+    }).catch(function (e) {
+      console.warn(e); showSaved(); toast("계정 저장은 실패했지만 이 기기에는 저장했어요");
+    }).then(function () { $("r-save").disabled = $("r-save-fab").disabled = false; });
+  }
+  $("r-save").addEventListener("click", save);
+  $("r-save-fab").addEventListener("click", save);
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(); }
   });
+
+  function connect(a) {
+    if (!a || !a.app || !a.user) { cloud = null; showSaved(); return; }
+    import(SDK + "firebase-firestore.js").then(function (fs) {
+      var ref = fs.doc(fs.getFirestore(a.app), "saves", a.user.uid, "pages", "results");
+      cloud = { fs: fs, ref: ref }; showSaved();
+      return fs.getDoc(ref).then(function (snap) {
+        if (!snap.exists()) return;
+        var v = snap.data(), mine = store.get("results:savedAt", 0);
+        if (!v || !v.at || v.at <= mine || store.get("results:skipAt", 0) === v.at) return;
+        $("r-cloud-msg").textContent = "☁️ 내 계정에 " + when(v.at) + "에 임시저장한 내용이 있어요. 불러올까요?";
+        $("r-cloud").hidden = false;
+        $("r-cloud-load").onclick = function () {
+          store.set("results:savedAt", v.at); store.set("results:savedWhere", "cloud"); restore(v.data);
+        };
+        $("r-cloud-skip").onclick = function () { store.set("results:skipAt", v.at); $("r-cloud").hidden = true; };
+      });
+    }).catch(function (e) { console.warn(e); cloud = null; showSaved(); });
+  }
+  function waitAuth(n) {
+    if (window.siteAuth && window.siteAuth.ready) { window.siteAuth.ready.then(connect, function () { connect(null); }); return; }
+    if (n > 0) setTimeout(function () { waitAuth(n - 1); }, 300);
+  }
+  waitAuth(20);
+  document.addEventListener("science:auth", function () { if (window.siteAuth && window.siteAuth.ready) window.siteAuth.ready.then(connect); });
+  showSaved();
 
   drawTable(); drawChart(); check();
 })();
