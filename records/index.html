@@ -11,7 +11,7 @@
 <!-- 공통 디자인 (전체 디자인 담당) -->
 <link rel="stylesheet" href="../assets/style.css?v=2">
 <!-- 이 카테고리만의 디자인 -->
-<link rel="stylesheet" href="page.css?v=3">
+<link rel="stylesheet" href="page.css?v=6">
 </head>
 <body>
 <header class="top">
@@ -24,13 +24,14 @@
 <!-- ===== 여기부터 이 페이지 내용 ===== -->
 <div class="page-head"><span class="icon" aria-hidden="true">😣</span><div><h1>불편함 기록소</h1><p>"이거 왜 이렇게 불편하지?" 하는 순간을 적어 주세요. 우리 반 모두가 같이 봐요!</p></div></div>
 
+<div id="rc-app" hidden>
+
 <div class="box rc-topic" id="rc-topic" hidden></div>
 
 <div class="grid2">
   <form class="box" id="rc-form">
     <h2>✏️ 불편함 적기</h2>
-    <label for="rc-name">이름 <small>(별명도 좋아요)</small></label>
-    <input type="text" id="rc-name" name="name" maxlength="20" placeholder="예) 병아리반 김이지">
+    <p class="rc-me" id="rc-me"></p>
     <label for="rc-title">무엇이 불편했나요?</label>
     <input type="text" id="rc-title" name="title" maxlength="100" required placeholder="예) 우산을 접으면 바닥에 물이 뚝뚝 떨어져요">
     <label>어디에서?</label>
@@ -60,7 +61,7 @@
       <li>쓰레기나 낭비가 많이 생기는 순간</li>
       <li>친구나 가족이 자주 하는 불평</li>
     </ul>
-    <div class="tip">친구 글에 <b>🙋 나도!</b>를 눌러 공감해 주세요. 마음에 드는 불편함은 <b>🔍 탐구해 볼래</b>를 눌러 탐구 주제로 만들 수 있어요. (꼭 안 해도 돼요!)</div>
+    <div class="tip">친구 글에 <b>🙋 나도!</b>를 눌러 공감해 주세요. 내 글은 <b>🗑️ 지우기</b>로 지울 수 있어요. 마음에 드는 불편함은 <b>🔍 탐구해 볼래</b>를 눌러 탐구 주제로 만들 수 있어요. (꼭 안 해도 돼요!)</div>
   </div>
 </div>
 
@@ -93,10 +94,11 @@
     </div>
   </form>
 </dialog>
+</div>
 <!-- ===== 여기까지 이 페이지 내용 ===== -->
 </main>
 <footer class="foot">💛 이지쌤의 이지한 과학 💛 · 적은 내용은 이 기기의 브라우저에 저장돼요</footer>
 <script src="../assets/common.js?v=2"></script>
-<script src="page.js?v=3"></script>
+<script src="page.js?v=6"></script>
 </body>
 </html>

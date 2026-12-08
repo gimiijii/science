@@ -21,3 +21,19 @@
 .rc-topic .q { font-size: 1.25rem; margin: 6px 0 4px; min-height: 0; text-align: left; }
 @media print { .rc-tools, .rc-acts, #rc-form, .rc-dialog { display: none !important; } }
 .rc-topic a.btn { text-decoration: none; display: inline-block; }
+.rc-who2 { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+.rc-gate { max-width: 460px; margin: 10px auto 30px; text-align: center; }
+.rc-gate .rc-lock { font-size: 3rem; display: block; }
+.rc-gate p { color: var(--muted); margin: 4px 0; }
+.rc-gate-row { justify-content: center; }
+.rc-gate-row input { flex: 1; min-width: 160px; }
+.rc-gate-msg { min-height: 1.3em; color: #c92a2a !important; }
+.rc-out { text-align: right; }
+.rc-gate input[type=password] { width: 100%;  font: inherit; color: inherit; padding: 10px 12px; border: 2px solid var(--line); border-radius: 14px; background: #fffdf0; }
+.rc-gate input[type=password]:focus { outline: none; border-color: var(--sun-deep); background: #fff; }
+.rc-gate { text-align: left; }
+.rc-gate .rc-lock { text-align: center; }
+.rc-gtabs { justify-content: center; }
+.rc-gate .tip { margin-top: 14px; }
+.rc-me { background: var(--lemon); border-radius: 12px; padding: 8px 12px; margin: 0 0 4px; }
+.rc-acts button.rc-del { margin-left: auto; color: var(--muted); }
