@@ -65,7 +65,7 @@ h1, h2, h3, .brand, .btn, .tab { font-family: var(--font); font-weight: 400; }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
 label { display: block; font-weight: 700; margin: 12px 0 4px; }
 label small { font-weight: 400; color: var(--muted); }
-input[type=text], input[type=date], input[type=number], textarea, select {
+input[type=text], input[type=password], input[type=date], input[type=number], textarea, select {
   width: 100%; font: inherit; color: inherit; padding: 10px 12px; border: 2px solid var(--line); border-radius: 14px; background: #fffdf0;
 }
 textarea { min-height: 80px; resize: vertical; }
