@@ -13,7 +13,7 @@
   // 예전 버전 페이지에 적어 둔 내용이 있으면 초안으로 옮겨요
   (function migrate() {
     var old = store.get("form:design", null);
-    if (!old || store.get("design:draft", null)) return;
+    if (!old || old._v2 || store.get("design:draft", null)) return;
     var steps = String(old.procedure || "").split(/\n+/).map(function (s) { return s.replace(/^\s*\d+[.)]\s*/, "").trim(); }).filter(Boolean);
     store.set("design:draft", {
       name: old.name || "", date: old.date || "", question: old.question || "",
@@ -41,7 +41,26 @@
     o.steps = [].map.call(stepEls(), function (t) { return t.value; });
     return o;
   }
-  function save() { store.set("design:" + ver, collect()); refresh(); }
+  function save() {
+    var d = collect();
+    store.set("design:" + ver, d);
+    if (ver === "final" || !hasContent(store.get("design:final", null))) shareSummary(d);
+    refresh();
+  }
+  // 결과 정리 페이지가 읽는 요약 (science:form:design)
+  function shareSummary(d) {
+    function t(x) { return String(x || "").trim(); }
+    var unit = function (a, u) { return t(a) + (t(a) && t(u) ? "(" + t(u) + ")" : ""); };
+    store.set("form:design", {
+      _v2: true,
+      question: t(d.question), hypothesis: "",
+      iv: unit(d.ivTerm, d.ivUnit), dv: unit(d.dvTerm, d.dvUnit),
+      cv: [1, 2, 3, 4, 5, 6].map(function (i) { return t(d["cv" + i]); }).filter(Boolean).join(", "),
+      name: [t(d.sid), t(d.name)].filter(Boolean).join(" "), date: t(d.date),
+      materials: t(d.materials),
+      procedure: (d.steps || []).map(t).filter(Boolean).map(function (s, i) { return (i + 1) + ". " + s; }).join("\n")
+    });
+  }
   function fill(d) {
     d = d || {};
     Array.prototype.forEach.call(f.elements, function (el) {
@@ -91,7 +110,7 @@
     if (!hasContent(draft)) { toast("초안에 적은 내용이 아직 없어요"); return; }
     if (hasContent(collect()) && !confirm("최종안에 적은 내용을 초안 내용으로 바꿀까요?")) return;
     store.set("design:final", JSON.parse(JSON.stringify(draft)));
-    fill(draft);
+    fill(draft); save();
     toast("초안을 불러왔어요. 이제 같이 고쳐 볼까요? 🐥");
   });
 
@@ -169,17 +188,9 @@
     var old = store.get("rows", []);
     var used = old.some(function (r) { return r.some(function (v) { return String(v).trim(); }); });
     if (used && !confirm("결과 정리 페이지의 표를 새 조건으로 바꿀까요? (전에 적은 숫자는 지워져요)")) return;
-    store.set("rows", c.map(function (x) { return [x, "", "", ""]; }));
-    var res = store.get("form:results", {});
-    var cvs = [1, 2, 3, 4, 5, 6].map(function (i) { return f["cv" + i].value.trim(); }).filter(Boolean).join(", ");
-    var y = f.dvTerm.value.trim() + (f.dvUnit.value.trim() ? "(" + f.dvUnit.value.trim() + ")" : "");
-    if (!res.title) res.title = f.question.value.trim();
-    if (!res.xname) res.xname = f.ivTerm.value.trim() + (f.ivUnit.value.trim() ? "(" + f.ivUnit.value.trim() + ")" : "");
-    if (!res.yname) res.yname = y;
-    if (!res.cv) res.cv = cvs;
-    if (!res.who) res.who = [f.sid.value.trim(), f.name.value.trim()].filter(Boolean).join(" ");
-    store.set("form:results", res);
-    toast("결과 정리 페이지에 표를 보냈어요 📊");
+    store.set("rows", c.map(function (x) { return [x, "", "", "", "", ""]; }));
+    store.set("trials", Math.min(reps(), 5));
+    toast("표를 보냈어요! 결과 정리에서 \u2018탐구 설계 불러오기\u2019를 누르면 나머지 칸도 채워져요 📊");
   });
 
   // ---------- 진행 상황 / 스스로 점검 ----------
@@ -251,7 +262,7 @@
   document.getElementById("g-clear").addEventListener("click", function () {
     if (!confirm(VER_NAME[ver] + "에 적은 내용을 모두 지울까요?")) return;
     store.set("design:" + ver, {});
-    fill({});
+    fill({}); save();
     toast("깨끗하게 지웠어요");
   });
 
