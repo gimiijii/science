@@ -20,3 +20,4 @@
 .rc-topic h2 { margin-bottom: 4px; }
 .rc-topic .q { font-size: 1.25rem; margin: 6px 0 4px; min-height: 0; text-align: left; }
 @media print { .rc-tools, .rc-acts, #rc-form, .rc-dialog { display: none !important; } }
+.rc-topic a.btn { text-decoration: none; display: inline-block; }
