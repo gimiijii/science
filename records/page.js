@@ -42,6 +42,13 @@
     import(SDK + "firebase-firestore.js").then(function (m) {
       fs = m;
       db = fs.getFirestore(a.app);
+      // 글에 붙는 이름은 Firestore users/{uid}의 이름과 같아야 해요(보안 규칙).
+      fs.getDoc(fs.doc(db, "users", a.user.uid)).then(function (snap) {
+        if (snap.exists() && snap.data().name) {
+          me.name = snap.data().name;
+          $("rc-me").innerHTML = "✏️ <b>" + esc(sid + " " + me.name) + "</b>(으)로 쓰고 있어요." + (me.admin ? " <span class=\"tag rc-mine\">선생님</span>" : "");
+        }
+      }).catch(function () {});
       fs.getDoc(fs.doc(db, "admins", a.user.uid)).then(function (snap) {
         if (snap.exists()) { me.admin = true; $("rc-me").innerHTML += " <span class=\"tag rc-mine\">선생님</span>"; draw(); }
       }).catch(function () {});
