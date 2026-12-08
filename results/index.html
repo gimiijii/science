@@ -22,53 +22,143 @@
 </header>
 <main class="wrap">
 <!-- ===== 여기부터 이 페이지 내용 ===== -->
-<div class="page-head"><span class="icon" aria-hidden="true">📊</span><div><h1>탐구 결과 정리</h1><p>측정값을 표에 넣으면 평균과 그래프가 저절로 만들어져요.</p></div></div>
-<form data-autosave="results" id="results" onsubmit="return false">
-  <div class="box">
-    <div class="grid2">
-      <div><label for="r-title">탐구 제목</label><input type="text" id="r-title" name="title" placeholder="예) 천의 종류에 따라 맺히는 물의 양"></div>
-      <div class="grid2" style="gap:12px">
-        <div><label for="r-x">다르게 한 것 (가로축)</label><input type="text" id="r-x" name="xname" placeholder="예) 천의 종류"></div>
-        <div><label for="r-y">잰 것과 단위 (세로축)</label><input type="text" id="r-y" name="yname" placeholder="예) 물의 무게(g)"></div>
-      </div>
-    </div>
+<div class="res">
+<div class="page-head"><span class="icon" aria-hidden="true">📊</span><div><h1>탐구 결과 정리</h1><p>측정값을 표에 넣으면 평균과 그래프가 저절로 만들어져요. 마지막엔 보고서로 인쇄해요!</p></div></div>
+
+<ol class="res-steps no-print" aria-label="정리 순서">
+  <li><a href="#s1">① 탐구 정보</a></li>
+  <li><a href="#s2">② 결과 표</a></li>
+  <li><a href="#s3">③ 그래프</a></li>
+  <li><a href="#s4">④ 관찰 기록</a></li>
+  <li><a href="#s5">⑤ 결과 해석</a></li>
+  <li><a href="#s6">⑥ 스스로 점검</a></li>
+</ol>
+
+<!-- ① 탐구 정보 -->
+<form class="box" id="results" data-autosave="results" onsubmit="return false">
+  <div class="box-head">
+    <h2 id="s1">🧾 ① 탐구 정보</h2>
+    <button class="btn small no-print" type="button" id="r-import">📝 탐구 설계에서 불러오기</button>
+  </div>
+  <div class="grid2 tight">
+    <div><label for="r-name">이름 / 모둠</label><input type="text" id="r-name" name="who" placeholder="예) 3모둠 김병아리"></div>
+    <div><label for="r-date">실험한 날</label><input type="date" id="r-date" name="date"></div>
+  </div>
+  <label for="r-title">탐구 질문 (제목)</label>
+  <input type="text" id="r-title" name="title" placeholder="예) 천의 종류에 따라 맺히는 물의 양은 다를까?">
+  <label for="r-hypo">나의 가설</label>
+  <input type="text" id="r-hypo" name="hypothesis" placeholder="예) 면이 물을 가장 많이 머금을 것이다.">
+  <div class="var3 tight">
+    <div class="v1"><label for="r-x">🔀 다르게 한 것 <small>(가로축)</small></label><input type="text" id="r-x" name="xname" placeholder="예) 천의 종류"></div>
+    <div class="v2"><label for="r-y">📏 잰 것과 단위 <small>(세로축)</small></label><input type="text" id="r-y" name="yname" placeholder="예) 물의 무게(g)"></div>
+    <div class="v3"><label for="r-cv">🔒 같게 한 것</label><input type="text" id="r-cv" name="cv" placeholder="예) 천 크기, 물의 양, 시간"></div>
   </div>
 </form>
+
+<!-- ② 결과 표 -->
 <div class="box">
-  <h2>🧮 측정 결과 표</h2>
-  <div style="overflow-x:auto">
+  <div class="box-head">
+    <h2 id="s2">🧮 ② 측정 결과 표</h2>
+    <div class="no-print trials">
+      <span>몇 번 쟀나요?</span>
+      <div class="chips" id="r-trials" role="radiogroup" aria-label="측정 횟수"></div>
+    </div>
+  </div>
+  <div class="table-scroll">
     <table class="data">
-      <thead><tr><th>조건</th><th>1회</th><th>2회</th><th>3회</th><th>평균</th><th class="no-print"></th></tr></thead>
+      <thead id="r-head"></thead>
       <tbody id="r-body"></tbody>
     </table>
   </div>
-  <div class="row no-print"><button class="btn small" type="button" id="r-add">➕ 줄 추가</button></div>
+  <div class="row no-print">
+    <button class="btn small" type="button" id="r-add">➕ 줄 추가</button>
+    <span class="tip">💡 같은 실험을 여러 번 하면 더 믿을 수 있어요. 평균은 저절로 계산돼요.</span>
+  </div>
 </div>
+
+<!-- ③ 그래프 -->
 <div class="box">
-  <h2>📈 평균 그래프</h2>
-  <svg class="chart" id="r-chart" viewBox="0 0 640 320" role="img" aria-label="조건별 평균 막대그래프"></svg>
+  <div class="box-head">
+    <h2 id="s3">📈 ③ 평균 그래프</h2>
+    <div class="chips no-print" role="radiogroup" aria-label="그래프 모양">
+      <input type="radio" name="gtype" id="g-bar" value="bar"><label for="g-bar">📊 막대그래프</label>
+      <input type="radio" name="gtype" id="g-line" value="line"><label for="g-line">📉 꺾은선그래프</label>
+    </div>
+  </div>
+  <svg class="chart" id="r-chart" viewBox="0 0 640 320" role="img" aria-label="조건별 평균 그래프"></svg>
+  <p class="tip no-print">💡 종류를 비교할 땐 <b>막대그래프</b>, 양이 늘어날 때 어떻게 변하는지 볼 땐 <b>꺾은선그래프</b>가 좋아요.</p>
 </div>
-<form class="box" data-autosave="results-text" onsubmit="return false">
-  <h2>🔎 결과 해석하기</h2>
+
+<!-- ④ 관찰 기록 -->
+<form class="box" data-autosave="results-obs" onsubmit="return false">
+  <h2 id="s4">👀 ④ 관찰 기록</h2>
+  <div class="grid2">
+    <div>
+      <label for="r-obs">숫자로 잴 수 없는 것 <small>(색, 냄새, 모양, 소리가 어떻게 변했나요?)</small></label>
+      <textarea id="r-obs" name="observe" placeholder="예) 면은 금방 축축해졌고, 비닐은 물방울이 동그랗게 맺혀서 굴러떨어졌다."></textarea>
+      <label for="r-odd">예상과 다르게 일어난 일</label>
+      <textarea id="r-odd" name="odd" placeholder="예) 두 번째 측정 때 물을 조금 쏟았다."></textarea>
+    </div>
+    <div>
+      <span class="label">📷 실험 사진</span>
+      <label class="photo" for="r-photo">
+        <img id="r-photo-img" alt="실험 사진" hidden>
+        <span id="r-photo-empty"><span class="e">📷</span>눌러서 사진 붙이기</span>
+      </label>
+      <input type="file" id="r-photo" accept="image/*" class="sr-only">
+      <div class="row no-print"><button class="btn ghost small" type="button" id="r-photo-del" hidden>🗑️ 사진 빼기</button></div>
+      <label for="r-cap">사진 설명</label>
+      <input type="text" id="r-cap" name="caption" placeholder="예) 10분 뒤 천의 모습">
+    </div>
+  </div>
+</form>
+
+<!-- ⑤ 결과 해석 -->
+<form class="box" id="results-text" data-autosave="results-text" onsubmit="return false">
+  <h2 id="s5">🔎 ⑤ 결과 해석하기</h2>
   <label for="r-what">결과에서 알게 된 것 <small>(그래프에서 어떤 규칙이 보이나요?)</small></label>
+  <div class="frames no-print">
+    <span>문장 틀 눌러 쓰기:</span>
+    <button type="button" class="frame" data-target="r-what" data-frame="가장 큰 것은 [  ]이고, 가장 작은 것은 [  ]이다.">가장 큰 것은 …</button>
+    <button type="button" class="frame" data-target="r-what" data-frame="[  ]할수록 [  ]이/가 늘어났다(줄어들었다).">…할수록 …했다</button>
+    <button type="button" class="frame" data-target="r-what" data-frame="[  ]와/과 [  ]은/는 거의 차이가 없었다.">차이가 없었다</button>
+  </div>
   <textarea id="r-what" name="found"></textarea>
-  <label for="r-hyp">가설과 비교하면?</label>
+
+  <label>가설과 비교하면?</label>
   <div class="chips">
     <input type="radio" name="match" id="m1" value="맞았다"><label for="m1">⭕ 가설이 맞았어요</label>
     <input type="radio" name="match" id="m2" value="일부 맞았다"><label for="m2">🔺 일부 맞았어요</label>
     <input type="radio" name="match" id="m3" value="틀렸다"><label for="m3">❌ 달랐어요</label>
   </div>
-  <label for="r-con">결론</label>
+  <p class="tip" id="r-match-tip" hidden></p>
+
+  <label for="r-con">결론 <small>(탐구 질문에 대한 답을 한 문장으로!)</small></label>
+  <div class="frames no-print">
+    <button type="button" class="frame" data-target="r-con" data-frame="이 실험을 통해 [  ]에 따라 [  ]이/가 달라진다는 것을 알 수 있었다.">이 실험을 통해 …</button>
+  </div>
   <textarea id="r-con" name="conclusion"></textarea>
   <label for="r-err">아쉬운 점, 다음에 바꾸고 싶은 점</label>
-  <textarea id="r-err" name="improve"></textarea>
+  <textarea id="r-err" name="improve" placeholder="예) 물을 붓는 높이를 똑같이 하지 못했다. 다음엔 자를 대고 붓겠다."></textarea>
+  <label for="r-next">더 궁금해진 것</label>
+  <textarea id="r-next" name="next" placeholder="예) 천을 두 겹으로 하면 어떻게 될까?"></textarea>
   <label for="r-feel">느낀 점</label>
   <textarea id="r-feel" name="feeling"></textarea>
-  <div class="row">
-    <button class="btn" type="button" onclick="window.print()">🖨️ 보고서 인쇄하기</button>
-    <button class="btn ghost" type="button" id="r-clear">🧽 모두 지우기</button>
-  </div>
 </form>
+
+<!-- ⑥ 스스로 점검 -->
+<div class="box check no-print">
+  <h2 id="s6">✅ ⑥ 스스로 점검하기</h2>
+  <div class="meter"><div class="meter-bar" id="r-meter"></div><span class="meter-chick" id="r-chick" aria-hidden="true">🐣</span></div>
+  <ul class="checklist" id="r-check"></ul>
+  <p class="cheer" id="r-cheer" role="status"></p>
+</div>
+
+<div class="row no-print end">
+  <button class="btn" type="button" id="r-print">🖨️ 보고서 인쇄하기</button>
+  <button class="btn ghost" type="button" id="r-clear">🧽 모두 지우기</button>
+</div>
+</div>
 <!-- ===== 여기까지 이 페이지 내용 ===== -->
 </main>
 <footer class="foot">💛 이지쌤의 이지한 과학 💛 · 적은 내용은 이 기기의 브라우저에 저장돼요</footer>

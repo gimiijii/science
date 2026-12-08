@@ -1,1 +1,69 @@
-/* 이 카테고리만의 디자인. 공통 디자인은 ../assets/style.css */
+/* 탐구 결과 정리만의 디자인. 공통 디자인은 ../assets/style.css (색 변수도 거기서 써요) */
+.res .box-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-bottom: 8px; }
+.res .box-head h2 { margin: 0; }
+.res .tight { gap: 12px; }
+.res .var3.tight { margin-top: 12px; }
+.res .var3 > div input { background: #fff; }
+.res .label { display: block; font-weight: 700; margin: 12px 0 4px; }
+.res h2[id] { scroll-margin-top: 90px; }
+
+/* 순서 안내 */
+.res-steps { list-style: none; padding: 0; margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+.res-steps a { display: inline-block; text-decoration: none; font-family: var(--font); padding: 5px 14px; border-radius: 999px; background: #fff; border: 2px dashed var(--sun-deep); }
+.res-steps a:hover { background: var(--lemon); }
+
+/* 측정 횟수 */
+.res .trials { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--muted); }
+.res .trials .chips label { min-width: 40px; text-align: center; }
+
+/* 표 */
+.res .table-scroll { overflow-x: auto; }
+.res table.data td.avg { text-align: center; font-family: var(--font); font-size: 1.15rem; background: #fff8db; min-width: 70px; }
+.res table.data th.avg-h { background: var(--sun-deep); }
+.res table.data td input { min-width: 64px; }
+.res table.data td:first-child input { min-width: 110px; }
+.res table.data input.bad { border-color: #ff8787; background: #fff5f5; }
+.res .del-row { border: 0; background: transparent; cursor: pointer; font-size: 1rem; opacity: .5; padding: 4px 8px; }
+.res .del-row:hover { opacity: 1; }
+
+/* 그래프 */
+.res .chart { border: 2px solid var(--line); }
+
+/* 사진 */
+.res .photo { display: grid; place-items: center; margin: 0; min-height: 190px; border: 3px dashed var(--sun-deep); border-radius: 20px; background: #fffdf0; cursor: pointer; overflow: hidden; font-weight: 400; color: var(--muted); text-align: center; }
+.res .photo:hover { background: var(--lemon); }
+.res .photo img { width: 100%; max-height: 320px; object-fit: contain; display: block; }
+.res .photo .e { display: block; font-size: 2.4rem; }
+.res .photo-wrap:focus-within .photo { outline: 2px solid var(--honey); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
+.res input.sr-only:focus-visible + * { outline: 2px solid var(--honey); }
+
+/* 문장 틀 */
+.res .frames { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 6px; font-size: .9rem; color: var(--muted); }
+.res .frame { font: inherit; color: var(--ink); background: var(--lemon); border: 2px solid var(--line); border-radius: 999px; padding: 3px 12px; cursor: pointer; }
+.res .frame:hover { border-color: var(--sun-deep); background: var(--sun); }
+
+/* 스스로 점검 */
+.res .meter { position: relative; height: 22px; background: #fff3bf; border-radius: 999px; margin: 18px 0 16px; }
+.res .meter-bar { height: 100%; width: 0; background: linear-gradient(90deg, #ffd43b, #fab005); border-radius: 999px; transition: width .4s; }
+.res .meter-chick { position: absolute; top: -16px; left: 0; font-size: 1.8rem; transition: left .4s; transform: translateX(-50%); }
+.res .checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.res .checklist li { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 12px; background: #fffdf0; }
+.res .checklist li.ok { background: #ebfbee; }
+.res .checklist .mark { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 2px solid var(--line); }
+.res .checklist li.ok .mark { background: var(--mint); border-color: #69db7c; }
+.res .checklist small { color: var(--muted); display: block; }
+.res .cheer { font-family: var(--font); font-size: 1.2rem; text-align: center; margin: 14px 0 0; min-height: 1.6em; }
+.res .row.end { justify-content: center; }
+
+@media print {
+  .res .page-head .icon { box-shadow: none; }
+  .res .photo { border: 1px solid #ccc; min-height: 0; }
+  .res #r-photo-empty { display: none; }
+  .res textarea { min-height: 0; }
+  .res table.data td input { border: 0; }
+  .res .chart { border: 1px solid #ccc; }
+  .res .no-photo .label, .res .no-photo .photo { display: none; }
+  .res ::placeholder { color: transparent; }
+  .toast { display: none; }
+}

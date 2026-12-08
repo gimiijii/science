@@ -1,75 +1,235 @@
+// 탐구 결과 정리
 (function () {
-  var rows = store.get("rows", [["", "", "", ""], ["", "", "", ""], ["", "", "", ""]]);
-  var body = document.getElementById("r-body");
-  var svg = document.getElementById("r-chart");
+  var MAXT = 5;
+  var $ = function (id) { return document.getElementById(id); };
+  var info = $("results"), text = $("results-text");
   var colors = ["#ffd43b", "#ffa94d", "#ff8787", "#74c0fc", "#8ce99a", "#b197fc", "#f783ac"];
+
+  function blank() { var r = [""]; for (var i = 0; i < MAXT; i++) r.push(""); return r; }
+  function fit(r) { r = (r || []).slice(0, MAXT + 1); while (r.length < MAXT + 1) r.push(""); return r; }
+  var rows = store.get("rows", [blank(), blank(), blank()]).map(fit);
+  var trials = store.get("trials", 3);
+  var gtype = store.get("gtype", "bar");
+
+  function num(v) { return parseFloat(String(v).replace(",", ".")); }
+  function nums(r) {
+    return r.slice(1, trials + 1).map(num).filter(function (v) { return !isNaN(v); });
+  }
   function avg(r) {
-    var n = r.slice(1).map(parseFloat).filter(function (v) { return !isNaN(v); });
+    var n = nums(r);
     return n.length ? Math.round(n.reduce(function (a, b) { return a + b; }, 0) / n.length * 100) / 100 : null;
   }
+  function bad(v) { return String(v).trim() !== "" && isNaN(num(v)); }
+  function saveRows() { store.set("rows", rows); }
+
+  // ── 측정 횟수 고르기
+  var tBox = $("r-trials");
+  for (var t = 1; t <= MAXT; t++) {
+    tBox.insertAdjacentHTML("beforeend", '<input type="radio" name="trials" id="t' + t + '" value="' + t + '"' + (t === trials ? " checked" : "") + '><label for="t' + t + '">' + t + "번</label>");
+  }
+  tBox.addEventListener("change", function (e) {
+    trials = +e.target.value; store.set("trials", trials); drawTable(); drawChart(); check();
+  });
+
+  // ── 표
+  var head = $("r-head"), body = $("r-body");
   function drawTable() {
+    var h = '<tr><th scope="col">' + esc(info.xname.value || "조건") + "</th>";
+    for (var i = 1; i <= trials; i++) h += '<th scope="col">' + i + "회</th>";
+    head.innerHTML = h + '<th scope="col" class="avg-h">평균</th><th class="no-print"><span class="sr-only">지우기</span></th></tr>';
     body.innerHTML = rows.map(function (r, i) {
-      return "<tr>" + r.map(function (v, j) {
-        return '<td><input type="' + (j ? "text\" inputmode=\"decimal" : "text") + '" data-r="' + i + '" data-c="' + j + '" value="' + esc(v) + '" aria-label="' + (j ? j + "회" : "조건") + '" placeholder="' + (j ? "" : "예) 면") + '"></td>';
-      }).join("") + '<td class="avg" style="text-align:center;font-weight:700">' + (avg(r) == null ? "-" : avg(r)) + '</td><td class="no-print"><button class="btn ghost small" data-del="' + i + '" aria-label="줄 지우기">✖</button></td></tr>';
+      var s = '<tr><td><input type="text" data-r="' + i + '" data-c="0" value="' + esc(r[0]) + '" aria-label="' + (i + 1) + '번째 조건" placeholder="' + (i === 0 ? "예) 면" : "") + '"></td>';
+      for (var j = 1; j <= trials; j++) {
+        s += '<td><input type="text" inputmode="decimal" data-r="' + i + '" data-c="' + j + '" value="' + esc(r[j]) + '" aria-label="' + (i + 1) + "번째 조건 " + j + '회"' + (bad(r[j]) ? ' class="bad"' : "") + "></td>";
+      }
+      var a = avg(r);
+      return s + '<td class="avg">' + (a == null ? "-" : a) + '</td><td class="no-print"><button type="button" class="del-row" data-del="' + i + '" aria-label="' + (i + 1) + '번째 줄 지우기">✖</button></td></tr>';
     }).join("");
   }
+  body.addEventListener("input", function (e) {
+    var el = e.target; if (!el.dataset.r) return;
+    var r = rows[el.dataset.r]; r[el.dataset.c] = el.value; saveRows();
+    if (+el.dataset.c > 0) el.classList.toggle("bad", bad(el.value));
+    var a = avg(r); el.closest("tr").querySelector(".avg").textContent = a == null ? "-" : a;
+    drawChart(); check();
+  });
+  body.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-del]"); if (!b) return;
+    var r = rows[+b.dataset.del];
+    if (r.join("") && !confirm("이 줄을 지울까요?")) return;
+    rows.splice(+b.dataset.del, 1); if (!rows.length) rows.push(blank());
+    saveRows(); drawTable(); drawChart(); check();
+  });
+  $("r-add").addEventListener("click", function () {
+    rows.push(blank()); saveRows(); drawTable();
+    var ins = body.querySelectorAll("tr:last-child input"); if (ins[0]) ins[0].focus();
+  });
+
+  // ── 그래프
+  var svg = $("r-chart");
+  document.querySelectorAll("input[name=gtype]").forEach(function (r) {
+    r.checked = r.value === gtype;
+    r.addEventListener("change", function () { gtype = r.value; store.set("gtype", gtype); drawChart(); });
+  });
+  function nice(v) { return Math.round(v * 100) / 100; }
   function drawChart() {
-    var form = document.getElementById("results");
     var data = rows.map(function (r) { return { name: r[0] || "?", v: avg(r) }; }).filter(function (d) { return d.v != null; });
-    var W = 640, H = 320, L = 56, B = 50, T = 20, R = 16;
-    if (!data.length) { svg.innerHTML = '<text x="320" y="165" text-anchor="middle" fill="#7a6a2c" font-size="18">표에 숫자를 넣으면 그래프가 나타나요 🐥</text>'; return; }
-    var max = Math.max.apply(null, data.map(function (d) { return d.v; }).concat([0]));
-    var min = Math.min.apply(null, data.map(function (d) { return d.v; }).concat([0]));
+    var W = 640, H = 320, L = 60, B = 52, T = 26, R = 18;
+    if (!data.length) {
+      svg.innerHTML = '<text x="320" y="150" text-anchor="middle" font-size="40">🐣</text><text x="320" y="192" text-anchor="middle" fill="#7a6a2c" font-size="18">표에 숫자를 넣으면 그래프가 나타나요</text>';
+      svg.setAttribute("aria-label", "아직 그래프가 없어요");
+      return;
+    }
+    var vals = data.map(function (d) { return d.v; });
+    var max = Math.max.apply(null, vals.concat([0])), min = Math.min.apply(null, vals.concat([0]));
     if (max === min) max = min + 1;
+    max += (max - min) * 0.08;
     var y = function (v) { return T + (H - T - B) * (max - v) / (max - min); };
     var bw = (W - L - R) / data.length;
+    var cx = function (i) { return L + i * bw + bw / 2; };
     var s = "";
     for (var k = 0; k <= 4; k++) {
       var val = min + (max - min) * k / 4, yy = y(val);
       s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="#f5e08a" stroke-dasharray="4 4"/>';
-      s += '<text x="' + (L - 6) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="12" fill="#7a6a2c">' + Math.round(val * 100) / 100 + "</text>";
+      s += '<text x="' + (L - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="12" fill="#7a6a2c">' + nice(val) + "</text>";
+    }
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#a86f00" stroke-width="2"/>';
+    s += '<line x1="' + L + '" x2="' + L + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#a86f00" stroke-width="2"/>';
+    if (gtype === "line") {
+      var pts = data.map(function (d, i) { return cx(i) + "," + y(d.v); }).join(" ");
+      s += '<polyline points="' + pts + '" fill="none" stroke="#fab005" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';
+      data.forEach(function (d, i) {
+        s += '<circle cx="' + cx(i) + '" cy="' + y(d.v) + '" r="8" fill="#fff" stroke="#f08c00" stroke-width="3"/>';
+        s += '<text x="' + cx(i) + '" y="' + (y(d.v) - 14) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#3a2e05">' + d.v + "</text>";
+      });
+    } else {
+      data.forEach(function (d, i) {
+        var w = Math.min(bw * 0.64, 110), x = cx(i) - w / 2, top = y(Math.max(d.v, 0)), bot = y(Math.min(d.v, 0));
+        s += '<rect x="' + x + '" y="' + top + '" width="' + w + '" height="' + Math.max(bot - top, 1) + '" rx="10" fill="' + colors[i % colors.length] + '" stroke="#a86f00" stroke-opacity=".25" stroke-width="2"/>';
+        s += '<text x="' + cx(i) + '" y="' + (d.v >= 0 ? top - 7 : bot + 18) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#3a2e05">' + d.v + "</text>";
+      });
     }
     data.forEach(function (d, i) {
-      var x = L + i * bw + bw * 0.18, w = bw * 0.64, top = y(Math.max(d.v, 0)), bot = y(Math.min(d.v, 0));
-      s += '<rect x="' + x + '" y="' + top + '" width="' + w + '" height="' + Math.max(bot - top, 1) + '" rx="10" fill="' + colors[i % colors.length] + '"/>';
-      s += '<text x="' + (x + w / 2) + '" y="' + (top - 6) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#3a2e05">' + d.v + "</text>";
-      s += '<text x="' + (x + w / 2) + '" y="' + (H - B + 20) + '" text-anchor="middle" font-size="14" fill="#3a2e05">' + esc(d.name) + "</text>";
+      s += '<text x="' + cx(i) + '" y="' + (H - B + 20) + '" text-anchor="middle" font-size="14" fill="#3a2e05">' + esc(d.name.length > 10 ? d.name.slice(0, 9) + "…" : d.name) + "</text>";
     });
-    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#a86f00" stroke-width="2"/>';
-    s += '<text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="13" fill="#7a6a2c">' + esc(form.xname.value || "조건") + "</text>";
-    s += '<text x="14" y="' + (T + (H - T - B) / 2) + '" text-anchor="middle" font-size="13" fill="#7a6a2c" transform="rotate(-90 14 ' + (T + (H - T - B) / 2) + ')">' + esc(form.yname.value || "평균") + "</text>";
+    var mid = T + (H - T - B) / 2;
+    s += '<text x="' + ((W + L) / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="13" fill="#7a6a2c">' + esc(info.xname.value || "조건") + "</text>";
+    s += '<text x="16" y="' + mid + '" text-anchor="middle" font-size="13" fill="#7a6a2c" transform="rotate(-90 16 ' + mid + ')">' + esc(info.yname.value || "평균") + "</text>";
     svg.innerHTML = s;
+    svg.setAttribute("aria-label", (info.xname.value || "조건") + "별 평균 " + (gtype === "line" ? "꺾은선" : "막대") + "그래프: " + data.map(function (d) { return d.name + " " + d.v; }).join(", "));
   }
-  body.addEventListener("input", function (e) {
-    var t = e.target; if (!t.dataset.r) return;
-    rows[t.dataset.r][t.dataset.c] = t.value;
-    store.set("rows", rows);
-    t.closest("tr").querySelector(".avg").textContent = avg(rows[t.dataset.r]) == null ? "-" : avg(rows[t.dataset.r]);
-    drawChart();
+  info.addEventListener("input", function () { drawChart(); head.rows[0].cells[0].textContent = info.xname.value || "조건"; check(); });
+
+  // ── 탐구 설계 불러오기
+  $("r-import").addEventListener("click", function () {
+    var d = store.get("form:design", {});
+    var pick = function () { for (var i = 0; i < arguments.length; i++) { var v = d[arguments[i]]; if (v && String(v).trim()) return String(v).trim(); } return ""; };
+    var map = { title: pick("question", "title"), hypothesis: pick("hypothesis", "hypo"), xname: pick("iv", "change"), yname: pick("dv", "measure"), cv: pick("cv", "same"), who: pick("name", "who"), date: pick("date") };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(map.date)) map.date = "";
+    var keys = Object.keys(map).filter(function (k) { return map[k]; });
+    if (!keys.length) { toast("탐구 설계에 적은 내용이 아직 없어요 📝"); return; }
+    var clash = keys.some(function (k) { return info[k].value && info[k].value !== map[k]; });
+    var over = clash && confirm("이미 적은 칸이 있어요. 탐구 설계 내용으로 바꿀까요?\n(취소를 누르면 빈칸만 채워요)");
+    var n = 0;
+    keys.forEach(function (k) { if (!info[k].value || over) { info[k].value = map[k]; n++; } });
+    info.dispatchEvent(new Event("input"));
+    toast(n ? "탐구 설계에서 " + n + "칸을 가져왔어요 🐥" : "채울 빈칸이 없어요");
   });
-  body.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-del]"); if (!b) return;
-    rows.splice(+b.dataset.del, 1); if (!rows.length) rows.push(["", "", "", ""]);
-    store.set("rows", rows); drawTable(); drawChart();
+
+  // ── 사진
+  var pIn = $("r-photo"), pImg = $("r-photo-img"), pEmpty = $("r-photo-empty"), pDel = $("r-photo-del");
+  function showPhoto(src) {
+    pImg.hidden = !src; pEmpty.hidden = !!src; pDel.hidden = !src;
+    pImg.closest("div").classList.toggle("no-photo", !src);
+    if (src) pImg.src = src; else pImg.removeAttribute("src");
+  }
+  showPhoto(store.get("photo", ""));
+  pIn.addEventListener("change", function () {
+    var f = pIn.files[0]; if (!f) return;
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function () {
+      var k = Math.min(1, 900 / Math.max(img.width, img.height));
+      var c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      var data = c.toDataURL("image/jpeg", 0.75);
+      URL.revokeObjectURL(url);
+      store.set("photo", data);
+      showPhoto(data);
+      toast(store.get("photo", "") ? "사진을 붙였어요 📷" : "사진이 너무 커서 저장은 못 했어요. 인쇄는 할 수 있어요!");
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); toast("이 파일은 사진으로 열 수 없어요"); };
+    img.src = url;
+    pIn.value = "";
   });
-  document.getElementById("r-add").addEventListener("click", function () {
-    rows.push(["", "", "", ""]); store.set("rows", rows); drawTable();
+  pDel.addEventListener("click", function () { store.set("photo", ""); showPhoto(""); });
+
+  // ── 문장 틀
+  document.querySelectorAll(".frame").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var ta = $(b.dataset.target), start = ta.value.trim() ? ta.value.replace(/\s*$/, "\n") : "";
+      ta.value = start + b.dataset.frame;
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
+      var p = ta.value.indexOf("[  ]", start.length);
+      ta.focus(); if (p >= 0) ta.setSelectionRange(p, p + 4);
+    });
   });
-  document.getElementById("results").addEventListener("input", drawChart);
-  document.getElementById("r-clear").addEventListener("click", function () {
-    if (!confirm("표와 글을 모두 지울까요?")) return;
-    rows = [["", "", "", ""], ["", "", "", ""], ["", "", "", ""]];
-    store.set("rows", rows); store.set("form:results", {}); store.set("form:results-text", {});
+
+  // ── 가설 비교
+  var tips = {
+    "맞았다": "👍 좋아요! 결론에 \"가설처럼 ~했다\"라고 써 보세요.",
+    "일부 맞았다": "🤔 어떤 부분이 맞고 어떤 부분이 달랐는지 나눠서 써 보세요.",
+    "틀렸다": "🌱 가설이 달라도 괜찮아요! 과학자들도 자주 그래요. 왜 달랐을지 생각해 보는 게 진짜 탐구예요."
+  };
+  var match = store.get("match", "");
+  function showTip() { var tp = $("r-match-tip"); tp.hidden = !match; tp.textContent = tips[match] || ""; }
+  text.querySelectorAll("input[name=match]").forEach(function (r) {
+    r.checked = r.value === match;
+    r.addEventListener("change", function () { match = r.value; store.set("match", match); showTip(); check(); });
+  });
+  showTip();
+  text.addEventListener("input", check);
+
+  // ── 스스로 점검
+  var filled = function () { return rows.filter(function (r) { return avg(r) != null; }); };
+  var items = [
+    ["탐구 질문을 적었어요", "", function () { return info.title.value.trim(); }],
+    ["가로축과 세로축 이름을 적었어요", "잰 것 뒤에 (g), (cm), (초) 같은 단위도 붙여요", function () { return info.xname.value.trim() && info.yname.value.trim(); }],
+    ["두 가지 넘는 조건을 비교했어요", "", function () { return filled().length >= 2; }],
+    ["조건마다 3번 넘게 쟀어요", "한 번만 재면 실수가 섞일 수 있어요", function () { var d = filled(); return d.length && d.every(function (r) { return nums(r).length >= 3; }); }],
+    ["결과에서 알게 된 규칙을 적었어요", "", function () { return text.found.value.trim(); }],
+    ["가설과 비교했어요", "", function () { return match; }],
+    ["결론을 한 문장으로 썼어요", "", function () { return text.conclusion.value.trim(); }],
+    ["아쉬운 점이나 더 궁금한 점을 적었어요", "", function () { return text.improve.value.trim() || text.next.value.trim(); }]
+  ];
+  var cheers = ["시작해 볼까요? 🐣", "좋아요, 한 칸씩 채워 봐요! 🐣", "절반 넘게 왔어요! 🐥", "거의 다 왔어요! 🐥✨", "완벽해요! 멋진 꼬마 과학자 🐔🎉"];
+  var last = null;
+  function check() {
+    var done = 0;
+    $("r-check").innerHTML = items.map(function (it) {
+      var ok = !!it[2](); if (ok) done++;
+      return '<li class="' + (ok ? "ok" : "") + '"><span class="mark" aria-hidden="true">' + (ok ? "✔" : "") + "</span><span>" + it[0] + (it[1] ? "<small>" + it[1] + "</small>" : "") + '<span class="sr-only">' + (ok ? " (했어요)" : " (아직)") + "</span></span></li>";
+    }).join("");
+    var p = done / items.length;
+    $("r-meter").style.width = p * 100 + "%";
+    $("r-chick").style.left = Math.max(3, Math.min(97, p * 100)) + "%";
+    $("r-chick").textContent = p === 1 ? "🐔" : p >= .5 ? "🐥" : "🐣";
+    $("r-cheer").textContent = cheers[p === 1 ? 4 : p >= .75 ? 3 : p >= .5 ? 2 : p > 0 ? 1 : 0];
+    if (p === 1 && last !== null && last < 1) toast("모두 해냈어요! 🎉");
+    last = p;
+  }
+
+  // ── 인쇄, 지우기
+  function grow() { document.querySelectorAll("textarea").forEach(function (ta) { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 4 + "px"; }); }
+  window.addEventListener("beforeprint", grow);
+  $("r-print").addEventListener("click", function () { grow(); window.print(); });
+  $("r-clear").addEventListener("click", function () {
+    if (!confirm("표, 사진, 글을 모두 지울까요? 되돌릴 수 없어요.")) return;
+    rows = [blank(), blank(), blank()]; saveRows();
+    ["form:results", "form:results-obs", "form:results-text"].forEach(function (k) { store.set(k, {}); });
+    store.set("match", ""); store.set("photo", ""); match = "";
     document.querySelectorAll("form").forEach(function (f) { f.reset(); });
-    drawTable(); drawChart(); toast("깨끗하게 지웠어요");
+    showPhoto(""); showTip(); drawTable(); drawChart(); check(); toast("깨끗하게 지웠어요");
   });
-  // 라디오 버튼도 저장
-  var tf = document.querySelector('[data-autosave="results-text"]');
-  var m = store.get("match", "");
-  tf.querySelectorAll('input[name=match]').forEach(function (r) {
-    r.checked = r.value === m;
-    r.addEventListener("change", function () { store.set("match", r.value); });
-  });
-  drawTable(); drawChart();
+
+  drawTable(); drawChart(); check();
 })();

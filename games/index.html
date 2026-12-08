@@ -27,6 +27,9 @@
   <button class="tab" role="tab" aria-selected="true" data-tab="ox">⭕❌ OX 퀴즈</button>
   <button class="tab" role="tab" aria-selected="false" data-tab="mem">🃏 짝 맞추기</button>
   <button class="tab" role="tab" aria-selected="false" data-tab="sort">🧺 분류 게임</button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="lab">🧪 상태 변화 실험실</button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="circuit">🔌 전기 회로 퍼즐</button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="speed">⏱️ 스피드 퀴즈</button>
 </div>
 
 <section class="box game" id="tab-ox">
@@ -51,10 +54,60 @@
   <div class="bins" id="sort-bins"></div>
   <div class="row" style="justify-content:center"><button class="btn" id="sort-again">다른 문제 🔁</button></div>
 </section>
+
+<section class="box game" id="tab-lab" hidden>
+  <p class="score">미션 점수 <span id="lab-s">0</span> / 6 · 최고 <span id="lab-best">0</span></p>
+  <p class="lab-mission" id="lab-mission" aria-live="polite"></p>
+  <div class="lab">
+    <canvas id="lab-canvas" width="480" height="300" aria-label="물 입자가 움직이는 모습"></canvas>
+    <div class="lab-side">
+      <div class="thermo" id="lab-thermo" aria-hidden="true"><i></i></div>
+      <p class="lab-temp" id="lab-temp">20℃</p>
+      <p class="lab-state" id="lab-state"></p>
+    </div>
+  </div>
+  <label class="lab-slider">🌡️ 온도 바꾸기 <small>(-30℃ ~ 130℃)</small>
+    <input type="range" id="lab-temp-in" min="-30" max="130" value="20" step="1">
+  </label>
+  <div id="lab-ask" hidden>
+    <p class="q small-q">방금 일어난 변화의 이름은?</p>
+    <div class="row choices-row" id="lab-choices"></div>
+  </div>
+  <p class="feedback" id="lab-f" aria-live="polite"></p>
+  <button class="btn" id="lab-again" hidden>다시 하기 🔁</button>
+</section>
+
+<section class="box game" id="tab-circuit" hidden>
+  <p class="score" id="cir-title"></p>
+  <p class="tip cir-tip" id="cir-tip"></p>
+  <div class="circuit" id="cir-board"></div>
+  <p class="feedback" id="cir-f" aria-live="polite"></p>
+  <div class="row" style="justify-content:center">
+    <button class="btn ghost" id="cir-prev">◀ 이전 단계</button>
+    <button class="btn" id="cir-again">다시 섞기 🔁</button>
+    <button class="btn ghost" id="cir-next">다음 단계 ▶</button>
+  </div>
+  <p class="cir-help">전선 칸을 누르면 빙글 돌아가요. ⭕ 스위치는 눌러서 닫고 열어요.</p>
+</section>
+
+<section class="box game" id="tab-speed" hidden>
+  <p class="score">⏱️ <span id="sp-t">60</span>초 · 맞힌 문제 <span id="sp-s">0</span> · 최고 <span id="sp-best">0</span></p>
+  <div class="sp-track"><div class="sp-bar" id="sp-bar"></div></div>
+  <div id="sp-start">
+    <p class="q" id="sp-result">60초 동안 몇 문제를 맞힐 수 있을까?</p>
+    <button class="btn big-btn" id="sp-go">시작! 🚀</button>
+  </div>
+  <div id="sp-play" hidden>
+    <p class="q" id="sp-q"></p>
+    <div class="choices" id="sp-choices"></div>
+  </div>
+  <p class="feedback" id="sp-f" aria-live="polite"></p>
+</section>
 <!-- ===== 여기까지 이 페이지 내용 ===== -->
 </main>
 <footer class="foot">💛 이지쌤의 이지한 과학 💛 · 적은 내용은 이 기기의 브라우저에 저장돼요</footer>
 <script src="../assets/common.js"></script>
 <script src="page.js"></script>
+<script src="extra.js"></script>
 </body>
 </html>
