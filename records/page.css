@@ -1,1 +1,22 @@
 /* 이 카테고리만의 디자인. 공통 디자인은 ../assets/style.css */
+.rc-bar { margin-top: 0; justify-content: space-between; }
+.rc-bar h2 { margin: 0; }
+.rc-tools { margin-top: 0; }
+.rc-tools select { width: auto; }
+.rc-status { color: var(--muted); font-size: .9rem; margin: 8px 0 14px; min-height: 1.2em; }
+.rc-status.warn { background: #fff8db; border-radius: 10px; padding: 8px 12px; }
+.rc-hints li { margin: 4px 0; }
+.note .rc-who { font-weight: 700; }
+.note .rc-mine { background: var(--sun); }
+.rc-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.rc-acts button { font: inherit; font-size: .85rem; border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.rc-acts button:hover { border-color: var(--sun-deep); }
+.rc-acts button[aria-pressed="true"] { background: var(--sun); border-color: var(--sun-deep); }
+.rc-dialog { border: 3px solid var(--sun-deep); border-radius: 24px; padding: 22px; width: min(520px, 92vw); background: var(--paper); color: var(--ink); box-shadow: 0 7px 0 var(--sun-deep); }
+.rc-dialog::backdrop { background: rgba(58, 46, 5, .35); }
+.rc-dialog h2 { margin: 0 0 6px; }
+.rc-src { background: var(--lemon); border-radius: 12px; padding: 8px 12px; margin: 0; }
+.rc-topic { background: var(--lemon); border-color: var(--sun-deep); }
+.rc-topic h2 { margin-bottom: 4px; }
+.rc-topic .q { font-size: 1.25rem; margin: 6px 0 4px; min-height: 0; text-align: left; }
+@media print { .rc-tools, .rc-acts, #rc-form, .rc-dialog { display: none !important; } }
