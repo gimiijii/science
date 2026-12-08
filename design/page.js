@@ -45,6 +45,7 @@
     var d = collect();
     store.set("design:" + ver, d);
     if (ver === "final" || !hasContent(store.get("design:final", null))) shareSummary(d);
+    if (window.markDirty) window.markDirty();
     refresh();
   }
   // 결과 정리 페이지가 읽는 요약 (science:form:design)
@@ -267,13 +268,6 @@
       navigator.clipboard.writeText(text).then(function () { toast("복사했어요! 원하는 곳에 붙여 넣으세요 📋"); }, fallback);
     } else fallback();
   });
-  document.getElementById("g-clear").addEventListener("click", function () {
-    if (!confirm(VER_NAME[ver] + "에 적은 내용을 모두 지울까요?")) return;
-    store.set("design:" + ver, {});
-    fill({}); save();
-    toast("깨끗하게 지웠어요");
-  });
-
   // ---------- 시작 ----------
   setVer(ver);
   // 불편함 기록소에서 넘어온 경우: 탐구 주제에 넣어 줘요
@@ -283,4 +277,63 @@
     if (!f.topic.value.trim()) { f.topic.value = fromQ; save(); toast("불편함 기록을 탐구 주제로 가져왔어요 🐥"); }
     history.replaceState(null, "", location.pathname);
   }
+
+  // ---------- 임시저장 ----------
+  // 로그인했으면 내 계정(window.scienceCloud, key "design")에, 아니면 이 기기에 저장해요.
+  // 학생용 삭제 기능은 없어요(지우기는 선생님만).
+  var cloud = null; // window.scienceCloud (로그인했을 때만)
+  var st = document.getElementById("save-st");
+  var dirty = false;
+  function hhmm(t) { return new Date(t).toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" }); }
+  function showSaved() {
+    var t = store.get("design:savedAt", 0);
+    st.classList.toggle("dirty", dirty);
+    if (dirty) st.textContent = "✏️ 고친 내용이 있어요. 💾 임시저장을 눌러 주세요";
+    else if (t) st.textContent = "✅ " + hhmm(t) + "에 " + (cloud ? "내 계정에" : "이 기기에") + " 임시저장했어요";
+    else st.textContent = cloud ? "🔐 임시저장하면 다른 기기에서도 이어 쓸 수 있어요" : "💾 임시저장을 누르면 이 기기에 저장돼요";
+  }
+  window.markDirty = function () { if (!dirty) { dirty = true; showSaved(); } };
+  function snapshot() {
+    return { draft: store.get("design:draft", {}), final: store.get("design:final", {}), time: Date.now() };
+  }
+  function tempSave() {
+    save(); // 지금 보이는 칸을 먼저 이 기기에 저장
+    var s = snapshot();
+    function ok(where) { store.set("design:savedAt", s.time); dirty = false; showSaved(); toast("💾 " + where + " 임시저장했어요!"); }
+    if (!cloud) { ok("이 기기에"); return; }
+    cloud.save("design", s).then(function () { ok("내 계정에"); }, function (e) {
+      console.warn(e); store.set("design:savedAt", s.time); dirty = false; showSaved();
+      toast("인터넷 연결이 안 돼서 이 기기에만 저장했어요");
+    });
+  }
+  var pulled = null;
+  function connect() {
+    var c = window.scienceCloud, u = c && c.user && c.user();
+    if (!u) { cloud = null; showSaved(); return; }
+    cloud = c; showSaved();
+    if (pulled === u.uid) return;
+    pulled = u.uid;
+    c.load("design").then(function (d) {
+      if (!d) return;
+      var t = +d.time || 0;
+      if (t <= store.get("design:savedAt", 0)) return;
+      var here = hasContent(store.get("design:draft", null)) || hasContent(store.get("design:final", null));
+      if (here && !confirm(hhmm(t) + "에 내 계정에 임시저장한 내용이 있어요. 불러올까요?\n(지금 이 기기에 적힌 내용은 그 내용으로 바뀌어요)")) return;
+      store.set("design:draft", d.draft || {}); store.set("design:final", d.final || {});
+      store.set("design:savedAt", t); dirty = false;
+      fill(store.get("design:" + ver, {})); showSaved();
+      toast("내 계정에 임시저장한 내용을 불러왔어요 🐥");
+    }).catch(function (e) { console.warn("임시저장 불러오기 실패", e); });
+  }
+  document.addEventListener("science:auth", connect);
+  (function wait(n) {
+    if (window.scienceCloud) { if (window.scienceCloud.onChange) window.scienceCloud.onChange(connect); connect(); }
+    else if (n < 40) setTimeout(function () { wait(n + 1); }, 250);
+  })(0);
+  document.querySelectorAll("[data-save]").forEach(function (b) { b.addEventListener("click", tempSave); });
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); tempSave(); }
+  });
+  window.addEventListener("beforeunload", function (e) { if (dirty && cloud) { e.preventDefault(); e.returnValue = ""; } });
+  showSaved();
 })();
