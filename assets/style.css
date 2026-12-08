@@ -155,3 +155,22 @@ table.data td input { padding: 6px 8px; }
 }
 [hidden] { display: none !important; }
 
+
+/* 로그인 */
+.user-chip { display: flex; align-items: center; gap: 8px; font-family: var(--font); background: #fff8c4; padding: 4px 6px 4px 12px; border-radius: 999px; }
+.user-chip .btn { box-shadow: none; padding: 3px 10px; }
+html.need-login main, html.need-login .foot, html.need-login .menu, html.need-login .user-chip { visibility: hidden; }
+.login-screen { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; overflow-y: auto;
+  background: var(--bg); background-image: radial-gradient(#ffe066 1.4px, transparent 1.6px); background-size: 26px 26px; }
+.login-card { width: min(420px, 100%); background: #fff; border: 3px solid var(--sun-deep); border-radius: 28px; box-shadow: 0 8px 0 var(--sun-deep); padding: 22px 24px 18px; text-align: center; }
+.login-card form { text-align: left; }
+.login-card h2 { margin: 2px 0 2px; font-size: 1.5rem; }
+.login-chick { font-size: 3.4rem; animation: bob 2.4s ease-in-out infinite; }
+.login-sub { margin: 0 0 12px; color: var(--muted); }
+.login-card .tabs { justify-content: center; }
+.login-card .tab { font-size: 1rem; padding: 6px 14px; }
+.login-card .btn { width: 100%; margin-top: 8px; font-size: 1.15rem; }
+.login-card .btn:disabled { opacity: .6; }
+.login-err { color: #c92a2a; min-height: 1.4em; margin: 8px 0 0; font-size: .95rem; }
+.login-help { color: var(--muted); font-size: .85rem; margin: 12px 0 0; }
+@media print { .user-chip, .login-screen { display: none !important; } }

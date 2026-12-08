@@ -21,10 +21,34 @@
       return '<a href="' + url + '"' + (cur ? ' aria-current="page"' : "") + ">" + p[1] + "</a>";
     }).join("");
   }
-  // 브라우저 저장: store.get("키", 기본값), store.set("키", 값). 모든 키 앞에 "science:"가 붙어요.
+  // ---------- 로그인 ----------
+  // 로그인한 학생 정보는 "science:who"에 기억해요. 저장 공간도 학생마다 따로 써요.
+  function who() { try { return JSON.parse(localStorage.getItem("science:who")); } catch (e) { return null; } }
+  var me0 = who();
+  var resolveAuth;
+  window.siteAuth = {
+    ready: new Promise(function (r) { resolveAuth = r; }),
+    _resolve: function (a) { resolveAuth(a); drawUser(); },
+    who: who,
+    logout: function () { localStorage.removeItem("science:who"); location.reload(); },
+    drawUser: drawUser
+  };
+  function drawUser() {
+    var top = document.querySelector(".top-inner"); if (!top) return;
+    var chip = top.querySelector(".user-chip");
+    var w = who();
+    if (!w) { if (chip) chip.remove(); return; }
+    if (!chip) { chip = document.createElement("div"); chip.className = "user-chip"; top.appendChild(chip); }
+    chip.innerHTML = '<span>🐥 ' + esc(w.sid) + ' ' + esc(w.name) + '</span><button type="button" class="btn ghost small">로그아웃</button>';
+    chip.querySelector("button").onclick = function () { window.siteAuth.logout(); };
+  }
+
+  // 브라우저 저장: store.get("키", 기본값), store.set("키", 값).
+  // 로그인한 학생마다 "science:학번:" 이 앞에 붙어서, 같은 기기를 써도 서로 섞이지 않아요.
+  var prefix = "science:" + (me0 && me0.sid ? me0.sid + ":" : "");
   window.store = {
-    get: function (k, d) { try { var v = localStorage.getItem("science:" + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-    set: function (k, v) { try { localStorage.setItem("science:" + k, JSON.stringify(v)); } catch (e) {} }
+    get: function (k, d) { try { var v = localStorage.getItem(prefix + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(prefix + k, JSON.stringify(v)); } catch (e) {} }
   };
   var t = document.createElement("div");
   t.className = "toast"; t.setAttribute("role", "status");
@@ -49,4 +73,9 @@
       store.set(key, o);
     });
   });
+  drawUser();
+  if (!me0) document.documentElement.classList.add("need-login");
+  var sc = document.createElement("script");
+  sc.src = base + "assets/auth.js?v=1";
+  document.head.appendChild(sc);
 })();
