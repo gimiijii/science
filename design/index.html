@@ -11,7 +11,7 @@
 <!-- 공통 디자인 (전체 디자인 담당) -->
 <link rel="stylesheet" href="../assets/style.css?v=3">
 <!-- 이 카테고리만의 디자인 -->
-<link rel="stylesheet" href="page.css?v=6">
+<link rel="stylesheet" href="page.css?v=7">
 </head>
 <body>
 <header class="top">
@@ -22,7 +22,7 @@
 </header>
 <main class="wrap">
 <!-- ===== 여기부터 이 페이지 내용 ===== -->
-<div class="page-head"><span class="icon" aria-hidden="true">📝</span><div><h1>탐구 설계</h1><p>1번부터 차례대로 채우면 탐구 계획서가 완성돼요. 적는 내용은 이 기기에 자동으로 저장돼요.</p></div></div>
+<div class="page-head"><span class="icon" aria-hidden="true">📝</span><div><h1>탐구 설계</h1><p>카드를 눌러서 한 단계씩 채우고, ✅ 완료를 누르면 내 탐구 계획이 한눈에 보여요.</p></div></div>
 
 <div class="box no-print">
   <div class="ver" role="tablist" aria-label="초안과 최종안">
@@ -38,6 +38,8 @@
   <div class="bar"><i id="p-bar"></i></div>
   <div class="lbl"><span class="jump" id="p-jump"></span><span id="p-text"></span></div>
 </div>
+
+<div id="overview" class="overview" aria-live="polite"></div>
 
 <form class="steps" id="design" onsubmit="return false" autocomplete="off">
   <p class="print-only" id="print-title">탐구 설계하기</p>
@@ -213,7 +215,7 @@
 </main>
 <footer class="foot">💛 이지쌤의 이지한 과학 💛 · 적은 내용은 이 기기의 브라우저에 저장돼요</footer>
 <script src="../assets/common.js?v=5"></script>
-<script src="page.js?v=4"></script>
+<script src="page.js?v=5"></script>
 <script src="../review/submit.js?v=1" data-page="design"></script>
 </body>
 </html>

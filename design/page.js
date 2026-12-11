@@ -246,6 +246,7 @@
     }).join("") + '<li>탐구버디가 내 실험 과정을 읽고 그대로 따라 할 수 있나요?<small>버디에게 소리 내어 읽어 달라고 하고, 헷갈리는 곳을 고쳐요.</small></li>';
     drawPreview();
     markChanges();
+    if (window.renderOverview) window.renderOverview();
   }
 
   // ---------- 최종안: 초안과 달라진 곳을 빨간색으로 ----------
@@ -334,6 +335,134 @@
   window.addEventListener("beforeprint", function () {
     document.getElementById("print-title").textContent = "탐구 설계하기 (" + VER_NAME[ver] + ")" + (meText() ? " · " + meText() : "");
   });
+
+  // ---------- 한눈에 보기 / 단계별 쓰기 ----------
+  var ov = document.getElementById("overview");
+  var infoBox = f.querySelector(":scope > .box:not(.step)");
+  if (infoBox) infoBox.id = "st0";
+  var SECS = [
+    { id: "st0", n: "📌", title: "탐구 정보", wide: true },
+    { id: "st1", n: "1", title: "탐구 질문", wide: true },
+    { id: "st2", n: "2", title: "변인 정하기" },
+    { id: "st3", n: "3", title: "통제 변인" },
+    { id: "st4", n: "4", title: "실험 설계", wide: true }
+  ];
+  var openId = null;
+  // 각 단계 아래에 완료 버튼
+  SECS.forEach(function (sc, i) {
+    var sec = document.getElementById(sc.id); if (!sec) return;
+    var bar = document.createElement("div");
+    bar.className = "done-bar no-print";
+    bar.innerHTML = (i > 0 ? '<button type="button" class="btn ghost" data-go-sec="' + SECS[i - 1].id + '">← 이전 단계</button>' : "") +
+      '<button type="button" class="btn done-btn" data-close>✅ 완료</button>' +
+      (i < SECS.length - 1 ? '<button type="button" class="btn ghost" data-go-sec="' + SECS[i + 1].id + '">다음 단계 →</button>' : "");
+    sec.appendChild(bar);
+  });
+  function openSec(id, focusEl) {
+    openId = id; f.dataset.open = id; ov.hidden = true;
+    document.body.classList.add("editing");
+    var sec = document.getElementById(id);
+    window.scrollTo({ top: Math.max(0, sec.getBoundingClientRect().top + window.scrollY - 90), behavior: "auto" });
+    setTimeout(function () {
+      var el = focusEl || sec.querySelector("textarea, input[type=text]");
+      if (el) try { el.focus({ preventScroll: !!focusEl ? false : true }); } catch (e) {}
+    }, 30);
+  }
+  function closeSec() {
+    var was = openId;
+    save();
+    openId = null; delete f.dataset.open; ov.hidden = false;
+    document.body.classList.remove("editing");
+    renderOverview();
+    var card = ov.querySelector('[data-sec="' + was + '"]');
+    if (card) {
+      card.scrollIntoView({ block: "center" });
+      card.classList.add("flash"); setTimeout(function () { card.classList.remove("flash"); }, 900);
+    }
+  }
+  window.designReveal = function (el) { // 다른 스크립트(제출·피드백)가 숨은 칸을 보여 줄 때
+    var sec = el && el.closest && el.closest("#design > section, #design > .box");
+    if (sec && sec.id && sec.id !== "self" && openId !== sec.id) openSec(sec.id, el);
+  };
+  f.addEventListener("click", function (e) {
+    var g = e.target.closest("[data-go-sec]");
+    if (g) { save(); openSec(g.dataset.goSec); return; }
+    if (e.target.closest("[data-close]")) closeSec();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && openId) closeSec(); });
+  document.getElementById("p-jump").addEventListener("click", function (e) {
+    var a = e.target.closest("a"); if (!a) return;
+    e.preventDefault(); openSec(a.getAttribute("href").slice(1));
+  });
+  // 숨은 칸으로 포커스가 가면(피드백 바로가기 등) 그 단계를 열어요
+  f.addEventListener("focusin", function (e) {
+    var sec = e.target.closest("#design > section, #design > .box");
+    if (sec && sec.id && sec.id !== "self" && sec.id !== openId && !e.target.closest(".done-bar")) openSec(sec.id, e.target);
+  });
+
+  function val(name) { return String((f[name] && f[name].value) || "").trim(); }
+  function show(name, draftD, multi) { // 값 + (최종안이면) 바뀐 표시
+    var v = val(name);
+    var ch = ver === "final" && v !== String(draftD[name] == null ? "" : draftD[name]).trim() && !(name === "reps");
+    if (!v) return '<span class="ov-empty">-</span>';
+    var h = esc(v); if (multi) h = h.replace(/\n/g, "<br>");
+    return ch ? '<span class="chg">' + h + "</span>" : h;
+  }
+  function stat(done, some) { return done ? '<span class="ov-st ok">✅ 다 썼어요</span>' : some ? '<span class="ov-st mid">✏️ 쓰는 중</span>' : '<span class="ov-st">○ 아직이에요</span>'; }
+  window.renderOverview = function () {
+    if (!ov) return;
+    var d = ver === "final" ? store.get("design:draft", {}) : {};
+    var steps = [].map.call(stepEls(), function (t) { return t.value.trim(); });
+    var ds = d.steps || [];
+    var cvs = [1, 2, 3, 4, 5, 6].map(function (i) { return "cv" + i; }).filter(function (k) { return val(k); });
+    var safe = [].filter.call(f.querySelectorAll("[name=safe]"), function (c) { return c.checked; })
+      .map(function (c) { return f.querySelector('label[for="' + c.id + '"]').textContent; });
+    var unit = function (a, u) { return show(a, d) + (val(u) ? " <small>(" + show(u, d) + ")</small>" : ""); };
+    var body = {
+      st0: '<div class="ov-info"><span><b>탐구 No.</b> ' + show("no", d) + '</span><span><b>날짜</b> ' + show("date", d) + '</span><span class="grow"><b>주제</b> ' + show("topic", d) + "</span></div>",
+      st1: val("question") ? '<p class="ov-q">❓ ' + show("question", d, true) + "</p>" : "",
+      st2: (val("ivTerm") || val("dvTerm") || val("iv1") || val("iv2")) ?
+        '<div class="ov-var iv"><b>🔧 조작 변인</b> ' + unit("ivTerm", "ivUnit") + (val("ivTool") ? ' · 도구: ' + show("ivTool", d) : "") +
+        (val("iv1") ? '<div class="ov-sub">① ' + show("iv1", d) + "</div>" : "") + (val("iv2") ? '<div class="ov-sub">② ' + show("iv2", d) + "</div>" : "") + (val("iv3") ? '<div class="ov-sub">③ ' + show("iv3", d, true) + "</div>" : "") + "</div>" +
+        '<div class="ov-var dv"><b>📏 종속 변인</b> ' + unit("dvTerm", "dvUnit") + (val("dvTool") ? ' · 도구: ' + show("dvTool", d) : "") +
+        (val("dvHow") ? '<div class="ov-sub">' + show("dvHow", d) + "</div>" : "") + "</div>" : "",
+      st3: cvs.length ? '<ul class="ov-chips">' + cvs.map(function (k) { return "<li>🔒 " + show(k, d) + "</li>"; }).join("") + "</ul>" : "",
+      st4: (val("materials") || steps.some(Boolean)) ?
+        (val("materials") ? '<p><b>🧰 준비물</b> ' + show("materials", d, true) + "</p>" : "") +
+        (steps.some(Boolean) ? '<ol class="ov-steps">' + steps.map(function (s, i) {
+          if (!s) return "";
+          var h = esc(s).replace(/\n/g, "<br>");
+          return "<li>" + (ver === "final" && s !== String(ds[i] || "").trim() ? '<span class="chg">' + h + "</span>" : h) + "</li>";
+        }).join("") + "</ol>" : "") +
+        "<p><b>🔁 반복</b> 조건마다 " + esc(f.reps.value || "3") + "회" + (safe.length ? ' &nbsp; <b>⚠️ 안전</b> ' + safe.map(esc).join(", ") : "") + "</p>" : ""
+    };
+    var done = {
+      st0: !!val("topic"), st1: !!val("question"), st2: !!(val("ivTerm") && val("dvTerm")),
+      st3: cvs.length >= 3, st4: !!(val("materials") && steps.filter(Boolean).length)
+    };
+    var some = { st0: val("no") || val("date") || val("topic"), st1: val("question"), st2: body.st2, st3: cvs.length, st4: body.st4 };
+    var h = '<p class="print-only ov-title">' + esc(document.getElementById("print-title").textContent) + "</p>";
+    h += '<p class="ov-help no-print">👆 카드를 누르면 그 단계를 쓸 수 있어요.' + (ver === "final" ? ' <span class="chg">빨간 글씨</span>는 초안에서 바뀐 곳이에요.' : "") + "</p>";
+    h += '<div class="ov-grid">' + SECS.map(function (sc) {
+      var sec = document.getElementById(sc.id);
+      var nCh = sec ? sec.querySelectorAll(".changed").length : 0;
+      var flag = sec && sec.querySelector(".rv-flag") ? '<span class="ov-flag">💬 선생님 피드백</span>' : "";
+      return '<button type="button" class="ov-card' + (sc.wide ? " wide" : "") + (done[sc.id] ? " done" : "") + '" data-sec="' + sc.id + '">' +
+        '<span class="ov-head"><span class="ov-n">' + sc.n + '</span><span class="ov-t">' + sc.title + "</span>" + stat(done[sc.id], some[sc.id]) +
+        (nCh ? '<span class="ov-chg">✏️ 바뀜 ' + nCh + "</span>" : "") + flag + "</span>" +
+        '<span class="ov-body">' + (body[sc.id] || '<span class="ov-empty big">눌러서 써 보세요 ✏️</span>') + "</span>" +
+        '<span class="ov-edit no-print">' + (some[sc.id] ? "✏️ 고치기" : "✏️ 쓰기") + "</span></button>";
+    }).join("") + "</div>";
+    ov.innerHTML = h;
+  };
+  ov.addEventListener("click", function (e) {
+    var c = e.target.closest("[data-sec]"); if (c) openSec(c.dataset.sec);
+  });
+  // 선생님 피드백 표시(.rv-flag)가 바뀌면 카드에도 반영
+  var ovT;
+  new MutationObserver(function () { if (!openId) { clearTimeout(ovT); ovT = setTimeout(renderOverview, 50); } })
+    .observe(f, { subtree: true, attributes: true, attributeFilter: ["class"] });
+  window.addEventListener("beforeprint", function () { renderOverview(); });
 
   // ---------- 시작 ----------
   setVer(ver);

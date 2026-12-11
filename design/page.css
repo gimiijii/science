@@ -107,3 +107,53 @@ details.hint div { background: #fffdf0; border: 2px solid var(--line); border-ra
   #design .changed { color: #e03131 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .was { display: none !important; }
 }
+
+/* 한눈에 보기 */
+#design:not([data-open]) > .box:not(#self), #design:not([data-open]) > section.step { display: none; }
+#design[data-open] > .box, #design[data-open] > section, #design[data-open] > .row { display: none; }
+#design[data-open="st0"] > #st0, #design[data-open="st1"] > #st1, #design[data-open="st2"] > #st2,
+#design[data-open="st3"] > #st3, #design[data-open="st4"] > #st4 { display: block; }
+#st0 { padding-left: 20px; }
+.done-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 2px dashed var(--line); }
+.done-bar .done-btn { font-size: 1.2rem; padding: 10px 30px; }
+.ov-help { margin: 0 0 10px; color: var(--muted); }
+.ov-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+@media (max-width: 720px) { .ov-grid { grid-template-columns: 1fr; } }
+.ov-card { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; cursor: pointer; background: var(--paper); border: 3px solid var(--line); border-radius: 22px; padding: 14px 16px 12px; box-shadow: 0 5px 0 var(--line); transition: transform .12s, box-shadow .12s, border-color .12s; font-family: var(--body); color: var(--ink); text-align: left; }
+.ov-card.wide { grid-column: 1 / -1; }
+.ov-card:hover, .ov-card:focus-visible { border-color: var(--sun-deep); box-shadow: 0 7px 0 var(--sun-deep); transform: translateY(-2px); }
+.ov-card.done { border-color: #ffe066; }
+.ov-card.flash { animation: ovflash .9s; }
+@keyframes ovflash { 0% { background: var(--lemon); } 100% { background: var(--paper); } }
+.ov-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.ov-n { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--sun-deep); font-family: var(--font); font-size: 1.1rem; flex: none; }
+.ov-t { font-family: var(--font); font-size: 1.25rem; }
+.ov-st { font-size: .8rem; color: var(--muted); background: #fffdf0; border: 2px solid var(--line); border-radius: 999px; padding: 0 8px; }
+.ov-st.ok { background: #ebfbee; border-color: #8ce99a; color: #2b8a3e; }
+.ov-st.mid { background: #fff3bf; border-color: #ffe066; color: var(--honey); }
+.ov-chg { font-size: .8rem; color: #e03131; background: #fff5f5; border: 2px solid #ffc9c9; border-radius: 999px; padding: 0 8px; }
+.ov-flag { font-size: .8rem; color: #1971c2; background: #e7f5ff; border: 2px solid #a5d8ff; border-radius: 999px; padding: 0 8px; }
+.ov-body { font-size: .97rem; line-height: 1.65; }
+.ov-body p { margin: 4px 0; }
+.ov-q { font-size: 1.15rem; font-weight: 700; margin: 2px 0 !important; }
+.ov-info { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.ov-info .grow { flex: 1 1 200px; }
+.ov-var { border-radius: 14px; padding: 6px 10px; margin-bottom: 6px; }
+.ov-var.iv { background: #fff3bf; } .ov-var.dv { background: #ebfbee; }
+.ov-sub { font-size: .9rem; color: var(--muted); margin-left: 4px; }
+.ov-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ov-chips li { background: #e7f5ff; border-radius: 999px; padding: 2px 12px; }
+.ov-steps { margin: 4px 0; padding-left: 22px; }
+.ov-empty { color: #c9b458; }
+.ov-empty.big { display: block; text-align: center; padding: 10px 0; font-size: 1.05rem; }
+.ov-edit { align-self: flex-end; font-size: .85rem; color: var(--honey); font-weight: 700; }
+.chg { color: #e03131; }
+@media print {
+  #design > .box:not(#self), #design > section.step, #design > .row, .done-bar { display: none !important; }
+  #overview { display: block !important; }
+  .ov-title { display: block; font-family: var(--font); font-size: 1.3rem; margin: 0 0 8px; }
+  .ov-card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+  .ov-edit, .ov-st, .ov-flag { display: none; }
+  .chg { color: #e03131 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+@media print { #print-title { display: none !important; } }
