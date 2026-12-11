@@ -11,7 +11,7 @@
 <!-- 공통 디자인 (전체 디자인 담당) -->
 <link rel="stylesheet" href="../assets/style.css?v=3">
 <!-- 이 카테고리만의 디자인 -->
-<link rel="stylesheet" href="review.css?v=1">
+<link rel="stylesheet" href="review.css?v=2">
 <meta name="robots" content="noindex">
 </head>
 <body>
@@ -50,12 +50,32 @@
   </div>
 
   <div id="rv-detail" hidden></div>
+
+  <details class="box rs-box" id="rs-box" hidden>
+    <summary><h2>🔑 학생 비밀번호 초기화</h2></summary>
+    <p class="tip">비밀번호를 잊은 학생을 학번으로 찾아 초기화해요. 학생은 임시 비밀번호로 들어오면 바로 새 비밀번호를 정해요. 저장한 탐구 설계·결과 정리, 제출과 피드백, 불편함 기록소 글은 그대로 이어져요.</p>
+    <form id="rs-find" class="rs-row" novalidate>
+      <label for="rs-year" class="sr-only">학년도</label><select id="rs-year"></select>
+      <label for="rs-sid" class="sr-only">학번</label><input type="text" id="rs-sid" inputmode="numeric" placeholder="학번 예) 30105" autocomplete="off">
+      <button class="btn small" type="submit">🔍 찾기</button>
+    </form>
+    <div id="rs-found" class="rs-found" hidden>
+      <p><b id="rs-who"></b></p>
+      <div class="rs-row">
+        <label for="rs-pw">임시 비밀번호 <small>(6자 이상)</small></label>
+        <input type="text" id="rs-pw" autocomplete="off" spellcheck="false">
+        <button class="btn small" type="button" id="rs-go">🔑 초기화하기</button>
+      </div>
+    </div>
+    <p class="rs-msg" id="rs-msg" role="status"></p>
+  </details>
 </div>
 <!-- ===== 여기까지 이 페이지 내용 ===== -->
 </main>
 <footer class="foot">💛 이지쌤의 이지한 과학 💛 · 선생님 전용 화면</footer>
-<script src="../assets/common.js?v=5"></script>
+<script src="../assets/common.js?v=6"></script>
 <script src="common-review.js?v=1"></script>
 <script src="teacher.js?v=1"></script>
+<script src="reset.js?v=1"></script>
 </body>
 </html>

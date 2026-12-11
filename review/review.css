@@ -50,3 +50,15 @@
 .rv-send-bar { position: sticky; bottom: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #fffdf0; border: 3px solid var(--sun-deep); border-radius: 999px; padding: 8px 14px; box-shadow: 0 6px 16px rgba(0,0,0,.08); }
 #rv-app .table-scroll { overflow-x: auto; }
 #rv-app .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+/* 🔑 비밀번호 초기화 (rs-) */
+.rs-box summary { cursor: pointer; list-style: none; }
+.rs-box summary::-webkit-details-marker { display: none; }
+.rs-box summary h2 { display: inline; margin: 0; }
+.rs-box summary h2::after { content: " ▾"; font-size: .9rem; color: var(--muted); }
+.rs-box[open] summary h2::after { content: " ▴"; }
+.rs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.rs-row input, .rs-row select { width: auto; min-width: 140px; flex: 0 1 200px; }
+.rs-found { background: #fffdf0; border: 2px dashed var(--sun-deep); border-radius: 16px; padding: 8px 14px; margin-top: 10px; }
+.rs-found p { margin: 4px 0; }
+.rs-msg { margin: 10px 0 0; min-height: 1.2em; }
+.rs-msg.bad { color: #c92a2a; }

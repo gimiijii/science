@@ -15,6 +15,11 @@
   var SDK = "https://www.gstatic.com/firebasejs/13.4.0/";
   var DOMAIN = "@science-class.local";
   var A = window.siteAuth;
+  A.config = CONFIG; A.sdkBase = SDK; A.domain = DOMAIN;
+  // 🔑 비밀번호 초기화: 선생님이 초기화하면 새 계정 "기본아이디.6글자@…"가 생기고 resets/{기본아이디}에 적혀요.
+  // 기본아이디 = "학년도-학번"(옛 계정은 "학번"). 로그인할 때 resets를 먼저 보고 새 계정으로 들어가요.
+  var RESET_TAIL = /\.[a-z0-9]{6}$/;
+  var retired = false;
   var auth, au, app;
 
   var box = document.createElement("div");
@@ -99,9 +104,9 @@
             }).catch(function (x) { console.warn("users 문서 저장 실패", x); });
           }).then(function () { return c.user; });
         })
-      : au.signInWithEmailAndPassword(auth, email, pw).catch(function (x) {
+      : signInKey(email.replace(DOMAIN, ""), pw).catch(function (x) {
           // 학년도를 넣기 전에 가입한 숫자 학번 계정도 들어올 수 있게 한 번 더 시도해요.
-          if (withYear && /invalid-credential|user-not-found/.test(x.code || "")) return au.signInWithEmailAndPassword(auth, sid + DOMAIN, pw);
+          if (withYear && /invalid-credential|user-not-found/.test(x.code || "")) return signInKey(sid, pw);
           throw x;
         }).then(function (c) { return c.user; });
     job.then(function (u) { busy = false; enter(u, name); })
@@ -109,8 +114,19 @@
       .then(function () { busy = false; $("lg-go").disabled = false; });
   });
 
+  // 선생님이 비밀번호를 초기화한 학번인지 봐요. (로그인 전에도 읽을 수 있는 resets/{기본아이디})
+  function resetOf(key) {
+    return firestore().then(function (F) { return F.fs.getDoc(F.fs.doc(F.db, "resets", key)); })
+      .then(function (s) { var d = s.exists() ? s.data() : null; return d && d.uid && d.suffix ? d : null; }, function () { return null; });
+  }
+  function signInKey(key, pw) {
+    return resetOf(key).then(function (r) {
+      return au.signInWithEmailAndPassword(auth, (r ? key + "." + r.suffix : key) + DOMAIN, pw);
+    });
+  }
+
   function profileOf(u, nameHint) {
-    var id = (u.email || "").replace(DOMAIN, ""), m = id.match(/^(\d{4})-(.+)$/);
+    var id = (u.email || "").replace(DOMAIN, "").replace(RESET_TAIL, ""), m = id.match(/^(\d{4})-(.+)$/);
     var p = { uid: u.uid, sid: m ? m[2] : id, name: u.displayName || nameHint || "" };
     if (m) p.year = +m[1];
     return p;
@@ -127,7 +143,52 @@
     cloudUser = p;
     document.dispatchEvent(new CustomEvent("science:auth", { detail: p }));
     listeners.forEach(function (cb) { try { cb(p); } catch (e) {} });
-    ensureUserDoc(u, p);
+    checkReset(u, p);
+  }
+
+  // ---------- 🔑 초기화 확인 ----------
+  // 초기화 전 예전 계정으로 들어와 있으면 내보내고, 임시 비밀번호로 들어왔으면 새 비밀번호를 정하게 해요.
+  function checkReset(u, p) {
+    var key = (u.email || "").replace(DOMAIN, "").replace(RESET_TAIL, "");
+    resetOf(key).then(function (r) {
+      if (r && r.uid !== u.uid) {
+        retired = true; localStorage.removeItem("science:who");
+        return au.signOut(auth);
+      }
+      ensureUserDoc(u, p);
+      if (r && r.temp) askNewPassword(u, key);
+    });
+  }
+  function askNewPassword(u, key) {
+    var d = document.createElement("div");
+    d.className = "login-screen";
+    d.innerHTML = '<form class="login-card" novalidate><div class="login-chick" aria-hidden="true">🔑</div><h2>새 비밀번호를 정해 주세요</h2>' +
+      '<p class="login-sub">선생님이 비밀번호를 초기화했어요.<br>나만 아는 새 비밀번호로 바꿔 주세요.</p>' +
+      '<label for="np-1">새 비밀번호 <small>(6자 이상)</small></label><input type="password" id="np-1" autocomplete="new-password">' +
+      '<label for="np-2">새 비밀번호 한 번 더</label><input type="password" id="np-2" autocomplete="new-password">' +
+      '<p class="login-err" role="alert"></p><button class="btn" type="submit">비밀번호 바꾸기 🐥</button></form>';
+    document.body.appendChild(d);
+    var e1 = d.querySelector("#np-1"), e2 = d.querySelector("#np-2"), msg = d.querySelector(".login-err"), btn = d.querySelector("button");
+    e1.focus();
+    d.querySelector("form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (btn.dataset.again) { A.logout(); return; }
+      if (e1.value.length < 6) { msg.textContent = "비밀번호를 6자 이상으로 정해 주세요."; return; }
+      if (e1.value !== e2.value) { msg.textContent = "두 비밀번호가 서로 달라요."; return; }
+      btn.disabled = true; msg.textContent = "";
+      au.updatePassword(u, e1.value).then(function () {
+        return firestore().then(function (F) { return F.fs.updateDoc(F.fs.doc(F.db, "resets", key), { temp: false }); })
+          .catch(function (x) { console.warn("resets 표시 실패", x); });
+      }).then(function () {
+        d.remove(); if (window.toast) toast("새 비밀번호로 바꿨어요! 다음부터 새 비밀번호로 들어와요 🐥");
+      }, function (x) {
+        console.warn(x); btn.disabled = false;
+        if (x.code === "auth/requires-recent-login") {
+          msg.textContent = "로그인한 지 오래되어 바꿀 수 없어요. 선생님이 알려 준 비밀번호로 다시 들어와 주세요.";
+          btn.textContent = "다시 로그인하기"; btn.dataset.again = "1";
+        } else msg.textContent = MSG[x.code] || "바꾸지 못했어요. 다시 눌러 주세요.";
+      });
+    });
   }
 
   // ---------- users/{uid} 문서 확인 (계정을 새로 만든 경우 이름을 다시 물어요) ----------
@@ -207,7 +268,10 @@
     au.onAuthStateChanged(auth, function (u) {
       if (busy) return;
       if (u) enter(u);
-      else { localStorage.removeItem("science:who"); A.drawUser(); showLogin(); }
+      else {
+        localStorage.removeItem("science:who"); A.drawUser(); showLogin();
+        if (retired) { retired = false; err("선생님이 비밀번호를 초기화했어요. 선생님이 알려 준 비밀번호로 다시 들어와 주세요."); }
+      }
     });
   }).catch(function (x) {
     console.warn(x);
