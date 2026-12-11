@@ -115,6 +115,7 @@
         flagFields();
         var el = document.querySelector(f.s.go);
         if (!el) { toast("그 칸을 찾지 못했어요"); return; }
+        if (window.designReveal) window.designReveal(el); // 탐구 설계: 닫힌 단계면 열어 줘요
         el.scrollIntoView({ behavior: "smooth", block: "center" });
         setTimeout(function () { try { el.focus({ preventScroll: true }); } catch (x) {} }, 400);
       }, 60);
