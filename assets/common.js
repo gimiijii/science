@@ -8,6 +8,7 @@
     ["records/index.html", "😣 불편함 기록소"],
     ["design/index.html", "📝 탐구 설계"],
     ["results/index.html", "📊 탐구 결과 정리"],
+    ["pro/index.html", "🚀 탐구 고급"],
     ["group/index.html", "🤝 조별 탐구"],
     ["games/index.html", "🎮 과학 게임"]
   ];
@@ -48,7 +49,7 @@
   // 로그인한 학생마다 "science:학번:" 이 앞에 붙어서, 같은 기기를 써도 서로 섞이지 않아요.
   var prefix = "science:" + (me0 && me0.sid ? (me0.year ? me0.year + "_" : "") + me0.sid + ":" : "");
   // myStore = 혼자 쓰는 저장 공간. store = 페이지가 쓰는 저장 공간(보통은 myStore와 같아요).
-  // 탐구 보고서 번호: 탐구 설계·결과 정리는 "?no=번호"로 보고서를 골라 써요. (번호 고르는 상자는 assets/reports.js)
+  // 탐구 보고서 번호: 탐구 설계·결과 정리·탐구 고급은 "?no=번호"로 보고서를 골라 써요. (번호 고르는 상자는 assets/reports.js)
   // No.1은 처음부터 쓰던 키를 그대로 쓰고, No.2부터는 보고서 내용 키 앞에 "no2:"가 붙어요. 페이지는 평소처럼 store만 쓰면 돼요.
   var PER_REPORT = /^(design:|results:|form:(design|results)|(rows|trials|gtype|photo|match|csv)$)/;
   function storeOf(no) {
@@ -69,7 +70,7 @@
   var REPORT_MAX = 30; // Firestore 규칙(submissions)의 번호 범위와 같아야 해요
   function okNo(n) { n = +n; return n >= 1 && n <= REPORT_MAX && n % 1 === 0 ? n : 0; }
   var query = new URLSearchParams(location.search);
-  var onReport = /\/(design|results)\/(index\.html)?$/.test(location.pathname);
+  var onReport = /\/(design|results|pro)\/(index\.html)?$/.test(location.pathname);
   var NO = (onReport && okNo(query.get("no"))) || okNo(storeOf(1).get("report:cur", 1)) || 1;
   window.REPORT_NO = NO; window.REPORT_MAX = REPORT_MAX;
   // 내 계정 임시저장(scienceCloud)의 키: "design", "design_2", …
@@ -78,7 +79,7 @@
   // 조 모드: 탐구 설계·결과 정리를 "?g=공유코드"로 열면 혼자 쓴 글은 읽지도 바꾸지도 않아요.
   // 여기서는 빈 임시 공간만 주고, group/mode.js가 조 보고서와 이어 줘요.
   var g = (query.get("g") || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
-  if (g.length === 6 && onReport) {
+  if (g.length === 6 && onReport && !/\/pro\//.test(location.pathname)) { // 탐구 고급은 혼자 쓰는 화면이에요
     window.GROUP_CODE = g;
     var mem = {};
     window.store = {
@@ -90,7 +91,7 @@
     store.set("report:cur", NO);
     // 새로고침하거나 설계와 결과 사이를 오가도 같은 번호가 열리게 주소에 적어 둬요
     query.set("no", NO); history.replaceState(null, "", location.pathname + "?" + query + location.hash);
-    document.querySelectorAll('a[href*="design/index.html"], a[href*="results/index.html"]').forEach(function (a) { a.href = a.href.split("?")[0] + "?no=" + NO; });
+    document.querySelectorAll('a[href*="design/index.html"], a[href*="results/index.html"], a[href*="pro/index.html"]').forEach(function (a) { a.href = a.href.split("?")[0] + "?no=" + NO; });
   }
   var t = document.createElement("div");
   t.className = "toast"; t.setAttribute("role", "status");

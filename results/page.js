@@ -282,6 +282,9 @@
 
   // ── 임시저장: 이 기기 + (로그인했으면) 내 계정 saves/{uid}/pages/results
   // 학생은 저장(덮어쓰기)만 해요. 저장본 지우기는 선생님(관리자)만 할 수 있어요.
+  // 탐구 고급(pro/page.js)은 이 파일을 같이 쓰면서 window.withDesign을 먼저 만들어 둬요. 그러면 탐구 설계도 함께 저장하고 불러와요.
+  //   { state(): 지금 설계 글자, ask(): 저장해도 되면 true, save(): 계정에 저장, load(): 계정에서 읽기, offer(결과 저장본, 설계 저장본, restore) }
+  var duo = window.withDesign || null;
   var SDK = "https://www.gstatic.com/firebasejs/13.4.0/";
   var FORMS = ["results", "results-obs", "results-text"];
   var cloud = null; // { fs, ref }
@@ -310,14 +313,17 @@
     var at = store.get("results:savedAt", 0), where = store.get("results:savedWhere", "");
     $("r-save-status").textContent = at ? "💾 마지막 임시저장: " + when(at) + (where === "cloud" ? " (내 계정에 저장됨 ☁️)" : " (이 기기에 저장됨)") : (cloud ? "☁️ 로그인되어 있어요. 임시저장하면 다른 기기에서도 이어 쓸 수 있어요." : "");
   }
+  function state() { return JSON.stringify(snapshot()) + (duo ? duo.state() : ""); }
   function save() {
+    if (duo && !duo.ask(!!cloud, checked)) return Promise.resolve();
     var at = Date.now(), data = snapshot();
     store.set("results:saved", { at: at, data: data });
     store.set("results:savedAt", at); store.set("results:savedWhere", "local");
     if (!cloud) { showSaved(); toast("이 기기에 임시저장했어요 💾"); return Promise.resolve(); }
     $("r-save").disabled = $("r-save-fab").disabled = true;
-    return cloud.save({ at: at, data: JSON.parse(JSON.stringify(data)) }).then(function () {
-      store.set("results:savedWhere", "cloud"); asLoaded = JSON.stringify(data); showSaved(); toast("내 계정에 임시저장했어요 ☁️");
+    var now = state();
+    return Promise.all([cloud.save({ at: at, data: JSON.parse(JSON.stringify(data)) }), duo && duo.save()]).then(function () {
+      store.set("results:savedWhere", "cloud"); asLoaded = now; showSaved(); toast("내 계정에 임시저장했어요 ☁️");
       document.dispatchEvent(new Event("report:saved"));
     }).catch(function (e) {
       console.warn(e); showSaved(); toast("계정 저장은 실패했지만 이 기기에는 저장했어요");
@@ -325,10 +331,10 @@
   }
   // 다른 번호의 보고서로 넘어갈 때(assets/reports.js): 고친 내용이 있으면 계정에도 저장해요.
   // 계정에 있던 내용을 아직 확인하지 못했거나 불러올지 묻는 중이면 덮어쓰지 않아요. (이 기기에는 이미 저장돼 있어요)
-  var asLoaded = JSON.stringify(snapshot()), checked = false;
+  var asLoaded = state(), checked = false;
   // discard = true: 보고서를 지우는 중이라 저장하지 않고 나가요.
   window.reportSave = function (discard) {
-    return !discard && checked && $("r-cloud").hidden && JSON.stringify(snapshot()) !== asLoaded ? save() : Promise.resolve();
+    return !discard && checked && $("r-cloud").hidden && state() !== asLoaded ? save() : Promise.resolve();
   };
   $("r-save").addEventListener("click", save);
   $("r-save-fab").addEventListener("click", save);
@@ -349,7 +355,8 @@
   }
   function ready(c) {
     cloud = c; showSaved();
-    if (c) c.load().then(function (v) { offer(v); checked = true; }).catch(function (e) { console.warn(e); });
+    if (c && duo) Promise.all([c.load(), duo.load()]).then(function (v) { duo.offer(v[0], v[1], restore); checked = true; }).catch(function (e) { console.warn(e); });
+    else if (c) c.load().then(function (v) { offer(v); checked = true; }).catch(function (e) { console.warn(e); });
     else $("r-cloud").hidden = true;
   }
   function viaScienceCloud() {
