@@ -43,6 +43,7 @@
     Array.prototype.forEach.call(f.elements, function (el) {
       if (!el.name) return;
       if (el.type === "checkbox") { if (el.checked) o[el.name].push(el.value); }
+      else if (el.type === "radio") { if (el.checked) o[el.name] = el.value; else if (o[el.name] == null) o[el.name] = ""; }
       else o[el.name] = el.value;
     });
     o.steps = [].map.call(stepEls(), function (t) { return t.value; });
@@ -77,8 +78,10 @@
     Array.prototype.forEach.call(f.elements, function (el) {
       if (!el.name) return;
       if (el.type === "checkbox") el.checked = (d.safe || []).indexOf(el.value) >= 0;
+      else if (el.type === "radio") el.checked = !!d[el.name] && el.value === (el.name === "qDir" ? upDown(d.qDir) : d[el.name]);
       else el.value = d[el.name] != null ? d[el.name] : "";
     });
+    drawJosa();
     if (!f.reps.value) f.reps.value = "3";
     proc.innerHTML = "";
     var steps = d.steps && d.steps.length ? d.steps : ["", "", ""];
@@ -131,16 +134,28 @@
     if (c < 0xac00 || c > 0xd7a3) return a + "/" + b;
     return (c - 0xac00) % 28 ? a : b;
   }
-  var VERB = { "늘리면": "늘린다", "줄이면": "줄인다", "증가시키면": "증가시킨다", "감소시키면": "감소시킨다", "높이면": "높인다", "낮추면": "낮춘다", "세게 하면": "세게 한다", "약하게 하면": "약하게 한다", "길게 하면": "길게 한다", "짧게 하면": "짧게 한다" };
+  // 예전에 고른 말(높이면, 약하게 하면 …)도 늘리면/줄이면으로 보여 줘요
+  function upDown(v) { return !v ? "" : /줄|감소|낮|약하|짧/.test(v) ? "줄이면" : "늘리면"; }
+  function drawJosa() { // 적은 낱말에 맞는 조사 보여 주기
+    var t = f.qThing.value.trim(), r = f.qResult.value.trim();
+    document.getElementById("q-j1").textContent = t ? josa(t, "을", "를") : "을/를";
+    document.getElementById("q-j2").textContent = r ? josa(r, "은", "는") : "은/는";
+  }
+  f.qThing.addEventListener("input", drawJosa);
+  f.qResult.addEventListener("input", drawJosa);
+  var VERB = { "늘리면": "늘린다", "줄이면": "줄인다" };
   document.getElementById("q-make").addEventListener("click", function () {
-    var t = f.qThing.value.trim(), d = f.qDir.value, r = f.qResult.value.trim();
-    if (!t || !d || !r) { toast("빈칸 세 개를 모두 채워 주세요"); return; }
-    var q = t + josa(t, "을", "를") + " " + d + " " + r + josa(r, "은", "는") + " 어떻게 될까?";
+    var t = f.qThing.value.trim(), d = f.qDir.value, r = f.qResult.value.trim(), e = f.qRes.value;
+    if (!t || !r) { toast(!t ? "조작 변인을 적어 주세요" : "종속 변인을 적어 주세요"); (t ? f.qResult : f.qThing).focus(); return; }
+    if (!d || !e) { toast(!d ? "늘리면/줄이면 중에 골라 주세요" : "늘어날까/줄어들까 중에 골라 주세요"); return; }
+    var q = t + josa(t, "을", "를") + " " + d + " " + r + josa(r, "은", "는") + " " + e;
     if (f.question.value.trim() && f.question.value.trim() !== q && !confirm("지금 적힌 탐구 질문을 새 질문으로 바꿀까요?")) return;
     f.question.value = q;
     var filled = false;
     if (!f.ivTerm.value.trim()) { f.ivTerm.value = t; filled = true; }
-    if (!f.iv1.value.trim()) { f.iv1.value = t + josa(t, "을", "를") + " " + VERB[d]; filled = true; }
+    // 비어 있거나, 반대 방향으로 저절로 적힌 문장이면 새로 적어 줘요
+    var head = t + josa(t, "을", "를") + " ", other = head + VERB[d === "늘리면" ? "줄이면" : "늘리면"];
+    if (!f.iv1.value.trim() || f.iv1.value.trim() === other) { f.iv1.value = head + VERB[d]; filled = true; }
     if (!f.dvTerm.value.trim()) { f.dvTerm.value = r; filled = true; }
     save();
     toast(filled ? "질문 완성! 2번 변인 칸에도 미리 적어 뒀어요 🐥" : "질문을 넣었어요 🐥");
@@ -326,7 +341,7 @@
   function filledSteps() { return [].filter.call(stepEls(), function (t) { return t.value.trim(); }); }
   function refresh() {
     var q = f.question.value.trim();
-    var qc = { dir: DIR.test(q), res: q.length > 10 && /(될까|달라|변할|할까|일까|질까)/.test(q), mark: /\?$/.test(q) };
+    var qc = { dir: DIR.test(q), res: q.length > 10 && /(될까|달라|변할|할까|일까|질까|날까|들까)/.test(q), mark: /\?$/.test(q) };
     document.querySelectorAll("#q-check li").forEach(function (li) { li.classList.toggle("ok", !!qc[li.dataset.k]); });
 
     var st = [
@@ -362,7 +377,7 @@
   }
 
   // ---------- 최종안: 초안과 달라진 곳을 빨간색으로 ----------
-  var SKIP = { qThing: 1, qDir: 1, qResult: 1 };
+  var SKIP = { qThing: 1, qDir: 1, qResult: 1, qRes: 1 };
   function words(t) { return String(t || "").trim().split(/(\s+)/).filter(function (w) { return w !== ""; }); }
   function wordDiff(a, b) { // a = 초안, b = 최종안 → [종류, 낱말]
     var A = words(a), B = words(b), n = A.length, m = B.length, i, j;
