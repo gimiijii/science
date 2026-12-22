@@ -89,6 +89,6 @@
   drawUser();
   if (!me0) document.documentElement.classList.add("need-login");
   var sc = document.createElement("script");
-  sc.src = base + "assets/auth.js?v=6";
+  sc.src = base + "assets/auth.js?v=7";
   document.head.appendChild(sc);
 })();

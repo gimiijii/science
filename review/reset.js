@@ -43,22 +43,48 @@
         if (r && list.some(function (x) { return x.uid === r.uid; })) d = list.filter(function (x) { return x.uid === r.uid; })[0];
         found = d;
         $("rs-who").textContent = (d.year ? d.year + "학년도 · " : "") + d.sid + " " + d.name + (r ? " (전에 초기화한 적 있어요)" : "");
+        // 학년도 바꾸기: 지금 학년도가 아닌 것만 보여 줘요
+        $("rs-move").hidden = !d.year;
+        $("rs-to").innerHTML = Array.prototype.map.call($("rs-year").options, function (o) { return +o.value; })
+          .filter(function (y) { return y !== d.year; })
+          .map(function (y) { return '<option value="' + y + '">' + y + "학년도</option>"; }).join("");
         $("rs-found").hidden = false; $("rs-pw").focus();
       });
     }).catch(function (x) { console.warn(x); msg("찾지 못했어요 (" + (x.code || x.message) + ")", true); });
   });
 
   // ---------- 초기화 ----------
-  $("rs-go").addEventListener("click", function () {
+  $("rs-go").addEventListener("click", function () { run(0); });
+  $("rs-year-go").addEventListener("click", function () {
+    if (!found) return;
+    var d = found, to = +$("rs-to").value, btn = $("rs-year-go");
+    btn.disabled = true; msg("옮길 수 있는지 보는 중이에요…");
+    // 그 학년도에 같은 학번이 이미 있으면 덮어쓰지 않게 멈춰요
+    Promise.all([
+      F.fs.getDocs(F.fs.query(F.fs.collection(F.db, "users"), F.fs.where("sid", "==", d.sid), F.fs.where("year", "==", to))),
+      F.fs.getDoc(F.fs.doc(F.db, "resets", to + "-" + d.sid))
+    ]).then(function (r) {
+      msg("");
+      if (!r[0].empty || r[1].exists()) return msg(to + "학년도 " + d.sid + " 학생이 이미 있어서 옮기지 않았어요.", true);
+      run(to);
+    }).catch(function (x) { console.warn(x); msg("확인하지 못했어요. 다시 눌러 주세요. (" + (x.code || x.message) + ")", true); })
+      .then(function () { btn.disabled = false; });
+  });
+
+  // to = 0이면 비밀번호 초기화, 학년도(예: 2026)이면 그 학년도의 새 계정으로 옮기기.
+  // 옮길 때는 예전 users 문서를 남겨 둬요(잘 옮겨졌는지 본 뒤 선생님이 정리).
+  function run(to) {
     if (!found) return;
     var pw = $("rs-pw").value;
     if (pw.length < 6) return msg("임시 비밀번호는 6자 이상이어야 해요 (Firebase 규칙).", true);
     var d = found;
-    if (!confirm(d.sid + " " + d.name + " 학생의 비밀번호를 \"" + pw + "\"(으)로 초기화할까요?\n저장한 글과 제출·피드백은 그대로 이어져요.")) return;
+    if (!confirm(to ? d.sid + " " + d.name + " 학생을 " + d.year + "학년도에서 " + to + "학년도로 옮길까요?\n임시 비밀번호는 \"" + pw + "\"예요. 계정에 저장한 글과 제출·피드백도 같이 옮겨요."
+      : d.sid + " " + d.name + " 학생의 비밀번호를 \"" + pw + "\"(으)로 초기화할까요?\n저장한 글과 제출·피드백은 그대로 이어져요.")) return;
     localStorage.setItem(PW_KEY, pw);
-    var btn = $("rs-go"); btn.disabled = true; msg("초기화하는 중이에요… 창을 닫지 말아 주세요.");
-    var key = keyOf(d), suffix = rand6(), oldUid = d.uid, newUid, fs = F.fs, db = F.db;
-    var profile = d.year ? { sid: d.sid, name: d.name, year: d.year } : { sid: d.sid, name: d.name };
+    var btn = $("rs-go"), what = to ? "옮기" : "초기화하"; btn.disabled = $("rs-year-go").disabled = true; msg(what + "는 중이에요… 창을 닫지 말아 주세요.");
+    var key = to ? to + "-" + d.sid : keyOf(d), suffix = rand6(), oldUid = d.uid, newUid, fs = F.fs, db = F.db;
+    function moved(o) { if (to) o.year = to; return o; }
+    var profile = to ? { sid: d.sid, name: d.name, year: to } : d.year ? { sid: d.sid, name: d.name, year: d.year } : { sid: d.sid, name: d.name };
 
     // 1) 새 계정 만들기: 선생님 로그인이 풀리지 않게 따로 띄운 Firebase 앱에서 만들어요.
     Promise.all([import(A.sdkBase + "firebase-app.js"), import(A.sdkBase + "firebase-auth.js")]).then(function (m) {
@@ -72,7 +98,7 @@
     // 2) 저장한 것 옮기기
     .then(function () {
       return fs.getDocs(fs.collection(db, "users", oldUid, "saves")).then(function (snap) {
-        return Promise.all(snap.docs.map(function (s) { return fs.setDoc(fs.doc(db, "users", newUid, "saves", s.id), s.data()); }));
+        return Promise.all(snap.docs.map(function (s) { return fs.setDoc(fs.doc(db, "users", newUid, "saves", s.id), moved(s.data())); }));
       });
     }).then(function () {
       return Promise.all(["design", "results"].map(function (pg) {
@@ -85,7 +111,7 @@
         var oldRef = fs.doc(db, "submissions", oldUid + "_" + pg);
         return fs.getDoc(oldRef).then(function (s) {
           if (!s.exists()) return;
-          var o = s.data(); o.uid = newUid;
+          var o = moved(s.data()); o.uid = newUid;
           return fs.setDoc(fs.doc(db, "submissions", newUid + "_" + pg), o).then(function () { return fs.deleteDoc(oldRef); });
         });
       }));
@@ -97,7 +123,7 @@
           var g = s.data();
           var uids = (g.uids || []).map(function (u) { return u === oldUid ? newUid : u; });
           var members = Object.assign({}, g.members || {}), here = Object.assign({}, g.here || {});
-          if (members[oldUid]) { members[newUid] = members[oldUid]; delete members[oldUid]; }
+          if (members[oldUid]) { members[newUid] = moved(Object.assign({}, members[oldUid])); delete members[oldUid]; }
           if (here[oldUid]) { here[newUid] = here[oldUid]; delete here[oldUid]; }
           return fs.updateDoc(s.ref, { uids: uids, members: members, here: here });
         }));
@@ -106,18 +132,27 @@
     // 3) 새 계정 프로필, 초기화 표시(이때부터 새 계정으로 들어가요), 예전 프로필 지우기
     .then(function () { return fs.setDoc(fs.doc(db, "users", newUid), profile); })
     .then(function () { return fs.setDoc(fs.doc(db, "resets", key), { suffix: suffix, uid: newUid, temp: true, at: fs.serverTimestamp() }); })
-    .then(function () { return fs.deleteDoc(fs.doc(db, "users", oldUid)).catch(function (x) { console.warn("예전 프로필 삭제 실패", x); }); })
+    .then(function () { if (!to) return fs.deleteDoc(fs.doc(db, "users", oldUid)).catch(function (x) { console.warn("예전 프로필 삭제 실패", x); }); })
+    // 불편함 기록소 글의 학년도는 보안 규칙 때문에 여기서 못 바꿔서, 고칠 글을 알려 줘요.
     .then(function () {
-      msg("✅ 초기화했어요! " + d.sid + " " + d.name + " 학생은 학번과 임시 비밀번호 \"" + pw + "\"로 들어오면 바로 새 비밀번호를 정하게 돼요.");
+      if (!to) return [];
+      return fs.getDocs(fs.query(fs.collection(db, "discomforts"), fs.where("sid", "==", d.sid))).then(function (snap) {
+        return snap.docs.filter(function (s) { return s.data().year === d.year; });
+      }, function () { return []; });
+    })
+    .then(function (posts) {
+      if (to) msg("✅ " + to + "학년도로 옮겼어요! " + d.sid + " " + d.name + " 학생은 로그아웃한 뒤 " + to + "학년도와 임시 비밀번호 \"" + pw + "\"로 들어오면 새 비밀번호를 정하게 돼요." +
+        (posts.length ? " 불편함 기록소 글 " + posts.length + "개는 아직 " + d.year + "학년도예요. Firebase에서 글의 year를 " + to + "(으)로 고쳐 주세요." : ""));
+      else msg("✅ 초기화했어요! " + d.sid + " " + d.name + " 학생은 학번과 임시 비밀번호 \"" + pw + "\"로 들어오면 바로 새 비밀번호를 정하게 돼요.");
       $("rs-found").hidden = true; $("rs-sid").value = ""; found = null;
-      toast("비밀번호를 초기화했어요 🔑");
+      toast(to ? to + "학년도로 옮겼어요 📅" : "비밀번호를 초기화했어요 🔑");
     }, function (x) {
       console.warn(x);
       var c = x.code || x.message || "";
-      msg(/permission/i.test(c) ? "초기화하지 못했어요: Firestore 보안 규칙을 새 버전으로 게시했는지 확인해 주세요. (" + c + ")"
-        : "초기화하지 못했어요. 다시 눌러 주세요. (" + c + ")", true);
-    }).then(function () { btn.disabled = false; });
-  });
+      msg(/permission/i.test(c) ? what + "지 못했어요: Firestore 보안 규칙을 새 버전으로 게시했는지 확인해 주세요. (" + c + ")"
+        : what + "지 못했어요. 다시 눌러 주세요. (" + c + ")", true);
+    }).then(function () { btn.disabled = $("rs-year-go").disabled = false; });
+  }
 
   function rand6() {
     var a = "abcdefghijklmnopqrstuvwxyz0123456789", b = new Uint8Array(6), s = "";

@@ -44,12 +44,24 @@
 
   var mode = "in", busy = false;
   // 학년도: 3월에 새 학년이 시작돼요. 1~2월은 지난해 학년도로 골라 둬요.
-  (function () {
-    var now = new Date(), cur = now.getFullYear() - (now.getMonth() < 2 ? 1 : 0);
-    var sel = box.querySelector("#lg-year"), html = "";
-    for (var y = 2026; y <= Math.max(2030, cur + 1); y++) html += '<option value="' + y + '"' + (y === cur ? " selected" : "") + ">" + y + "학년도</option>";
+  // 가입할 때는 이번 학년도만 고를 수 있어요. 로그인은 다른 학년도로 가입한 학생도 들어올 수 있게 모두 보여 줘요.
+  function schoolYear(d) { return Math.max(2026, d.getFullYear() - (d.getMonth() < 2 ? 1 : 0)); }
+  var curYear = schoolYear(new Date());
+  function fillYears(keep) {
+    var sel = box.querySelector("#lg-year"), html = "", pick = mode === "up" ? curYear : keep || curYear;
+    for (var y = mode === "up" ? curYear : 2026; y <= (mode === "up" ? curYear : Math.max(2030, curYear + 1)); y++)
+      html += '<option value="' + y + '"' + (y === pick ? " selected" : "") + ">" + y + "학년도</option>";
     sel.innerHTML = html;
-  })();
+  }
+  fillYears();
+  // 기기 날짜가 틀린 컴퓨터도 있어서, 사이트 서버가 알려 주는 날짜로 이번 학년도를 다시 맞춰요.
+  var yearReady = fetch(location.pathname, { method: "HEAD", cache: "no-store" }).then(function (r) {
+    var d = new Date(r.headers.get("date") || ""), was = curYear;
+    if (isNaN(d) || schoolYear(d) === was) return;
+    curYear = schoolYear(d);
+    var v = +box.querySelector("#lg-year").value;
+    fillYears(v === was ? 0 : v);
+  }).catch(function () {});
   // 숫자 학번은 "학년도-학번", 선생님 같은 영어 아이디는 학년도 없이 써요.
   function emailOf(year, sid) { return (/^[0-9]+$/.test(sid) ? year + "-" + sid : sid).toLowerCase() + DOMAIN; }
   function $(id) { return document.getElementById(id); }
@@ -58,6 +70,7 @@
     mode = m;
     box.querySelectorAll(".tab").forEach(function (t) { t.setAttribute("aria-selected", t.dataset.m === m); });
     box.querySelectorAll(".lg-up").forEach(function (e) { e.hidden = m !== "up"; });
+    fillYears(+$("lg-year").value);
     $("lg-pw").autocomplete = m === "up" ? "new-password" : "current-password";
     $("lg-go").textContent = m === "up" ? "가입하고 들어가기 🐣" : "들어가기 🐥";
     $("lg-sub").textContent = m === "up" ? "학번, 이름, 비밀번호를 정해 주세요" : "학번과 비밀번호로 들어와요";
@@ -97,7 +110,14 @@
     var withYear = /^[0-9]+$/.test(sid);
     if (mode === "up" && name.length > 20) { busy = false; $("lg-go").disabled = false; return err("이름은 20자까지 적어 주세요."); }
     var job = mode === "up"
-      ? au.createUserWithEmailAndPassword(auth, email, pw).then(function (c) {
+      ? yearReady.then(function () {
+          year = curYear; email = emailOf(year, sid);
+          return resetOf(email.replace(DOMAIN, ""));
+        }).then(function (r) {
+          // 선생님이 초기화했거나 학년도를 옮겨 준 학번은 이미 계정이 있어요.
+          if (r) throw { code: "auth/email-already-in-use" };
+          return au.createUserWithEmailAndPassword(auth, email, pw);
+        }).then(function (c) {
           return au.updateProfile(c.user, { displayName: name }).then(function () {
             return import(SDK + "firebase-firestore.js").then(function (fs) {
               return fs.setDoc(fs.doc(fs.getFirestore(app), "users", c.user.uid), withYear ? { sid: sid, name: name.slice(0, 20), year: year } : { sid: sid, name: name.slice(0, 20) });
