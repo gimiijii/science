@@ -13,7 +13,9 @@
 .rv-st-none { color: var(--muted); }
 .rv-st-sub { background: #e7f5ff; border-color: var(--sky); }
 .rv-st-re { background: #f3f0ff; border-color: #b197fc; }
-.rv-st-fb { background: #ebfbee; border-color: #8ce99a; }
+.rv-st-fb, .rv-st-back { background: #fff4e6; border-color: #ffa94d; }
+.rv-st-ok { background: #ebfbee; border-color: #40c057; }
+.rv-send-bar .btn.rv-ok { background: #b2f2bb; box-shadow: 0 4px 0 #69db7c; }
 .rv-new { background: #ffe3e3; border-color: #ff8787; animation: rv-pulse 1.2s ease-in-out infinite; }
 @keyframes rv-pulse { 50% { transform: scale(1.06); } }
 .rv-msg { margin: 10px 0; color: var(--muted); }
@@ -57,3 +59,4 @@
 .rv-send-bar { position: sticky; bottom: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #fffdf0; border: 1.5px solid var(--sun-deep); border-radius: var(--round); padding: 10px 16px; box-shadow: 0 6px 16px rgba(0,0,0,.08); }
 #rv-app .table-scroll { overflow-x: auto; }
 #rv-app .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.rv-old { font-size: .88rem; color: var(--muted); margin: 0 0 4px; }

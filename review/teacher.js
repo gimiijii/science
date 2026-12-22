@@ -57,6 +57,7 @@
       if (y !== "" && String(d.year || 0) !== y) return false;
       if (f === "todo") return todo(d);
       if (f === "feedback") return d.status === "feedback";
+      if (f === "approved") return d.status === "approved";
       return true;
     }).sort(function (a, b) {
       return (todo(b) - todo(a)) || String(a.sid).localeCompare(String(b.sid), "ko", { numeric: true });
@@ -68,7 +69,7 @@
     $("rv-none").hidden = list.length > 0;
     $("rv-list").innerHTML = list.map(function (d) {
       var S = R.STATUS[d.status] || R.STATUS.none;
-      var label = d.status === "feedback" ? (d.seen ? "💬 피드백 보냄 · 학생이 읽음" : "💬 피드백 보냄") : S[1].replace(" · 선생님 확인 중", "");
+      var label = d.status === "feedback" ? "↩️ 되돌려 보냄" + (d.seen ? " · 학생이 읽음" : "") : d.status === "approved" ? "✅ 통과" + (d.seen ? " · 학생이 읽음" : "") : S[1].replace(" · 선생님 확인 중", "");
       return '<tr class="' + (todo(d) ? "rv-todo" : "") + '"><td>' + esc(d.sid) + "</td><td>" + esc(d.name) + '</td><td><span class="rv-badge ' + S[0] + '">' + label + "</span></td><td>" +
         esc(R.when(d.submittedAt)) + "</td><td>" + (d.count || 1) + '</td><td><button class="btn small" type="button" data-open="' + esc(d.id) + '">' + (todo(d) ? "읽고 피드백 ✍️" : "보기") + "</button></td></tr>";
     }).join("");
@@ -90,6 +91,8 @@
     var data = parse(d.json), prev = d.prevJson ? parse(d.prevJson) : null;
     var secs = R.sections(page, data), before = prev ? R.sections(page, prev) : null;
     var fb = d.feedback || {}, ff = fb.fields || {};
+    // 학생이 고쳐서 다시 냈으면 피드백 칸은 비워 두고, 지난번 피드백은 작게 보여 줘요
+    var fresh = d.status === "resubmitted";
     var h = '<div class="box"><div class="rv-detail-head"><h2>' + esc(d.sid) + " " + esc(d.name) + "</h2>" +
       '<span class="rv-badge ' + (R.STATUS[d.status] || R.STATUS.none)[0] + '">' + (R.STATUS[d.status] || R.STATUS.none)[1] + "</span>" +
       '<span class="rv-when">' + esc(R.when(d.submittedAt)) + " 제출 · " + (d.count || 1) + "번째</span>" +
@@ -110,13 +113,15 @@
         "<h3>" + esc(s.label) + (changed ? '<span class="rv-tag">지난 제출과 달라짐</span>' : "") + "</h3>" +
         '<div class="rv-content">' + (empty ? "<i>(비어 있어요)</i>" : s.html) + "</div>" +
         (changed ? '<details class="rv-prev"><summary>지난번 내용</summary>' + (plain(changed.html) ? changed.html : "<i>(비어 있었어요)</i>") + "</details>" : "") +
-        '<textarea data-fkey="' + s.fkey + '" rows="1" placeholder="💬 이 칸 피드백 (비워 두면 안 보내요)" aria-label="' + esc(s.label) + ' 피드백">' + esc(ff[s.fkey] || "") + "</textarea></div>";
+        (fresh && ff[s.fkey] ? '<p class="rv-old">지난번 피드백: ' + esc(ff[s.fkey]) + "</p>" : "") +
+        '<textarea data-fkey="' + s.fkey + '" rows="1" placeholder="💬 이 칸 피드백 (비워 두면 안 보내요)" aria-label="' + esc(s.label) + ' 피드백">' + (fresh ? "" : esc(ff[s.fkey] || "")) + "</textarea></div>";
     });
     h += "</div>";
     h += '<div class="box"><h2>💌 전체 피드백</h2><div class="rv-quick">' +
       QUICK.map(function (q) { return '<button type="button" class="btn ghost small" data-quick="' + esc(q) + '">' + esc(q) + "</button>"; }).join("") +
-      '</div><textarea id="rv-overall" rows="3" placeholder="예) 탐구 질문이 아주 구체적이에요! 통제 변인을 두 개만 더 찾아볼까요?">' + esc(fb.overall || "") + "</textarea></div>";
-    h += '<div class="rv-send-bar"><button class="btn" type="button" id="rv-sendfb">💬 피드백 보내기</button>' +
+      '</div><textarea id="rv-overall" rows="3" placeholder="예) 탐구 질문이 아주 구체적이에요! 통제 변인을 두 개만 더 찾아볼까요?">' + (fresh ? "" : esc(fb.overall || "")) + "</textarea>" + (fresh && fb.overall ? '<p class="rv-old">지난번 전체 피드백: ' + esc(fb.overall) + "</p>" : "") + "</div>";
+    h += '<div class="rv-send-bar"><button class="btn" type="button" id="rv-sendfb" data-st="feedback">↩️ 고쳐 오도록 되돌려 보내기</button>' +
+      '<button class="btn rv-ok" type="button" id="rv-approve" data-st="approved">✅ 통과시키기</button>' +
       '<span class="rv-when" id="rv-sendmsg">' + (d.feedbackAt ? "지난 피드백: " + esc(R.when(d.feedbackAt)) + (d.seen ? " · 학생이 읽음 ✅" : "") : "") + "</span>" +
       '<button class="btn ghost small" type="button" id="rv-next" style="margin-left:auto">다음 학생 →</button></div>';
     var box = $("rv-detail");
@@ -157,20 +162,21 @@
       if (nx) openDetail(nx.id); else { toast("다음 학생이 없어요"); closeDetail(); }
       return;
     }
-    if (t.id === "rv-sendfb") sendFeedback(t);
+    if (t.id === "rv-sendfb" || t.id === "rv-approve") sendFeedback(t, t.dataset.st);
   });
 
-  function sendFeedback(btn) {
+  function sendFeedback(btn, status) {
     var fields = {};
     document.querySelectorAll("#rv-secs textarea[data-fkey]").forEach(function (ta) { var v = ta.value.trim(); if (v) fields[ta.dataset.fkey] = v.slice(0, 2000); });
     var overall = $("rv-overall").value.trim().slice(0, 4000);
-    if (!overall && !Object.keys(fields).length) { toast("피드백을 한 칸 이상 적어 주세요"); return; }
+    if (status !== "approved" && !overall && !Object.keys(fields).length) { toast("어디를 고치면 좋을지 피드백을 한 칸 이상 적어 주세요"); return; }
     btn.disabled = true;
     F.fs.updateDoc(F.fs.doc(F.db, "submissions", open.id), {
-      feedback: { overall: overall, fields: fields }, feedbackAt: F.fs.serverTimestamp(), status: "feedback", seen: false
+      feedback: { overall: overall, fields: fields }, feedbackAt: F.fs.serverTimestamp(), status: status, seen: false
     }).then(function () {
-      dirty = false; toast("피드백을 보냈어요! 💌");
-      $("rv-sendmsg").textContent = "방금 피드백을 보냈어요 ✅";
+      dirty = false;
+      toast(status === "approved" ? "통과시켰어요! 🎉" : "학생에게 되돌려 보냈어요 ↩️");
+      $("rv-sendmsg").textContent = status === "approved" ? "방금 통과시켰어요 ✅" : "방금 되돌려 보냈어요. 학생이 고쳐서 다시 내면 '확인할 것'에 다시 떠요.";
     }, function (e) {
       console.warn(e);
       toast(/permission/i.test(e.code || e.message || "") ? "보내지 못했어요: Firestore 보안 규칙을 확인해 주세요" : "보내지 못했어요. 인터넷 연결을 확인해 주세요");
