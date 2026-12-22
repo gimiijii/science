@@ -232,7 +232,7 @@
   $("rc-pick").addEventListener("click", function () {
     var q = qq.value.trim();
     if (!q) { toast("탐구 질문을 적어 주세요 ✏️"); qq.focus(); return; }
-    store.set("records:topic", { title: current ? current.title : "", question: q });
+    store.set("records:topic", { id: current ? current.id : "", title: current ? current.title : "", question: q });
     dlg.close ? dlg.close() : dlg.removeAttribute("open");
     drawTopic(); toast("내 탐구 주제로 정했어요! ⭐");
     window.scrollTo({ top: 0, behavior: "smooth" });

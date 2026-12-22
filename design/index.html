@@ -10,7 +10,7 @@
 <!-- 공통 디자인 (전체 디자인 담당) -->
 <link rel="stylesheet" href="../assets/style.css?v=7">
 <!-- 이 카테고리만의 디자인 -->
-<link rel="stylesheet" href="page.css?v=8">
+<link rel="stylesheet" href="page.css?v=9">
 </head>
 <body>
 <header class="top">
@@ -59,6 +59,23 @@
   <section class="box step" id="st1">
     <h2>탐구 질문 만들기</h2>
     <p class="ask">무엇을 어떻게 바꾸면 무엇이 어떻게 될까?</p>
+    <div class="pain no-print" id="pain">
+      <div class="pain-pick" id="pain-pick" hidden></div>
+      <div class="pain-bar">
+        <button class="btn ghost small" type="button" id="pain-open" aria-expanded="false" aria-controls="pain-panel">😣 불편함 기록소에서 찾아보기</button>
+        <span class="ex inline" id="pain-help">친구들과 내가 적은 불편함을 보면서 질문을 만들어요. (꼭 안 해도 돼요)</span>
+      </div>
+      <div class="pain-panel" id="pain-panel" hidden>
+        <div class="pain-tools">
+          <select id="pain-who" aria-label="누구 글"><option value="">모두의 글</option><option value="mine">내 글만</option></select>
+          <select id="pain-place" aria-label="장소로 거르기"><option value="">전체 장소</option><option>학교</option><option>집</option><option>길·교통</option><option>자연</option><option>기타</option></select>
+          <select id="pain-sort" aria-label="정렬"><option value="new">최신순</option><option value="like">공감순</option></select>
+          <button class="btn ghost small" type="button" id="pain-reload">🔄 새로고침</button>
+        </div>
+        <p class="pain-st" id="pain-st" role="status"></p>
+        <div class="pain-list" id="pain-list"></div>
+      </div>
+    </div>
     <div class="two">
     <div class="builder no-print">
       <b>🧩 빈칸을 채우면 질문이 만들어져요</b>
@@ -235,7 +252,7 @@
 </main>
 <footer class="foot">💛 이지쌤의 이지한 과학 💛 · 적은 내용은 이 기기의 브라우저에 저장돼요</footer>
 <script src="../assets/common.js?v=8"></script>
-<script src="page.js?v=5"></script>
+<script src="page.js?v=6"></script>
 <script src="../review/submit.js?v=2" data-page="design"></script>
 </body>
 </html>
