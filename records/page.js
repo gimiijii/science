@@ -200,7 +200,12 @@
       return;
     }
     d.time = fs.serverTimestamp();
-    fs.addDoc(fs.collection(db, "discomforts"), d).then(done).catch(function (err) {
+    fs.addDoc(fs.collection(db, "discomforts"), d).catch(function (err) {
+      // 새 규칙을 게시하기 전에는 새 칸(who·now·want·hmw)을 못 받아요. 그럴 땐 예전 칸만 올려요.
+      if (!err || err.code !== "permission-denied") throw err;
+      var old = {}; ["sid", "name", "year", "title", "place", "level", "why", "likes", "time"].forEach(function (k) { old[k] = d[k]; });
+      return fs.addDoc(fs.collection(db, "discomforts"), old);
+    }).then(done).catch(function (err) {
       console.warn(err); btn.disabled = false; toast("😢 올리지 못했어요. 다시 해 볼까요?");
     });
   });
