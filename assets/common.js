@@ -8,6 +8,7 @@
     ["records/index.html", "😣 불편함 기록소"],
     ["design/index.html", "📝 탐구 설계"],
     ["results/index.html", "📊 탐구 결과 정리"],
+    ["group/index.html", "🤝 조별 탐구"],
     ["games/index.html", "🎮 과학 게임"]
   ];
   var here = location.href.split(/[?#]/)[0].replace(/index\.html$/, "");

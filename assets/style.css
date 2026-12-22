@@ -40,6 +40,8 @@ h1, h2, h3, .brand, .btn, .tab { font-family: var(--font); font-weight: 700; let
 .menu a { font-family: var(--font); font-weight: 700; text-decoration: none; padding: 6px 14px; border-radius: 10px; }
 .menu a:hover { background: #fff8d6; }
 .menu a[aria-current="page"] { background: var(--sun); }
+/* 메뉴가 여섯 개라 노트북 화면에서 두 줄이 되지 않게 조금 좁혀요 */
+@media (min-width: 641px) and (max-width: 1560px) { .menu { gap: 2px; } .menu a { font-size: .95rem; padding: 6px 8px; } }
 @media (max-width: 640px) {
   .top-inner { gap: 6px 10px; }
   .brand { font-size: 1.2rem; }
