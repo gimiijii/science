@@ -53,7 +53,7 @@
     var w = who();
     if (!w) { if (chip) chip.remove(); return; }
     if (!chip) { chip = document.createElement("div"); chip.className = "user-chip"; top.appendChild(chip); }
-    chip.innerHTML = '<span>🐥 ' + (w.year ? esc(w.year) + ' · ' : '') + esc(w.sid) + ' ' + esc(w.name) + '</span><button type="button" class="btn ghost small">로그아웃</button>';
+    chip.innerHTML = '<span>' + (w.year ? esc(w.year) + ' · ' : '') + esc(w.sid) + ' ' + esc(w.name) + '</span><button type="button" class="btn ghost small">로그아웃</button>';
     chip.querySelector("button").onclick = function () { window.siteAuth.logout(); };
   }
 
@@ -70,7 +70,7 @@
       get: function (k, d) { try { var v = localStorage.getItem(key(k)); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
       set: function (k, v) {
         try { localStorage.setItem(key(k), JSON.stringify(v)); }
-        catch (e) { console.warn(e); if (window.toast) toast("⚠️ 이 기기의 저장 공간이 꽉 찼어요. 💾 임시저장을 눌러 주세요"); }
+        catch (e) { console.warn(e); if (window.toast) toast("이 기기의 저장 공간이 꽉 찼어요. 임시저장을 눌러 주세요"); }
       },
       of: storeOf,
       wipe: function () { // 이 번호의 보고서 내용만 이 기기에서 지워요 (다른 번호와 "나도!" 같은 기록은 그대로)
@@ -131,6 +131,6 @@
   drawUser();
   if (!me0) document.documentElement.classList.add("need-login");
   var sc = document.createElement("script");
-  sc.src = base + "assets/auth.js?v=8";
+  sc.src = base + "assets/auth.js?v=9";
   document.head.appendChild(sc);
 })();

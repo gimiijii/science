@@ -11,29 +11,29 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <!-- 공통 디자인 (전체 디자인 담당) -->
-<link rel="stylesheet" href="../assets/style.css?v=16">
+<link rel="stylesheet" href="../assets/style.css?v=17">
 <!-- 이 카테고리만의 디자인 -->
-<link rel="stylesheet" href="page.css?v=13">
+<link rel="stylesheet" href="page.css?v=14">
 </head>
 <body>
 <header class="top">
   <div class="top-inner">
-    <a class="brand" href="../index.html"><span class="chick" aria-hidden="true">🐥</span> 💛 이지쌤의 이지한 과학 💛</a>
+    <a class="brand" href="../index.html">이지쌤의 이지한 과학</a>
     <nav class="menu" aria-label="카테고리"></nav>
   </div>
 </header>
 <main class="wrap">
 <!-- ===== 여기부터 이 페이지 내용 ===== -->
-<div class="page-head"><span class="icon" aria-hidden="true">📝</span><div><h1>탐구 설계</h1><p>한 단계씩 채우고 ✅ 완료를 누르면 내 탐구 계획이 한눈에 보여요.</p></div></div>
+<div class="page-head"><div><h1>탐구 설계</h1><p>한 단계씩 채우고 완료를 누르면 내 탐구 계획이 한눈에 보여요.</p></div></div>
 
 <div class="layout">
 <aside class="side stick no-print">
 <div class="box">
   <div class="ver" role="tablist" aria-label="초안과 최종안">
-    <button class="tab" type="button" role="tab" data-ver="draft">✏️ 초안 <small>혼자 먼저 써 보기</small></button>
-    <button class="tab" type="button" role="tab" data-ver="final">🤝 최종안 <small>탐구버디와 함께 고치기</small></button>
-    <button class="btn ghost small" type="button" id="g-copy" hidden>📥 초안 내용 불러오기</button>
-    <span class="save-top"><span class="save-st" id="save-st"></span><button class="btn" type="button" data-save>💾 임시저장</button><a class="btn ghost" href="../results/index.html" style="text-decoration:none">결과 정리로 넘어가기 →</a></span>
+    <button class="tab" type="button" role="tab" data-ver="draft">초안 <small>혼자 먼저 써 보기</small></button>
+    <button class="tab" type="button" role="tab" data-ver="final">최종안 <small>탐구버디와 함께 고치기</small></button>
+    <button class="btn ghost small" type="button" id="g-copy" hidden>초안 내용 불러오기</button>
+    <span class="save-top"><span class="save-st" id="save-st"></span><button class="btn" type="button" data-save>임시저장</button><a class="btn ghost" href="../results/index.html" style="text-decoration:none">결과 정리로 넘어가기 →</a></span>
   </div>
   <div class="tip" id="ver-tip"></div>
 </div>
@@ -65,7 +65,7 @@
     <div class="pain no-print" id="pain">
       <div class="pain-pick" id="pain-pick" hidden></div>
       <div class="pain-bar">
-        <button class="btn ghost small" type="button" id="pain-open" aria-expanded="false" aria-controls="pain-panel">😣 불편함 기록소에서 찾아보기</button>
+        <button class="btn ghost small" type="button" id="pain-open" aria-expanded="false" aria-controls="pain-panel">불편함 기록소에서 찾아보기</button>
         <span class="ex inline" id="pain-help">친구들과 내가 적은 불편함을 보면서 질문을 만들어요. (꼭 안 해도 돼요)</span>
       </div>
       <div class="pain-panel" id="pain-panel" hidden>
@@ -73,7 +73,7 @@
           <select id="pain-who" aria-label="누구 글"><option value="">모두의 글</option><option value="mine">내 글만</option></select>
           <select id="pain-place" aria-label="장소로 거르기"><option value="">전체 장소</option><option>학교</option><option>집</option><option>길·교통</option><option>자연</option><option>기타</option></select>
           <select id="pain-sort" aria-label="정렬"><option value="new">최신순</option><option value="like">공감순</option></select>
-          <button class="btn ghost small" type="button" id="pain-reload">🔄 새로고침</button>
+          <button class="btn ghost small" type="button" id="pain-reload">새로고침</button>
         </div>
         <p class="pain-st" id="pain-st" role="status"></p>
         <div class="pain-list" id="pain-list"></div>
@@ -81,24 +81,24 @@
     </div>
     <div class="two">
     <div class="builder no-print">
-      <b>🧩 빈칸을 채우면 질문이 만들어져요</b>
+      <b>빈칸을 채우면 질문이 만들어져요</b>
       <div class="sent iv">
-        <label for="q-thing">🔧 조작 변인 <small>내가 바꾸는 것</small></label>
+        <label for="q-thing">조작 변인 <small>내가 바꾸는 것</small></label>
         <div class="sent-in"><input type="text" id="q-thing" name="qThing" placeholder="예) 전압"><span id="q-j1">을/를</span></div>
         <div class="chips dir" role="radiogroup" aria-label="조작 변인을 어떻게 바꿀까?">
-          <input type="radio" name="qDir" id="q-d1" value="늘리면"><label for="q-d1">⬆️ 늘리면</label>
-          <input type="radio" name="qDir" id="q-d2" value="줄이면"><label for="q-d2">⬇️ 줄이면</label>
+          <input type="radio" name="qDir" id="q-d1" value="늘리면"><label for="q-d1">늘리면</label>
+          <input type="radio" name="qDir" id="q-d2" value="줄이면"><label for="q-d2">줄이면</label>
         </div>
       </div>
       <div class="sent dv">
-        <label for="q-result">📏 종속 변인 <small>그 결과로 달라지는 것</small></label>
+        <label for="q-result">종속 변인 <small>그 결과로 달라지는 것</small></label>
         <div class="sent-in"><input type="text" id="q-result" name="qResult" placeholder="예) 전류의 세기"><span id="q-j2">은/는</span></div>
         <div class="chips dir" role="radiogroup" aria-label="종속 변인은 어떻게 될까?">
-          <input type="radio" name="qRes" id="q-r1" value="늘어날까?"><label for="q-r1">⬆️ 늘어날까?</label>
-          <input type="radio" name="qRes" id="q-r2" value="줄어들까?"><label for="q-r2">⬇️ 줄어들까?</label>
+          <input type="radio" name="qRes" id="q-r1" value="늘어날까?"><label for="q-r1">늘어날까?</label>
+          <input type="radio" name="qRes" id="q-r2" value="줄어들까?"><label for="q-r2">줄어들까?</label>
         </div>
       </div>
-      <div class="row" style="margin-top:10px"><button class="btn small" type="button" id="q-make">✏️ 탐구 질문 칸에 넣기</button><span class="ex inline">넣은 뒤에 자연스럽게 다듬어도 돼요.</span></div>
+      <div class="row" style="margin-top:10px"><button class="btn small" type="button" id="q-make">탐구 질문 칸에 넣기</button><span class="ex inline">넣은 뒤에 자연스럽게 다듬어도 돼요.</span></div>
     </div>
     <div>
     <label for="g-q">탐구 질문</label>
@@ -108,7 +108,7 @@
       <li data-k="res">무엇이 달라지는지 들어 있어요</li>
       <li data-k="mark">물음표(?)로 끝나는 질문이에요</li>
     </ul>
-    <details class="hint"><summary>💡 질문이 잘 안 떠오르면?</summary><div>
+    <details class="hint"><summary>질문이 잘 안 떠오르면?</summary><div>
       ① 내가 <b>바꿀 수 있는 것</b>(전압, 온도, 거리, 양, 시간…)을 하나 골라요.<br>
       ② 그걸 바꾸면 <b>달라질 것 같은 것</b>(빠르기, 밝기, 개수, 길이…)을 하나 골라요.<br>
       ③ "①을 늘리면/줄이면 ②는 늘어날까/줄어들까?"로 이어 붙여요.<br>
@@ -125,7 +125,7 @@
 
     <div class="two">
     <div class="vcard iv">
-      <h3>🔧 변인1. 조작 변인 <small>내가 바꾸는 것</small></h3>
+      <h3>변인1. 조작 변인 <small>내가 바꾸는 것</small></h3>
       <div class="trio">
         <div><label for="g-ivt">과학 용어</label><input type="text" id="g-ivt" name="ivTerm" placeholder="예) 전압"></div>
         <div><label for="g-ivo">도구</label><input type="text" id="g-ivo" name="ivTool" placeholder="예) 1.5 V 건전지"></div>
@@ -136,7 +136,7 @@
           <span class="ex">예) 전압을 늘린다</span></label>
         <input type="text" id="g-iv1" name="iv1">
         <label for="g-iv2">구체화2. 단위가 있다면 숫자를 어떻게 정할까요?
-          <span class="ex">예) 전압을 늘린다면 0, 1.5, 3, 4.5 V / 저항을 줄인다면 3, 2, 1 Ω<br>👉 쉼표(,)로 나눠 쓰면 아래 결과 기록표에 저절로 들어가요.</span></label>
+          <span class="ex">예) 전압을 늘린다면 0, 1.5, 3, 4.5 V / 저항을 줄인다면 3, 2, 1 Ω<br>쉼표(,)로 나눠 쓰면 아래 결과 기록표에 저절로 들어가요.</span></label>
         <input type="text" id="g-iv2" name="iv2">
         <label for="g-iv3">구체화3. 어떤 도구(물체)를 어떻게 써서 바꿀까요?
           <span class="ex">예) 1.5 V 건전지 개수를 늘려서 전압을 높인다. / 가열 장치로 가열해서 온도를 높인다.</span></label>
@@ -146,7 +146,7 @@
 
     <div>
     <div class="vcard dv">
-      <h3>📏 변인2. 종속 변인 <small>그 결과로 달라지는 것</small></h3>
+      <h3>변인2. 종속 변인 <small>그 결과로 달라지는 것</small></h3>
       <div class="trio">
         <div><label for="g-dvt">무엇을 <small>(과학 용어)</small></label><input type="text" id="g-dvt" name="dvTerm" placeholder="예) 전류의 세기"></div>
         <div><label for="g-dvo">어떤 도구로</label><input type="text" id="g-dvo" name="dvTool" placeholder="예) 전류계"></div>
@@ -155,7 +155,7 @@
       <label for="g-dvh">언제, 어떻게 잴까요?</label>
       <input type="text" id="g-dvh" name="dvHow" placeholder="예) 스위치를 켜고 10초 뒤에 전류계 눈금을 읽는다.">
     </div>
-    <details class="hint"><summary>💡 자주 쓰는 도구와 단위</summary><div>
+    <details class="hint"><summary>자주 쓰는 도구와 단위</summary><div>
       길이 → 자, 줄자 (cm, mm) · 무게 → 전자저울 (g) · 시간 → 초시계 (초, 분)<br>
       온도 → 온도계 (℃) · 부피 → 눈금실린더 (mL) · 전압 → 전압계 (V) · 전류 → 전류계 (A, mA)<br>
       밝기 → 스마트폰 조도 앱 (lx) · 개수 → 직접 세기 (개)
@@ -185,7 +185,7 @@
         <button type="button">장소와 빛의 밝기</button><button type="button">거리와 높이</button><button type="button">측정하는 사람</button>
       </div>
     </div>
-    <details class="hint"><summary>💡 통제 변인 찾는 방법</summary><div>
+    <details class="hint"><summary>통제 변인 찾는 방법</summary><div>
       "조작 변인 말고 <b>결과(종속 변인)를 바꿀 수 있는 것</b>이 또 뭐가 있지?" 하고 떠올려 보세요.<br>
       그것들이 모두 통제 변인이에요. 바뀌면 안 되니까 <b>똑같이</b> 맞춰야 해요. 3개 이상 찾아보세요!<br>
       아이디어 버튼을 누른 뒤에는 내 실험에 맞게 고쳐 써요. (예: 재료의 양 → 물 100 mL)
@@ -199,12 +199,12 @@
     <div>
     <label for="g-mat">준비물 <small>실험에 필요한 재료와 도구를 모두 적어 볼까?</small></label>
     <textarea id="g-mat" name="materials" placeholder="예) 검정말, 비커, 스탠드, 스마트폰(조도 측정), 줄자"></textarea>
-    <div class="row no-print" style="margin-top:6px"><button class="btn ghost small" type="button" id="mat-fill">🧰 변인에 적은 도구 가져오기</button></div>
+    <div class="row no-print" style="margin-top:6px"><button class="btn ghost small" type="button" id="mat-fill">변인에 적은 도구 가져오기</button></div>
 
     <label>실험 과정 <small>친구가 읽고 그대로 따라 할 수 있게 순서대로 써 볼까?</small></label>
     <ol class="proc" id="proc"></ol>
-    <div class="row no-print" style="margin-top:4px"><button class="btn ghost small" type="button" id="proc-add">➕ 과정 한 줄 더</button></div>
-    <details class="hint"><summary>💡 따라 하기 쉬운 과정 쓰는 법</summary><div>
+    <div class="row no-print" style="margin-top:4px"><button class="btn ghost small" type="button" id="proc-add">과정 한 줄 더</button></div>
+    <details class="hint"><summary>따라 하기 쉬운 과정 쓰는 법</summary><div>
       · 한 줄에 한 가지 행동만 써요. (예: ① 광원과의 거리를 10 cm로 맞춘다. ② 1분 동안 기포 수를 센다.)<br>
       · 숫자를 넣어요. "조금" 대신 "10 mL", "잠깐" 대신 "30초".<br>
       · 조작 변인을 바꾸는 순서도 써요. (예: ③ 거리를 20, 30 cm로 바꿔 반복한다.)
@@ -223,16 +223,16 @@
 
     <label>결과 기록표 미리보기</label>
     <div class="preview" id="preview"></div>
-    <div class="row no-print" style="margin-top:8px"><button class="btn ghost small" type="button" id="to-results">📊 이 표를 결과 정리 페이지로 보내기</button></div>
+    <div class="row no-print" style="margin-top:8px"><button class="btn ghost small" type="button" id="to-results">이 표를 결과 정리 페이지로 보내기</button></div>
 
-    <label>안전 약속 ⚠️</label>
+    <label>안전 약속</label>
     <div class="chips" id="safety">
-      <input type="checkbox" id="s1" name="safe" value="s1"><label for="s1">🥽 보안경 쓰기</label>
-      <input type="checkbox" id="s2" name="safe" value="s2"><label for="s2">🧤 장갑 끼기</label>
-      <input type="checkbox" id="s3" name="safe" value="s3"><label for="s3">🔥 불·뜨거운 것 조심</label>
-      <input type="checkbox" id="s4" name="safe" value="s4"><label for="s4">⚡ 전선 합선 조심</label>
-      <input type="checkbox" id="s5" name="safe" value="s5"><label for="s5">🧪 약품 맛보거나 직접 냄새 맡지 않기</label>
-      <input type="checkbox" id="s6" name="safe" value="s6"><label for="s6">🧹 끝나면 정리하기</label>
+      <input type="checkbox" id="s1" name="safe" value="s1"><label for="s1">보안경 쓰기</label>
+      <input type="checkbox" id="s2" name="safe" value="s2"><label for="s2">장갑 끼기</label>
+      <input type="checkbox" id="s3" name="safe" value="s3"><label for="s3">불·뜨거운 것 조심</label>
+      <input type="checkbox" id="s4" name="safe" value="s4"><label for="s4">전선 합선 조심</label>
+      <input type="checkbox" id="s5" name="safe" value="s5"><label for="s5">약품 맛보거나 직접 냄새 맡지 않기</label>
+      <input type="checkbox" id="s6" name="safe" value="s6"><label for="s6">끝나면 정리하기</label>
     </div>
     <input type="text" name="safetyEtc" aria-label="그 밖에 조심할 점" placeholder="그 밖에 조심할 점" style="margin-top:8px">
     </div>
@@ -240,14 +240,14 @@
   </section>
 
   <section class="box" id="self">
-    <h2>🔍 스스로 점검 <small style="font-family:var(--body);font-weight:400;font-size:.9rem;color:var(--muted)">다 채웠으면 탐구버디와 같이 확인해요</small></h2>
+    <h2>스스로 점검 <small style="font-family:var(--body);font-weight:400;font-size:.9rem;color:var(--muted)">다 채웠으면 탐구버디와 같이 확인해요</small></h2>
     <ul class="selfcheck" id="selfcheck"></ul>
   </section>
 
   <div class="row">
-    <button class="btn" type="button" data-save>💾 임시저장</button>
-    <button class="btn ghost" type="button" onclick="window.print()">🖨️ 계획서 인쇄하기</button>
-    <button class="btn ghost" type="button" id="g-text">📋 글로 복사하기</button>
+    <button class="btn" type="button" data-save>임시저장</button>
+    <button class="btn ghost" type="button" onclick="window.print()">계획서 인쇄하기</button>
+    <button class="btn ghost" type="button" id="g-text">글로 복사하기</button>
     <a class="btn ghost" href="../results/index.html" style="text-decoration:none">결과 정리하러 가기 →</a>
   </div>
 </form>
@@ -255,12 +255,12 @@
 </div>
 <!-- ===== 여기까지 이 페이지 내용 ===== -->
 </main>
-<footer class="foot">💛 이지쌤의 이지한 과학 💛 · 적은 내용은 이 기기의 브라우저에 저장돼요</footer>
-<script src="../assets/common.js?v=15"></script>
-<script src="../group/sync.js?v=1"></script>
-<script src="../group/mode.js?v=2"></script>
-<script src="../assets/reports.js?v=9"></script>
-<script src="page.js?v=10"></script>
-<script src="../review/submit.js?v=7" data-page="design"></script>
+<footer class="foot">이지쌤의 이지한 과학 · 적은 내용은 이 기기의 브라우저에 저장돼요</footer>
+<script src="../assets/common.js?v=16"></script>
+<script src="../group/sync.js?v=2"></script>
+<script src="../group/mode.js?v=3"></script>
+<script src="../assets/reports.js?v=10"></script>
+<script src="page.js?v=11"></script>
+<script src="../review/submit.js?v=8" data-page="design"></script>
 </body>
 </html>

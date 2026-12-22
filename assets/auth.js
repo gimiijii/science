@@ -27,7 +27,7 @@
   box.innerHTML =
     '<div class="login-card" role="dialog" aria-modal="true" aria-labelledby="lg-title">' +
     '<div class="login-chick" aria-hidden="true">🐥</div>' +
-    '<h2 id="lg-title">💛 이지쌤의 이지한 과학 💛</h2>' +
+    '<h2 id="lg-title">이지쌤의 이지한 과학</h2>' +
     '<p class="login-sub" id="lg-sub">학번과 비밀번호로 들어와요</p>' +
     '<div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-m="in" aria-selected="true">로그인</button><button type="button" class="tab" role="tab" data-m="up" aria-selected="false">처음이에요 (가입)</button></div>' +
     '<form id="lg-form" novalidate>' +
@@ -37,7 +37,7 @@
     '<label for="lg-pw">비밀번호 <small class="lg-up" hidden>(6자 이상)</small></label><input type="password" id="lg-pw" autocomplete="current-password" required>' +
     '<div class="lg-up" hidden><label for="lg-pw2">비밀번호 한 번 더</label><input type="password" id="lg-pw2" autocomplete="new-password"></div>' +
     '<p class="login-err" id="lg-err" role="alert"></p>' +
-    '<button class="btn" type="submit" id="lg-go">들어가기 🐥</button>' +
+    '<button class="btn" type="submit" id="lg-go">들어가기</button>' +
     '</form>' +
     '<p class="login-help">비밀번호를 잊어버렸다면 선생님께 말해 주세요.</p>' +
     '</div>';
@@ -189,7 +189,7 @@
       '<p class="login-sub">나만 아는 비밀번호로 바꿔 주세요.<br>전에 쓰던 비밀번호를 그대로 써도 돼요.</p>' +
       '<label for="np-1">새 비밀번호 <small>(6자 이상)</small></label><input type="password" id="np-1" autocomplete="new-password">' +
       '<label for="np-2">새 비밀번호 한 번 더</label><input type="password" id="np-2" autocomplete="new-password">' +
-      '<p class="login-err" role="alert"></p><button class="btn" type="submit">비밀번호 바꾸기 🐥</button></form>';
+      '<p class="login-err" role="alert"></p><button class="btn" type="submit">비밀번호 바꾸기</button></form>';
     document.body.appendChild(d);
     var e1 = d.querySelector("#np-1"), e2 = d.querySelector("#np-2"), msg = d.querySelector(".login-err"), btn = d.querySelector("button");
     e1.focus();
@@ -243,7 +243,7 @@
     d.innerHTML = '<form class="login-card"><div class="login-chick" aria-hidden="true">🐣</div><h2>이름을 알려 주세요</h2>' +
       '<p class="login-sub">선생님이 누구 글인지 알 수 있게 이름을 한 번만 적어 주세요.</p>' +
       '<label for="nm-in">이름</label><input type="text" id="nm-in" maxlength="20" autocomplete="name">' +
-      '<p class="login-err" role="alert"></p><button class="btn" type="submit">저장하기 🐥</button></form>';
+      '<p class="login-err" role="alert"></p><button class="btn" type="submit">저장하기</button></form>';
     document.body.appendChild(d);
     var inp = d.querySelector("input"); inp.value = def || ""; inp.focus();
     d.querySelector("form").addEventListener("submit", function (e) {

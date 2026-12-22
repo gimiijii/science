@@ -58,19 +58,19 @@
 
   var bar = document.createElement("section");
   bar.className = "box rp-bar no-print"; bar.id = "rp-bar";
-  bar.innerHTML = '<h2>📚 내 탐구 보고서</h2><div class="rp-list" id="rp-list"></div>' +
+  bar.innerHTML = '<h2>내 탐구 보고서</h2><div class="rp-list" id="rp-list"></div>' +
     '<button class="btn ghost small" type="button" id="rp-new">＋ 새 보고서</button>' +
     '<p class="ex">번호를 누르면 그 보고서를 이어서 써요. 같은 번호의 탐구 설계와 결과 정리는 한 보고서예요.</p>';
   document.querySelector("main .page-head").insertAdjacentElement("afterend", bar);
   // 결과 정리: 같은 번호의 탐구 설계를 불러온다는 것을 버튼에도 적어 줘요
   var imp = document.getElementById("r-import");
-  if (imp) imp.textContent = "📝 탐구 설계 No." + NO + "에서 불러오기";
+  if (imp) imp.textContent = "탐구 설계 No." + NO + "에서 불러오기";
   function draw() {
     addAll(store.get("reports", [])); // 이 기기의 다른 탭에서 만들거나 지운 번호
     readTitles(); store.set("reports", list);
     document.getElementById("rp-list").innerHTML = live().map(function (r) {
       return '<div class="rp-row"><a class="rp-item" href="?no=' + r.no + '" data-no="' + r.no + '"' + (r.no === NO ? ' aria-current="true"' : "") + "><b>No." + r.no + "</b><span>" + (esc(r.title) || "<i>아직 제목이 없어요</i>") + "</span></a>" +
-        '<button class="btn ghost small rp-del" type="button" data-del="' + r.no + '" aria-label="No.' + r.no + ' 보고서 삭제">🗑️ 삭제</button></div>';
+        '<button class="btn ghost small rp-del" type="button" data-del="' + r.no + '" aria-label="No.' + r.no + ' 보고서 삭제">삭제</button></div>';
     }).join("") || '<p class="rp-none">보고서가 없어요. 아래 단추를 눌러 새로 시작해요.</p>';
     document.getElementById("rp-new").hidden = live().length >= MAX;
   }

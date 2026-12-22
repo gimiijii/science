@@ -202,7 +202,7 @@ window.groupSync = (function () {
   S.edit = function (k, v) {
     var r = R; if (!r || !S.canWrite(r)) return;
     r.val[k] = v; r.dirty[k] = 1; backup(r);
-    r.on.save("✏️ 쓰는 중…");
+    r.on.save("쓰는 중…");
     clearTimeout(r.timer);
     r.timer = setTimeout(S.flush, Math.max(IDLE, r.last + GAP - Date.now()));
   };
@@ -248,12 +248,12 @@ window.groupSync = (function () {
         r.base[k] = done[k];
       });
       backup(r);
-      if (R === r) r.on.save(Object.keys(r.dirty).length ? "✏️ 쓰는 중…" : "✅ 모두 저장됐어요");
+      if (R === r) r.on.save(Object.keys(r.dirty).length ? "쓰는 중…" : "✅ 모두 저장됐어요");
     }, function (e) {
       console.warn(e);
       keys.forEach(function (k) { r.dirty[k] = 1; });
       r.fail = (r.fail || 0) + 1;
-      if (R === r) r.on.save("⚠️ 저장하지 못했어요. 쓴 글은 이 기기에 있고, 곧 다시 저장해 볼게요.", true);
+      if (R === r) r.on.save("저장하지 못했어요. 쓴 글은 이 기기에 있고, 곧 다시 저장해 볼게요.", true);
     }).then(function () {
       r.busy = false;
       if (R !== r) return;
@@ -263,18 +263,18 @@ window.groupSync = (function () {
       r.again = false;
     });
   };
-  // 💾 임시저장 버튼: 기다리지 않고 바로 저장하고, 정말 저장된 뒤에 알려 줘요
+  // 임시저장 버튼: 기다리지 않고 바로 저장하고, 정말 저장된 뒤에 알려 줘요
   S.saveNow = function () {
     var r = R; if (!r || !S.canWrite(r)) return;
     var fail = r.fail || 0, until = Date.now() + 15000;
-    r.on.save("💾 저장하는 중…"); S.flush();
+    r.on.save("저장하는 중…"); S.flush();
     (function wait() {
       if (R !== r) return;
-      if ((r.fail || 0) > fail || Date.now() > until) return toast("⚠️ 인터넷이 안 돼서 이 기기에만 저장했어요. 연결되면 저절로 저장돼요.");
+      if ((r.fail || 0) > fail || Date.now() > until) return toast("인터넷이 안 돼서 이 기기에만 저장했어요. 연결되면 저절로 저장돼요.");
       if (r.busy || Object.keys(r.dirty).length) { if (!r.busy) S.flush(); return setTimeout(wait, 150); }
       var d = new Date();
       r.on.save("✅ " + d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0") + "에 임시저장했어요");
-      toast("💾 임시저장했어요! 조원 모두에게 보여요");
+      toast("임시저장했어요! 조원 모두에게 보여요");
     })();
   };
   // "누가 어디를 쓰는 중" 알림. 저장할 때 같이 보내고, 칸만 옮겼을 때는 따로 한 번 보내요.
