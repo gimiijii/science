@@ -159,6 +159,10 @@
           var o = s.data(); o.uid = newUid;
           return fs.setDoc(fs.doc(db, "submissionPhotos", newUid + s.id.slice(oldUid.length)), o).then(function () { return fs.deleteDoc(s.ref); });
         }));
+      }).catch(function (x) {
+        // 새 보안 규칙(submissionPhotos)을 게시하기 전이면 사진만 못 옮기고 나머지 초기화는 계속해요
+        if (/permission/i.test(x.code || x.message || "")) { console.warn("사진은 옮기지 못했어요 (보안 규칙 게시 전)", x); return; }
+        throw x;
       });
     })
     // 조별 탐구: 조원 목록(uids, members, here)의 예전 uid를 새 uid로 바꿔요.
