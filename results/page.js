@@ -122,6 +122,27 @@
 
   // ── CSV 그래프(csv.js)가 이 표를 채울 때 써요
   window.resultsTable = {
+    // 조 모드(group/mode.js): 조원이 고친 표·그래프 모양·가설 비교를 화면에 넣어요. 쓰고 있는 칸은 그대로 둬요.
+    sync: function (o) {
+      var same = rows.length === o.rows.length && trials === o.trials && body.rows.length === o.rows.length;
+      var at = document.activeElement, r = at && at.dataset ? at.dataset.r : null, c = r != null ? at.dataset.c : null;
+      rows = o.rows.map(fit); trials = o.trials; gtype = o.gtype; match = o.match;
+      $("t" + trials).checked = true;
+      document.querySelectorAll("input[name=gtype]").forEach(function (x) { x.checked = x.value === gtype; });
+      text.querySelectorAll("input[name=match]").forEach(function (x) { x.checked = x.value === match; });
+      if (same) {
+        body.querySelectorAll("input[data-r]").forEach(function (x) {
+          var v = rows[x.dataset.r][x.dataset.c];
+          if (x.value !== v) x.value = v;
+          if (+x.dataset.c > 0) x.classList.toggle("bad", bad(v));
+        });
+        rows.forEach(function (x, i) { var a = avg(x); body.rows[i].querySelector(".avg").textContent = a == null ? "-" : a; });
+      } else {
+        drawTable();
+        var el = r != null && body.querySelector('[data-r="' + r + '"][data-c="' + c + '"]'); if (el) el.focus();
+      }
+      drawChart(); showTip(); check();
+    },
     used: function () { return rows.some(function (r) { return r.join("").trim(); }); },
     fill: function (list, n, xname, yname) {
       rows = list.map(fit); trials = n;

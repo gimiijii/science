@@ -5,6 +5,7 @@
   var me = document.currentScript;
   var page = me && me.dataset.page;
   if (!page) return;
+  if (window.GROUP_CODE) return; // 조 모드에서는 조 글이 내 이름으로 제출되지 않게 상자를 띄우지 않아요
   var base = new URL("./", me.src).href;
   var css = document.createElement("link");
   css.rel = "stylesheet"; css.href = base + "review.css?v=4";
