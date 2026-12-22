@@ -1,0 +1,24 @@
+/* 조 모드(탐구 설계·결과 정리를 조 코드로 함께 쓰기) */
+.gm-join { padding: 12px 18px; }
+.gm-join summary { font-weight: 700; cursor: pointer; }
+.gm-join form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+.gm-join input { width: 200px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.gm-join input::placeholder { font-weight: 400; letter-spacing: 0; }
+.gm-err { color: #c92a2a; margin: 6px 0 0; }
+.gm-err:empty { display: none; }
+.gm-bar { background: var(--lemon); }
+.gm-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.gm-bar h2 { margin: 0; font-size: 1.2rem; }
+.gm-save { color: var(--muted); font-size: .92rem; }
+.gm-save.bad { color: #c92a2a; }
+.gm-people { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.gm-people i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--c); margin-right: 6px; }
+.gm-people small { color: var(--muted); }
+.gm-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.gm-links a { text-decoration: none; }
+.gm-on { box-shadow: 0 0 0 2px var(--c); border-radius: 10px; }
+.group-mode main[inert] { opacity: .5; }
+/* 조 모드에서는 안 쓰는 것: 초안·최종안 탭, 혼자 저장 안내, 사진, 불편함 불러오기, 작성자 */
+.group-design .ver .tab, .group-design #g-copy, .group-design #ver-tip, .group-design #pain, .group-mode .save-st,
+.group-results #r-cloud, .group-results #r-save-status, .group-results #r-who { display: none !important; }
+@media print { .gm-on { box-shadow: none; } .gm-save { display: none; } }

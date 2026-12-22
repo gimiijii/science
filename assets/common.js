@@ -47,10 +47,22 @@
   // 브라우저 저장: store.get("키", 기본값), store.set("키", 값).
   // 로그인한 학생마다 "science:학번:" 이 앞에 붙어서, 같은 기기를 써도 서로 섞이지 않아요.
   var prefix = "science:" + (me0 && me0.sid ? (me0.year ? me0.year + "_" : "") + me0.sid + ":" : "");
-  window.store = {
+  // myStore = 혼자 쓰는 저장 공간. store = 페이지가 쓰는 저장 공간(보통은 myStore와 같아요).
+  window.myStore = window.store = {
     get: function (k, d) { try { var v = localStorage.getItem(prefix + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(prefix + k, JSON.stringify(v)); } catch (e) {} }
   };
+  // 조 모드: 탐구 설계·결과 정리를 "?g=공유코드"로 열면 혼자 쓴 글은 읽지도 바꾸지도 않아요.
+  // 여기서는 빈 임시 공간만 주고, group/mode.js가 조 보고서와 이어 줘요.
+  var g = (new URLSearchParams(location.search).get("g") || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
+  if (g.length === 6 && /\/(design|results)\/(index\.html)?$/.test(location.pathname)) {
+    window.GROUP_CODE = g;
+    var mem = {};
+    window.store = {
+      get: function (k, d) { return k in mem ? JSON.parse(mem[k]) : d; },
+      set: function (k, v) { mem[k] = JSON.stringify(v); }
+    };
+  }
   var t = document.createElement("div");
   t.className = "toast"; t.setAttribute("role", "status");
   document.body.appendChild(t);
