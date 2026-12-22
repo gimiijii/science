@@ -197,7 +197,13 @@
     firestore().then(function (F) {
       var ref = F.fs.doc(F.db, "users", u.uid);
       return F.fs.getDoc(ref).then(function (snap) {
-        if (snap.exists()) return;
+        if (snap.exists()) {
+          // 선생님이 users 문서의 이름을 고쳤으면, 로그인 계정과 화면에 보이는 이름도 맞춰요.
+          var real = snap.data().name;
+          if (!real || real === p.name) return;
+          p.name = real; localStorage.setItem("science:who", JSON.stringify(p)); A.drawUser();
+          return au.updateProfile(u, { displayName: real });
+        }
         askName(p.name, function (name) {
           return F.fs.setDoc(ref, p.year ? { sid: p.sid, name: name, year: p.year } : { sid: p.sid, name: name }).then(function () {
             if (name !== u.displayName) return au.updateProfile(u, { displayName: name });
