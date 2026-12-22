@@ -8,7 +8,12 @@
 .gp-join-row input { flex: 1 1 200px; font-size: 1.6rem; font-weight: 700; letter-spacing: .18em; text-align: center; text-transform: uppercase; }
 .gp-make-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
 .gp-make-row > div:first-child { flex: 1 1 220px; }
-.gp-make-row > div:nth-child(2) { width: 110px; }
+.gp-make-row > div:nth-child(2) { flex: 1 1 160px; }
+.gp-make-row > div:nth-child(3) { width: 110px; }
+.gp-set { margin: 28px 0 0; }
+.gp-set .gp-cls-head { margin-top: 0; }
+.gp-set-edit { background: var(--lemon); }
+.gp-card-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* 조 카드 */
 .gp-cls-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 26px 0 12px; }
@@ -35,6 +40,8 @@
 .gp-nav a:hover { background: var(--lemon); }
 .gp-save { color: var(--muted); font-size: .92rem; margin: 10px 0 0; }
 .gp-save.bad { color: #c92a2a; }
+.gp-end { justify-content: center; }
+.gp-btns a.btn { text-decoration: none; }
 .gp-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 
 /* 보고서 */
