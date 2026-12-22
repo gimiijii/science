@@ -31,6 +31,9 @@
   bar.innerHTML = '<h2>📚 내 탐구 보고서</h2><div class="rp-list" id="rp-list"></div>' +
     '<p class="ex">번호를 누르면 그 보고서를 이어서 써요. 같은 번호의 탐구 설계와 결과 정리는 한 보고서예요.</p>';
   document.querySelector("main .page-head").insertAdjacentElement("afterend", bar);
+  // 결과 정리: 같은 번호의 탐구 설계를 불러온다는 것을 버튼에도 적어 줘요
+  var imp = document.getElementById("r-import");
+  if (imp) imp.textContent = "📝 탐구 설계 No." + NO + "에서 불러오기";
   function draw() {
     readTitles(); store.set("reports", list);
     document.getElementById("rp-list").innerHTML = list.map(function (r) {
