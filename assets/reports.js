@@ -77,9 +77,11 @@
 
   function wait(p, ms) { return Promise.race([p, new Promise(function (ok, no) { setTimeout(function () { no(new Error("시간 초과")); }, ms); })]); }
   var leaving = false;
-  function go(no) {
+  // fresh: 방금 만든 보고서예요. 탐구 주제를 정하는 칸부터 열어요 (결과 정리에서 만들었으면 탐구 설계로 가요)
+  function go(no, fresh) {
     if (leaving) return; leaving = true;
-    var done = function () { location.href = location.pathname + "?no=" + no + (carry ? "&q=" + encodeURIComponent(carry) : ""); };
+    var done = function () { location.href = (fresh && !document.getElementById("design") ? new URL("../design/index.html", location.href).pathname : location.pathname) +
+      "?no=" + no + (fresh ? "&start=1" : "") + (carry ? "&q=" + encodeURIComponent(carry) : ""); };
     wait(window.reportSave ? window.reportSave(empty) : Promise.resolve(), 4000).then(done, function (e) { console.warn(e); done(); });
   }
   bar.addEventListener("click", function (e) {
@@ -144,7 +146,7 @@
       return c.save("reports", { list: list.filter(function (x) { return x.no !== r.no; }).concat(made) });
     }), 15000).then(function () {
       if (made.cut) store.of(made.no).wipe();
-      add(made); store.set("reports", list); go(made.no);
+      add(made); store.set("reports", list); go(made.no, true);
     }, function (e) {
       if (leaving) return;
       console.warn(e); draw(); btn.disabled = false;
@@ -199,6 +201,15 @@
   var t;
   document.addEventListener("input", function () { clearTimeout(t); t = setTimeout(draw, 600); });
   draw();
+  var qs = new URLSearchParams(location.search);
+  if (qs.get("start") && !empty) {
+    qs.delete("start"); history.replaceState(null, "", location.pathname + "?" + qs); // 새로고침할 때 또 열리지 않게
+    window.addEventListener("load", function () {
+      var el = document.querySelector("#design [name=topic]"); if (!el) return;
+      if (window.designReveal) window.designReveal(el); // 탐구 설계: 닫힌 단계를 열어요
+      setTimeout(function () { el.focus(); }, 60);
+    });
+  }
   // 번호가 많으면 목록 안에서만 스크롤해요: 지금 쓰는 번호가 보이게 맞춰요
   var box = document.getElementById("rp-list"), cur = box.querySelector("[aria-current]");
   if (cur) box.scrollTop = cur.offsetTop - box.offsetTop - box.clientHeight / 2 + cur.offsetHeight / 2;
