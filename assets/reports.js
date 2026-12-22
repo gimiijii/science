@@ -157,7 +157,10 @@
   function dropSubmissions(no) { // 선생님께 낸 것과 피드백도 지워요 (보안 규칙: 자기 것만)
     return window.siteAuth.ready.then(function (a) {
       return import(window.siteAuth.sdkBase + "firebase-firestore.js").then(function (fs) {
-        return Promise.all(PAGES.map(function (p) { return fs.deleteDoc(fs.doc(fs.getFirestore(a.app), "submissions", a.user.uid + "_" + window.reportKey(p, no))); }));
+        var db = fs.getFirestore(a.app), id = function (p) { return a.user.uid + "_" + window.reportKey(p, no); };
+        return Promise.all(PAGES.map(function (p) { return fs.deleteDoc(fs.doc(db, "submissions", id(p))); })
+          // 결과 정리와 함께 낸 사진도 지워요 (review/submit.js가 submissionPhotos에 따로 보내요)
+          .concat(fs.deleteDoc(fs.doc(db, "submissionPhotos", id("results")))));
       });
     });
   }

@@ -72,3 +72,6 @@
 .rs-found p { margin: 4px 0; }
 .rs-msg { margin: 10px 0 0; min-height: 1.2em; }
 .rs-msg.bad { color: #c92a2a; }
+.rv-photo { color: var(--muted); margin-bottom: 6px; }
+.rv-photo img { display: block; max-width: min(100%, 420px); max-height: 320px; border-radius: 12px; border: 1.5px solid var(--line); cursor: zoom-in; }
+.rv-photo.rv-big img { max-width: 100%; max-height: none; cursor: zoom-out; }

@@ -128,7 +128,25 @@
     box.innerHTML = h; box.hidden = false; $("rv-listbox").hidden = true;
     if (page === "design") showVer(hasFinal ? "final" : "draft");
     box.querySelectorAll("textarea").forEach(grow);
+    loadPhoto(id);
     window.scrollTo({ top: box.offsetTop - 80, behavior: "smooth" });
+  }
+  // 결과 정리 사진: submissionPhotos/{제출 id} 문서에서 불러와요
+  function loadPhoto(id) {
+    document.querySelectorAll("#rv-secs .rv-prev .rv-photo").forEach(function (el) { el.textContent = "📷 (지난번 사진은 따로 남기지 않아요)"; });
+    var slot = document.querySelector("#rv-secs .rv-content .rv-photo");
+    if (!slot) return;
+    F.fs.getDoc(F.fs.doc(F.db, "submissionPhotos", id)).then(function (s) {
+      if (!open || open.id !== id) return;
+      var src = s.exists() ? String(s.data().photo || "") : "";
+      if (!/^data:image\//.test(src)) { slot.textContent = "📷 사진을 찾지 못했어요. 학생에게 다시 제출해 달라고 해 주세요."; return; }
+      slot.innerHTML = '<img alt="학생이 붙인 실험 사진" title="누르면 크게 / 작게">';
+      slot.firstChild.src = src;
+      slot.firstChild.addEventListener("click", function () { slot.classList.toggle("rv-big"); });
+    }, function (e) {
+      console.warn("사진 불러오기 실패", e);
+      slot.textContent = "📷 사진을 불러오지 못했어요 (" + (e.code || e.message) + ")";
+    });
   }
   function showVer(v) {
     document.querySelectorAll("#rv-detail [data-v]").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.v === v ? "true" : "false"); });

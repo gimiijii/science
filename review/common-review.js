@@ -11,6 +11,13 @@
   function t(x) { return String(x == null ? "" : x).trim(); }
   function lines(x) { return esc(t(x)).replace(/\n/g, "<br>"); }
 
+  // 사진이 바뀌었는지 알 수 있는 짧은 표시 (길이 + 간단한 해시)
+  function photoSig(p) {
+    p = String(p || ""); if (!p) return "";
+    var h = 0; for (var i = 0; i < p.length; i += 7) h = (h * 31 + p.charCodeAt(i)) | 0;
+    return "p" + p.length + "-" + (h >>> 0).toString(36);
+  }
+
   // ---------- 지금 이 기기에 적힌 내용 모으기 (store = 공통 저장 도우미) ----------
   var COLLECT = {
     design: function () {
@@ -23,7 +30,8 @@
         text: store.get("form:results-text", {}),
         rows: store.get("rows", []).map(function (r) { return { v: r }; }),
         trials: store.get("trials", 3),
-        match: store.get("match", "")
+        match: store.get("match", ""),
+        photo: photoSig(store.get("photo", "")) // 사진 자체는 submissionPhotos 문서에 따로 보내고, 여기엔 바뀌었는지 알 표시만
       };
     }
   };
@@ -84,6 +92,12 @@
     { key: "table", label: "② 측정 결과 표", go: "#r-body input", show: tableHtml },
     { key: "observe", label: "④ 숫자로 잴 수 없는 것", go: "#r-obs", show: function (d) { return lines((d.obs || {}).observe); } },
     { key: "odd", label: "④ 예상과 다르게 일어난 일", go: "#r-odd", show: function (d) { return lines((d.obs || {}).odd); } },
+    { key: "photo", label: "④ 실험 사진", go: "label.photo", show: function (d) {
+      var cap = t((d.obs || {}).caption);
+      // 선생님 화면이 .rv-photo 자리에 사진을 불러와 넣어요. 숨긴 표시는 지난 제출과 비교할 때만 써요.
+      var h = d.photo ? '<div class="rv-photo">📷 사진 불러오는 중…</div><i hidden>' + esc(d.photo) + "</i>" : "";
+      if (cap) h += (d.photo ? "" : "<small>(사진 없음)</small><br>") + "<small>사진 설명:</small> " + esc(cap);
+      return h; } },
     { key: "found", label: "⑤ 결과에서 알게 된 것", go: "#r-what", show: function (d) { return lines((d.text || {}).found); } },
     { key: "match", label: "⑤ 가설과 비교", go: "#m1", show: function (d) { return esc(t(d.match)); } },
     { key: "conclusion", label: "⑤ 결론", go: "#r-con", show: function (d) { return lines((d.text || {}).conclusion); } },
@@ -149,6 +163,7 @@
   window.scienceReview = {
     collect: function (page) { return COLLECT[page](); },
     sections: sections, hasContent: hasContent, STATUS: STATUS, PAGE_NAME: PAGE_NAME, when: when, ready: ready,
+    photoSig: photoSig,
     docId: function (uid, page, no) { return uid + "_" + page + (no > 1 ? "_" + no : ""); },
     noOf: function (id) { var m = String(id).match(/_(\d+)$/); return m ? +m[1] : 1; }
   };

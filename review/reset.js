@@ -152,6 +152,14 @@
           return fs.setDoc(fs.doc(db, "submissions", newUid + s.id.slice(oldUid.length)), o).then(function () { return fs.deleteDoc(s.ref); });
         }));
       });
+    }).then(function () {
+      // 결과 정리와 함께 낸 사진(submissionPhotos)도 같은 id 규칙으로 옮겨요
+      return fs.getDocs(fs.query(fs.collection(db, "submissionPhotos"), fs.where("uid", "==", oldUid))).then(function (snap) {
+        return Promise.all(snap.docs.map(function (s) {
+          var o = s.data(); o.uid = newUid;
+          return fs.setDoc(fs.doc(db, "submissionPhotos", newUid + s.id.slice(oldUid.length)), o).then(function () { return fs.deleteDoc(s.ref); });
+        }));
+      });
     })
     // 조별 탐구: 조원 목록(uids, members, here)의 예전 uid를 새 uid로 바꿔요.
     .then(function () {

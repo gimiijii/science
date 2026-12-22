@@ -11,10 +11,10 @@
   if (document.documentElement.classList.contains("rp-empty")) return; // 보고서를 모두 지웠으면 제출할 것이 없어요 (assets/reports.js)
   var base = new URL("./", me.src).href;
   var css = document.createElement("link");
-  css.rel = "stylesheet"; css.href = base + "review.css?v=4";
+  css.rel = "stylesheet"; css.href = base + "review.css?v=7";
   document.head.appendChild(css);
   var lib = document.createElement("script");
-  lib.src = base + "common-review.js?v=3";
+  lib.src = base + "common-review.js?v=4";
   lib.onload = start;
   document.head.appendChild(lib);
 
@@ -146,18 +146,28 @@
       if (json.length > 150000) { toast("내용이 너무 길어서 제출할 수 없어요. 선생님께 말해 주세요"); return; }
       var what = page === "design" ? "초안과 최종안을 모두" : "지금 내용을";
       if (!confirm("No." + NO + " 보고서예요. " + (sub ? "고친 내용으로 다시 제출할까요?" : "선생님께 제출할까요?") + "\n" + what + " 보내요. 제출한 뒤에도 내 글은 그대로 있어서 계속 고칠 수 있어요.")) return;
+      var photo = page === "results" ? String(store.get("photo", "") || "") : "";
+      if (photo.length > 900000) { toast("사진이 너무 커요. 사진을 빼거나 다른 사진으로 바꿔 주세요"); return; }
       var btn = $("rv-send"); btn.disabled = true;
       var first = !sub, job;
+      // 사진은 크기가 커서 submissionPhotos/{같은 id} 문서에 따로 보내요. 사진을 먼저 보내야 선생님이 글과 사진을 같이 봐요.
+      var pref = F.fs.doc(F.db, "submissionPhotos", ref.id);
+      var hadPhoto = sub && /"photo":"p/.test(sub.json || "");
+      var sendPhoto = page !== "results" ? Promise.resolve()
+        : photo ? F.fs.setDoc(pref, { uid: F.user.uid, photo: photo, at: F.fs.serverTimestamp() })
+        : hadPhoto ? F.fs.deleteDoc(pref) : Promise.resolve();
       if (first) {
         // 학번·이름·학년도는 내 users 문서와 똑같이 적어야 해요 (보안 규칙이 확인해요)
-        job = F.fs.getDoc(F.fs.doc(F.db, "users", F.user.uid)).then(function (u) {
+        job = sendPhoto.then(function () { return F.fs.getDoc(F.fs.doc(F.db, "users", F.user.uid)); }).then(function (u) {
           var p = u.exists() ? u.data() : (F.profile || {});
           return F.fs.setDoc(ref, { uid: F.user.uid, sid: String(p.sid || ""), name: String(p.name || ""), year: p.year || 0, page: page,
             json: json, count: 1, status: "submitted", submittedAt: F.fs.serverTimestamp() });
         });
       } else {
-        job = F.fs.updateDoc(ref, { json: json, prevJson: sub.json, count: (sub.count || 1) + 1, status: "resubmitted",
-          submittedAt: F.fs.serverTimestamp() });
+        job = sendPhoto.then(function () {
+          return F.fs.updateDoc(ref, { json: json, prevJson: sub.json, count: (sub.count || 1) + 1, status: "resubmitted",
+            submittedAt: F.fs.serverTimestamp() });
+        });
       }
       job.then(function () {
         toast(!first ? "다시 제출했어요! 🐥" : "선생님께 제출했어요! 📮");
