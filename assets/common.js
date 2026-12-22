@@ -47,10 +47,47 @@
   // 브라우저 저장: store.get("키", 기본값), store.set("키", 값).
   // 로그인한 학생마다 "science:학번:" 이 앞에 붙어서, 같은 기기를 써도 서로 섞이지 않아요.
   var prefix = "science:" + (me0 && me0.sid ? (me0.year ? me0.year + "_" : "") + me0.sid + ":" : "");
-  window.store = {
-    get: function (k, d) { try { var v = localStorage.getItem(prefix + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-    set: function (k, v) { try { localStorage.setItem(prefix + k, JSON.stringify(v)); } catch (e) {} }
-  };
+  // myStore = 혼자 쓰는 저장 공간. store = 페이지가 쓰는 저장 공간(보통은 myStore와 같아요).
+  // 탐구 보고서 번호: 탐구 설계·결과 정리는 "?no=번호"로 보고서를 골라 써요. (번호 고르는 상자는 assets/reports.js)
+  // No.1은 처음부터 쓰던 키를 그대로 쓰고, No.2부터는 보고서 내용 키 앞에 "no2:"가 붙어요. 페이지는 평소처럼 store만 쓰면 돼요.
+  var PER_REPORT = /^(design:|results:|form:(design|results)|(rows|trials|gtype|photo|match|csv)$)/;
+  function storeOf(no) {
+    function key(k) { return prefix + (no > 1 && PER_REPORT.test(k) ? "no" + no + ":" : "") + k; }
+    return {
+      get: function (k, d) { try { var v = localStorage.getItem(key(k)); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+      set: function (k, v) {
+        try { localStorage.setItem(key(k), JSON.stringify(v)); }
+        catch (e) { console.warn(e); if (window.toast) toast("⚠️ 이 기기의 저장 공간이 꽉 찼어요. 💾 임시저장을 눌러 주세요"); }
+      },
+      of: storeOf
+    };
+  }
+  var REPORT_MAX = 30; // Firestore 규칙(submissions)의 번호 범위와 같아야 해요
+  function okNo(n) { n = +n; return n >= 1 && n <= REPORT_MAX && n % 1 === 0 ? n : 0; }
+  var query = new URLSearchParams(location.search);
+  var onReport = /\/(design|results)\/(index\.html)?$/.test(location.pathname);
+  var NO = (onReport && okNo(query.get("no"))) || okNo(storeOf(1).get("report:cur", 1)) || 1;
+  window.REPORT_NO = NO; window.REPORT_MAX = REPORT_MAX;
+  // 내 계정 임시저장(scienceCloud)의 키: "design", "design_2", …
+  window.reportKey = function (k, no) { no = no || NO; return no > 1 ? k + "_" + no : k; };
+  window.myStore = window.store = storeOf(NO);
+  // 조 모드: 탐구 설계·결과 정리를 "?g=공유코드"로 열면 혼자 쓴 글은 읽지도 바꾸지도 않아요.
+  // 여기서는 빈 임시 공간만 주고, group/mode.js가 조 보고서와 이어 줘요.
+  var g = (query.get("g") || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
+  if (g.length === 6 && onReport) {
+    window.GROUP_CODE = g;
+    var mem = {};
+    window.store = {
+      get: function (k, d) { return k in mem ? JSON.parse(mem[k]) : d; },
+      set: function (k, v) { mem[k] = JSON.stringify(v); }
+    };
+  }
+  if (onReport && !window.GROUP_CODE) {
+    store.set("report:cur", NO);
+    // 새로고침하거나 설계와 결과 사이를 오가도 같은 번호가 열리게 주소에 적어 둬요
+    query.set("no", NO); history.replaceState(null, "", location.pathname + "?" + query + location.hash);
+    document.querySelectorAll('a[href*="design/index.html"], a[href*="results/index.html"]').forEach(function (a) { a.href = a.href.split("?")[0] + "?no=" + NO; });
+  }
   var t = document.createElement("div");
   t.className = "toast"; t.setAttribute("role", "status");
   document.body.appendChild(t);
