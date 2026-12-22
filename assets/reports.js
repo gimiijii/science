@@ -29,6 +29,7 @@
   var bar = document.createElement("section");
   bar.className = "box rp-bar no-print"; bar.id = "rp-bar";
   bar.innerHTML = '<h2>📚 내 탐구 보고서</h2><div class="rp-list" id="rp-list"></div>' +
+    '<button class="btn ghost small" type="button" id="rp-new">＋ 새 보고서</button>' +
     '<p class="ex">번호를 누르면 그 보고서를 이어서 써요. 같은 번호의 탐구 설계와 결과 정리는 한 보고서예요.</p>';
   document.querySelector("main .page-head").insertAdjacentElement("afterend", bar);
   // 결과 정리: 같은 번호의 탐구 설계를 불러온다는 것을 버튼에도 적어 줘요
@@ -38,7 +39,8 @@
     readTitles(); store.set("reports", list);
     document.getElementById("rp-list").innerHTML = list.map(function (r) {
       return '<a class="rp-item" href="?no=' + r.no + '" data-no="' + r.no + '"' + (r.no === NO ? ' aria-current="true"' : "") + "><b>No." + r.no + "</b><span>" + (esc(r.title) || "<i>아직 제목이 없어요</i>") + "</span></a>";
-    }).join("") + (list.length < MAX ? '<button class="btn ghost small" type="button" id="rp-new">＋ 새 보고서</button>' : "");
+    }).join("");
+    document.getElementById("rp-new").hidden = list.length >= MAX;
   }
 
   function wait(p, ms) { return Promise.race([p, new Promise(function (ok, no) { setTimeout(function () { no(new Error("시간 초과")); }, ms); })]); }
@@ -90,7 +92,7 @@
       no = n;
       return c.save("reports", { list: list.concat({ no: n, title: "", at: 0 }) });
     }), 15000).then(function () { add({ no: no }); store.set("reports", list); go(no); }, function (e) {
-      console.warn(e); draw();
+      console.warn(e); draw(); btn.disabled = false;
       toast(e.message === "full" ? "보고서는 " + MAX + "개까지 만들 수 있어요" : "새 보고서를 만들지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요");
     });
   }
@@ -99,4 +101,7 @@
   var t;
   document.addEventListener("input", function () { clearTimeout(t); t = setTimeout(draw, 600); });
   draw();
+  // 번호가 많으면 목록 안에서만 스크롤해요: 지금 쓰는 번호가 보이게 맞춰요
+  var box = document.getElementById("rp-list"), cur = box.querySelector("[aria-current]");
+  box.scrollTop = cur.offsetTop - box.offsetTop - box.clientHeight / 2 + cur.offsetHeight / 2;
 })();
