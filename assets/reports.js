@@ -1,29 +1,30 @@
 // 📚 내 탐구 보고서 번호 고르기 (탐구 설계·결과 정리에서 common.js 다음, page.js보다 먼저 불러요)
 // 같은 번호의 탐구 설계와 결과 정리가 한 보고서예요. 번호마다 저장 자리가 다른 것은 common.js의 store가 맡아요.
-// 번호 목록: 이 기기 store "reports" + 내 계정 users/{uid}/saves/reports = { list: [{ no, title, at, gone }] }
-// 지우기: 내용은 정말 지우고, 번호만 gone 표시로 남겨요. 다른 기기에서 되살아나거나 그 번호를 다시 쓰지 않게요.
-// 새 번호는 계정에 남은 내용이 없는 번호로만 만들어서, 쓴 글을 덮어쓰지 않아요.
+// 번호 목록: 이 기기 store "reports" + 내 계정 users/{uid}/saves/reports = { list: [{ no, title, at, cut, gone }] }
+// 지우기: 내용은 정말 지우고 목록에는 gone 표시만 남겨요. 모두 지우면 "＋ 새 보고서"만 보여요.
+// 지운 번호는 새 보고서에 다시 써요. cut(마지막으로 지운 시각)이 이 기기 것보다 나중이면, 이 기기에 남은 그 번호의 글은
+// 지우기 전 글이라 버려요. 그래서 옛 글이 새 보고서에 섞이거나 지운 번호가 되살아나지 않아요.
 (function () {
   if (window.GROUP_CODE) return; // 조 모드에서는 조 보고서 하나만 써요
   var NO = window.REPORT_NO, MAX = window.REPORT_MAX;
   var PAGES = ["design", "results"]; // 한 보고서에 들어가는 계정 저장·제출 종류
-  var list = store.get("reports", []);
+  var list = [];
 
   function text(x) { return String(x == null ? "" : x).trim(); }
   function find(no) { return list.filter(function (r) { return r.no === no; })[0]; }
   function live() { return list.filter(function (r) { return !r.gone; }); }
-  function add(r) {
-    var old = find(r.no);
-    if (r.gone) {
-      if (old && old.gone) return;
-      list = list.filter(function (x) { return x !== old; });
-      list.push({ no: r.no, title: "", at: r.at || 0, gone: true });
-      store.of(r.no).wipe();
-    } else if (old && old.gone) return;
-    else if (!old) list.push({ no: r.no, title: r.title || "", at: r.at || 0 });
-    else if ((r.at || 0) > old.at || !old.title) { old.title = r.title || old.title; old.at = Math.max(r.at || 0, old.at); }
+  // 목록 합치기. 지운 시각(cut)이 나중인 쪽이 맞고, 같으면 다시 만든 쪽(gone 아님)이 맞아요.
+  // fromCloud: 계정에서 온 것. 이 기기가 모르던 지우기면 이 기기에 남은 글도 버려요. (같은 기기의 다른 탭 것은 이미 정리돼 있어요)
+  function add(r, fromCloud) {
+    r = { no: r.no, title: r.title || "", at: r.at || 0, cut: r.cut || (r.gone ? r.at : 0) || 0, gone: !!r.gone };
+    var old = find(r.no), cut = old ? old.cut : 0;
+    if (!old || r.cut > cut || (r.cut === cut && old.gone && !r.gone)) {
+      list = list.filter(function (x) { return x !== old; }).concat(r);
+      if (fromCloud && r.cut > cut) store.of(r.no).wipe();
+    } else if (r.cut === cut && !r.gone && (r.at > old.at || !old.title)) { old.title = r.title || old.title; old.at = Math.max(r.at, old.at); }
     list.sort(function (a, b) { return a.no - b.no; });
   }
+  function addAll(a, fromCloud) { (a || []).forEach(function (r) { add(r, fromCloud); }); }
   // 이 기기에 적힌 제목으로 목록을 고쳐요. 다른 기기에서 더 나중에 저장한 제목은 그대로 둬요.
   function readTitles() {
     live().forEach(function (r) {
@@ -33,14 +34,23 @@
       if (title && title !== r.title && (at >= r.at || !r.title)) { r.title = title.slice(0, 60); r.at = at; }
     });
   }
-  // 지운 번호를 열었으면 남아 있는 보고서로 가요. (남은 것이 없으면 지울 때 새 번호를 만들어 둬요)
+  // 지운 번호를 열었으면 남아 있는 가까운 번호로 가요. 남은 것이 없으면 새로 열어서 빈 화면을 보여 줘요.
   function leaveGone() {
     var to = live().sort(function (a, b) { return Math.abs(a.no - NO) - Math.abs(b.no - NO); })[0];
-    if (to) location.replace(location.pathname + "?no=" + to.no);
+    location.replace(location.pathname + "?no=" + (to ? to.no : NO));
   }
+  addAll(store.get("reports", []));
   if (!list.length) add({ no: 1 });
-  add({ no: NO });
-  if (find(NO).gone) { leaveGone(); if (live().length) return; }
+  if (!find(NO)) add({ no: NO });
+  if (find(NO).gone && live().length) { leaveGone(); return; }
+  var empty = !live().length, myCut = find(NO).cut;
+  // 불편함 기록소에서 질문을 들고 왔는데 보고서가 없으면, 새 보고서를 만들 때 넘겨줘요
+  var carry = empty && new URLSearchParams(location.search).get("q");
+  if (empty) {
+    document.documentElement.classList.add("rp-empty");
+    if (carry) history.replaceState(null, "", location.pathname + "?no=" + NO);
+    window.addEventListener("keydown", function (e) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  }
 
   var bar = document.createElement("section");
   bar.className = "box rp-bar no-print"; bar.id = "rp-bar";
@@ -52,21 +62,21 @@
   var imp = document.getElementById("r-import");
   if (imp) imp.textContent = "📝 탐구 설계 No." + NO + "에서 불러오기";
   function draw() {
-    store.get("reports", []).forEach(add); // 이 기기의 다른 탭에서 만들거나 지운 번호
+    addAll(store.get("reports", [])); // 이 기기의 다른 탭에서 만들거나 지운 번호
     readTitles(); store.set("reports", list);
     document.getElementById("rp-list").innerHTML = live().map(function (r) {
       return '<div class="rp-row"><a class="rp-item" href="?no=' + r.no + '" data-no="' + r.no + '"' + (r.no === NO ? ' aria-current="true"' : "") + "><b>No." + r.no + "</b><span>" + (esc(r.title) || "<i>아직 제목이 없어요</i>") + "</span></a>" +
         '<button class="btn ghost small rp-del" type="button" data-del="' + r.no + '" aria-label="No.' + r.no + ' 보고서 삭제">🗑️ 삭제</button></div>';
-    }).join("");
-    document.getElementById("rp-new").hidden = list[list.length - 1].no >= MAX;
+    }).join("") || '<p class="rp-none">보고서가 없어요. 아래 단추를 눌러 새로 시작해요.</p>';
+    document.getElementById("rp-new").hidden = live().length >= MAX;
   }
 
   function wait(p, ms) { return Promise.race([p, new Promise(function (ok, no) { setTimeout(function () { no(new Error("시간 초과")); }, ms); })]); }
   var leaving = false;
   function go(no) {
     if (leaving) return; leaving = true;
-    var done = function () { location.href = location.pathname + "?no=" + no; };
-    wait(window.reportSave ? window.reportSave() : Promise.resolve(), 4000).then(done, function (e) { console.warn(e); done(); });
+    var done = function () { location.href = location.pathname + "?no=" + no + (carry ? "&q=" + encodeURIComponent(carry) : ""); };
+    wait(window.reportSave ? window.reportSave(empty) : Promise.resolve(), 4000).then(done, function (e) { console.warn(e); done(); });
   }
   bar.addEventListener("click", function (e) {
     var a = e.target.closest("[data-no]"), del = e.target.closest("[data-del]");
@@ -80,15 +90,16 @@
   // ---------- 내 계정과 맞추기 ----------
   function cloud() { var c = window.scienceCloud; return c && c.user() ? c : null; }
   // 쓰기 전에 늘 계정의 목록을 먼저 읽고 합쳐요. 다른 기기에서 만든 번호가 빠지지 않게요.
-  function leaveIfGone() { // 열어 둔 보고서를 다른 탭이나 기기에서 지운 경우
-    if (!find(NO).gone || !live().length) return false;
+  function leaveIfGone() { // 열어 둔 보고서를 다른 탭이나 기기에서 지웠거나, 지운 뒤 새로 만든 경우
+    var r = find(NO);
+    if (r.gone ? empty && !live().length : !empty && r.cut === myCut) return false;
     leaving = true; if (window.reportSave) window.reportSave(true);
     leaveGone(); return true;
   }
   function pull(c) {
     return c.load("reports").then(function (v) {
       var before = JSON.stringify((v && v.list) || []);
-      ((v && v.list) || []).forEach(add);
+      addAll(store.get("reports", [])); addAll(v && v.list, true);
       draw(); if (leaveIfGone()) throw new Error("지운 보고서");
       return before;
     });
@@ -96,27 +107,42 @@
   function sync() {
     var c = cloud(); if (!c) return;
     pull(c).then(function (before) {
-      var only1 = list.length === 1 && !list[0].title;
+      var only1 = list.length === 1 && !list[0].title && !list[0].cut;
       if (!only1 && JSON.stringify(list) !== before) return c.save("reports", { list: list });
     }).catch(function (e) { console.warn("보고서 목록 맞추기 실패", e); });
   }
   function create() {
     var c = cloud();
     if (!c) { toast("로그인이 끝나면 다시 눌러 주세요"); return; }
-    if (!confirm("새 탐구 보고서를 만들까요?\n지금 쓰던 No." + NO + " 보고서는 그대로 남아 있어요.")) return;
-    var btn = document.getElementById("rp-new"), no;
+    if (!empty && !confirm("새 탐구 보고서를 만들까요?\n지금 쓰던 No." + NO + " 보고서는 그대로 남아 있어요.")) return;
+    var btn = document.getElementById("rp-new"), made;
     btn.disabled = true;
-    function free(n) { // 계정에 이미 쓴 글이 있는 번호면 목록에 되살리고 다음 번호로 가요
-      if (n > MAX) throw new Error("full");
-      return Promise.all([c.load(window.reportKey("design", n)), c.load(window.reportKey("results", n))]).then(function (d) {
-        if (!d[0] && !d[1]) return n;
+    function clear(no) { return Promise.all(PAGES.map(function (p) { return c.save(window.reportKey(p, no), {}); })); }
+    // 남아 있는 가장 큰 번호의 다음 번호. 지운 번호면 다시 쓰고, 목록에 없는데 계정에 글이 있는 번호면 목록에 되살리고 다음으로 가요.
+    function free(n) {
+      if (n > MAX) {
+        var g = list.filter(function (r) { return r.gone; })[0]; // 끝 번호까지 썼으면 가운데 지운 번호
+        if (!g) throw new Error("full");
+        n = g.no;
+      }
+      var r = find(n);
+      if (r && r.gone) return clear(n).then(function () { return { no: n, cut: r.cut }; });
+      if (r) return free(n + 1);
+      return Promise.all(PAGES.map(function (p) { return c.load(window.reportKey(p, n)); })).then(function (d) {
+        if (!d.some(function (x) { return x && Object.keys(x).length; })) return { no: n };
         add({ no: n }); return free(n + 1);
       });
     }
-    wait(pull(c).then(function () { return free(list[list.length - 1].no + 1); }).then(function (n) {
-      no = n;
-      return c.save("reports", { list: list.concat({ no: n, title: "", at: 0 }) });
-    }), 15000).then(function () { add({ no: no }); store.set("reports", list); go(no); }, function (e) {
+    wait(pull(c).then(function () {
+      var l = live(); return free(l.length ? l[l.length - 1].no + 1 : 1);
+    }).then(function (r) {
+      made = { no: r.no, title: "", at: 0, cut: r.cut || 0, gone: false };
+      return c.save("reports", { list: list.filter(function (x) { return x.no !== r.no; }).concat(made) });
+    }), 15000).then(function () {
+      if (made.cut) store.of(made.no).wipe();
+      add(made); store.set("reports", list); go(made.no);
+    }, function (e) {
+      if (leaving) return;
       console.warn(e); draw(); btn.disabled = false;
       toast(e.message === "full" ? "보고서는 " + MAX + "개까지 만들 수 있어요" : "새 보고서를 만들지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요");
     });
@@ -135,25 +161,21 @@
     if (!c) { toast("로그인이 끝나면 다시 눌러 주세요"); return; }
     if (!confirm("No." + no + (r.title ? " \"" + r.title + "\"" : "") + " 보고서를 지워요.\n탐구 설계와 결과 정리가 함께 지워지고, 선생님께 제출했다면 선생님 화면과 피드백에서도 사라져요.\n\n되돌릴 수 없으니 정말 지우시겠습니까?")) return;
     btn.disabled = true;
-    var next = 0;
     // 제출한 것 → 계정에 저장한 글 → 번호 목록 → 이 기기 순서로 지워요. 중간에 실패하면 이 기기의 글은 그대로 있어요.
     wait(pull(c).then(function () { return dropSubmissions(no); }).then(function () {
       return Promise.all(PAGES.map(function (p) { return c.save(window.reportKey(p, no), {}); }));
     }).then(function () {
-      var rest = list.map(function (x) { return x.no === no ? { no: no, title: "", at: Date.now(), gone: true } : x; });
-      if (!rest.some(function (x) { return !x.gone; })) { // 마지막 보고서를 지우면 빈 새 번호를 하나 만들어요
-        next = rest[rest.length - 1].no + 1;
-        if (next > MAX) throw new Error("full");
-        rest = rest.concat({ no: next, title: "", at: 0 });
-      }
-      return c.save("reports", { list: rest }).then(function () { return rest; });
-    }), 15000).then(function (rest) {
+      // 지운 시각은 기기 시계가 달라도 늘 앞의 것보다 나중이게
+      var gone = { no: no, title: "", at: 0, cut: Math.max(Date.now(), find(no).cut + 1), gone: true };
+      return c.save("reports", { list: list.map(function (x) { return x.no === no ? gone : x; }) }).then(function () { return gone; });
+    }), 15000).then(function (gone) {
       if (no === NO) { leaving = true; if (window.reportSave) window.reportSave(true); }
-      rest.forEach(add); store.set("reports", list);
+      add(gone, true); store.set("reports", list);
       if (no === NO) leaveGone(); else { draw(); toast("No." + no + " 보고서를 지웠어요"); }
     }, function (e) {
+      if (leaving) return;
       console.warn("보고서 지우기 실패", e); btn.disabled = false;
-      toast(/permission/i.test(e.code || "") ? "지우지 못했어요. 선생님께 알려 주세요 (권한)" : e.message === "full" ? "마지막 보고서라 지울 수 없어요" : "지우지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요");
+      toast(/permission/i.test(e.code || "") ? "지우지 못했어요. 선생님께 알려 주세요 (권한)" : "지우지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요");
     });
   }
   window.siteAuth.ready.then(function () { setTimeout(sync, 0); }); // scienceCloud.user()는 ready 바로 다음에 채워져요
@@ -175,5 +197,5 @@
   draw();
   // 번호가 많으면 목록 안에서만 스크롤해요: 지금 쓰는 번호가 보이게 맞춰요
   var box = document.getElementById("rp-list"), cur = box.querySelector("[aria-current]");
-  box.scrollTop = cur.offsetTop - box.offsetTop - box.clientHeight / 2 + cur.offsetHeight / 2;
+  if (cur) box.scrollTop = cur.offsetTop - box.offsetTop - box.clientHeight / 2 + cur.offsetHeight / 2;
 })();
