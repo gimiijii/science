@@ -52,14 +52,16 @@ h1, h2, h3, .brand, .btn, .tab { font-family: var(--font); font-weight: 700; let
 }
 @media (max-width: 1199px) { .top.menu-open { max-height: 100vh; overflow-y: auto; } }
 @media screen and (min-width: 1200px) {
-  :root { --nav: 244px; }
+  :root { --nav: 168px; }
   body { padding-left: var(--nav); }
   .top { position: fixed; left: 0; top: 0; bottom: 0; width: var(--nav); border: 0; border-right: 1px solid var(--line); overflow-y: auto; }
-  .top-inner { min-height: 100%; padding: 24px 14px 18px; flex-flow: column nowrap; align-items: stretch; gap: 0; }
-  .brand { margin: 0 0 20px; padding: 0 6px; }
+  .top-inner { min-height: 100%; padding: 22px 8px 14px; flex-flow: column nowrap; align-items: stretch; gap: 0; }
+  .brand { margin: 0 0 16px; padding: 0 16px; font-size: 17px; line-height: 1.4; white-space: normal; word-break: keep-all; text-align: center; } /* 좁으니 두 줄로 */
   .menu-btn { display: none; }
   .menu { display: flex; flex: none; padding: 0; }
-  .top .user-chip { order: 3; margin-top: auto; font-size: 13.5px; flex-wrap: wrap; justify-content: space-between; border-radius: 12px; padding: 8px 8px 8px 12px; }
+  .menu a { padding: 7px 8px 7px 26px; }
+  .menu a[aria-current="page"]::before { left: 9px; }
+  .top .user-chip { order: 3; margin-top: auto; font-size: 13px; flex-wrap: wrap; justify-content: space-between; border-radius: 12px; padding: 8px 10px; }
   .toast { margin-left: calc(var(--nav) / 2); }
 }
 
