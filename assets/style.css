@@ -223,4 +223,3 @@ html.need-login main, html.need-login .foot, html.need-login .menu, html.need-lo
 .rp-item:hover { border-color: var(--sun-deep); }
 .rp-item[aria-current] { background: var(--lemon); border-color: var(--sun-deep); }
 .rp-none { margin: 0; color: var(--muted); }
-.rp-empty #rp-bar ~ *, .rp-empty .pro .content, .rp-empty .save-fab { display: none !important; } /* 보고서를 모두 지웠을 때는 쓰는 칸을 숨겨요 */

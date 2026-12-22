@@ -8,6 +8,7 @@
   // 탐구 고급(pro/)처럼 한 화면에 설계와 결과가 같이 있으면 data-into="#자리"를 적어요. 그 자리에 작은 상자로 들어가요.
   var into = me.dataset.into;
   if (window.GROUP_CODE) return; // 조 모드에서는 조 글이 내 이름으로 제출되지 않게 상자를 띄우지 않아요
+  if (document.documentElement.classList.contains("rp-empty")) return; // 보고서를 모두 지웠으면 제출할 것이 없어요 (assets/reports.js)
   var base = new URL("./", me.src).href;
   var css = document.createElement("link");
   css.rel = "stylesheet"; css.href = base + "review.css?v=4";

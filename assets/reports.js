@@ -48,6 +48,10 @@
   var carry = empty && new URLSearchParams(location.search).get("q");
   if (empty) {
     document.documentElement.classList.add("rp-empty");
+    // 쓰는 칸과 제출 상자를 숨겨요. style.css에 두면 브라우저에 옛 style.css가 남았을 때 제출 상자만 남아 보여서 여기에 적어요
+    var hide = document.createElement("style");
+    hide.textContent = ".rp-empty #rp-bar ~ *, .rp-empty .pro .content, .rp-empty .save-fab { display: none !important; }";
+    document.head.appendChild(hide);
     if (carry) history.replaceState(null, "", location.pathname + "?no=" + NO);
     window.addEventListener("keydown", function (e) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   }
