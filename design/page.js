@@ -37,6 +37,7 @@
     proc.appendChild(li);
     if (focus) li.querySelector("textarea").focus();
   }
+  var pain = null;
   function collect() {
     var o = { safe: [] };
     Array.prototype.forEach.call(f.elements, function (el) {
@@ -45,6 +46,7 @@
       else o[el.name] = el.value;
     });
     o.steps = [].map.call(stepEls(), function (t) { return t.value; });
+    if (pain) o.pain = pain; // 고른 불편함 { id, title, why, place, counted }
     return o;
   }
   function save() {
@@ -70,6 +72,8 @@
   }
   function fill(d) {
     d = d || {};
+    pain = d.pain && d.pain.title ? d.pain : null;
+    drawPain();
     Array.prototype.forEach.call(f.elements, function (el) {
       if (!el.name) return;
       if (el.type === "checkbox") el.checked = (d.safe || []).indexOf(el.value) >= 0;
@@ -140,6 +144,114 @@
     if (!f.dvTerm.value.trim()) { f.dvTerm.value = r; filled = true; }
     save();
     toast(filled ? "질문 완성! 2번 변인 칸에도 미리 적어 뒀어요 🐥" : "질문을 넣었어요 🐥");
+  });
+
+  // ---------- 1. 불편함 기록소에서 불러오기 ----------
+  // Firestore "discomforts"를 읽고, 그 불편함으로 탐구하면 "나도!"(likes)를 1 올려요.
+  // 고른 불편함은 초안/최종안에 pain 으로 같이 저장돼요.
+  var FACES = { 1: "😐", 2: "😣", 3: "😫" };
+  var pains = null, painLoading = false, painMe = {};
+  function pid(k) { return document.getElementById("pain-" + k); }
+  function drawPain() {
+    var box = pid("pick");
+    box.hidden = !pain;
+    box.innerHTML = pain ? '<div><b class="pain-t">😣 ' + esc(pain.title) + "</b>" +
+      (pain.place ? ' <span class="pain-tag">' + esc(pain.place) + "</span>" : "") +
+      (pain.why ? '<p><b>왜?</b> ' + esc(pain.why) + "</p>" : "") +
+      '<p class="ex">이 불편함에서 <b>바꿔 볼 수 있는 것</b>은 뭘까? 그러면 <b>무엇이 달라질까?</b></p></div>' +
+      '<button type="button" class="btn ghost small" id="pain-off">빼기</button>' : "";
+    pid("help").hidden = !!pain;
+    painLabel();
+  }
+  function painLabel() {
+    var open = !pid("panel").hidden;
+    pid("open").setAttribute("aria-expanded", open ? "true" : "false");
+    pid("open").textContent = open ? "▲ 목록 닫기" : pain ? "😣 다른 불편함 고르기" : "😣 불편함 기록소에서 찾아보기";
+  }
+  function painStatus(msg) { pid("st").textContent = msg; pid("st").hidden = !msg; }
+  function isMyPain(x) { return x.sid === painMe.sid && (!painMe.year || !x.year || x.year === painMe.year); }
+  function drawPains() {
+    if (!pains) { pid("list").innerHTML = ""; return; }
+    var mine = pid("who").value === "mine", place = pid("place").value;
+    var shown = pains.filter(function (x) { return (!mine || isMyPain(x)) && (!place || x.place === place); });
+    if (pid("sort").value === "like") shown.sort(function (a, b) { return b.likes - a.likes; });
+    painStatus(shown.length ? "마음에 드는 불편함을 눌러 보세요. (" + shown.length + "개)" :
+      mine ? "🐣 여기에 맞는 내 글이 없어요. 불편함 기록소에서 먼저 적어 볼까요?" : "🐣 여기에 맞는 글이 아직 없어요.");
+    pid("list").innerHTML = shown.map(function (x) {
+      return '<button type="button" class="pain-card" data-pain="' + esc(x.id) + '"><b>' + (FACES[x.level] || "😣") + " " + esc(x.title) + "</b>" +
+        (x.why ? "<span>" + esc(x.why) + "</span>" : "") +
+        '<small><i class="pain-tag">' + esc(x.place) + "</i>" + (isMyPain(x) ? '<i class="pain-tag mine">내 글</i>' : "") + "🙋 " + x.likes + "</small></button>";
+    }).join("");
+  }
+  function painDb() {
+    return window.siteAuth.ready.then(function (a) {
+      return import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js").then(function (fs) {
+        return { fs: fs, db: fs.getFirestore(a.app), profile: a.profile };
+      });
+    });
+  }
+  // 탐구 질문까지 쓰고 완료·다음·임시저장을 누르면 "나도!"를 1 올려요.
+  // 한 사람이 한 글에 한 번만: 게시판의 나도! 버튼과 같은 기록(records:liked)을 써요.
+  function countPain() {
+    var p = pain;
+    if (!p || !p.id || p.counted || !f.question.value.trim()) return;
+    var liked = store.get("records:liked", {});
+    p.counted = true;
+    if (liked[p.id]) return;
+    liked[p.id] = 1; store.set("records:liked", liked);
+    painDb().then(function (F) {
+      return F.fs.updateDoc(F.fs.doc(F.db, "discomforts", p.id), { likes: F.fs.increment(1) });
+    }).then(function () {
+      (pains || []).forEach(function (x) { if (x.id === p.id) x.likes++; });
+      drawPains();
+    }).catch(function (e) { // 못 올렸으면 다음에 저장할 때 다시 해요
+      console.warn("나도! 올리기 실패", e);
+      p.counted = false;
+      var l = store.get("records:liked", {}); delete l[p.id]; store.set("records:liked", l);
+      if (pain === p) store.set("design:" + ver, collect());
+    });
+  }
+  function loadPains() {
+    if (painLoading) return;
+    painLoading = true; pains = null; drawPains(); painStatus("불편함을 불러오는 중이에요…");
+    painDb().then(function (F) {
+      painMe = { sid: F.profile.sid, year: Number(F.profile.year) || 0 };
+      return F.fs.getDocs(F.fs.query(F.fs.collection(F.db, "discomforts"), F.fs.orderBy("time", "desc"), F.fs.limit(300)));
+    }).then(function (snap) {
+      pains = snap.docs.map(function (doc) {
+        var v = doc.data();
+        return { id: doc.id, sid: v.sid || "", year: Number(v.year) || 0, title: v.title || "", why: v.why || "", place: v.place || "기타", level: v.level || 2, likes: v.likes || 0, hidden: !!v.hidden };
+      }).filter(function (x) { // 게시판처럼 우리 학년도 글만 (선생님은 전체)
+        return !x.hidden && x.title && (!painMe.year || x.year === painMe.year);
+      });
+      drawPains();
+    }).catch(function (e) {
+      console.warn("불편함 불러오기 실패", e);
+      painStatus("😢 불편함을 불러오지 못했어요. 인터넷 연결을 확인하고 🔄 새로고침을 눌러 주세요.");
+    }).then(function () { painLoading = false; });
+  }
+  function showPains(open) {
+    pid("panel").hidden = !open; painLabel();
+    if (open && !pains) loadPains();
+  }
+  pid("open").addEventListener("click", function () { showPains(pid("panel").hidden); });
+  pid("reload").addEventListener("click", loadPains);
+  // 거르기 칸은 저장할 내용이 아니라서 폼 저장으로 넘기지 않아요
+  ["input", "change"].forEach(function (ev) {
+    pid("panel").addEventListener(ev, function (e) { e.stopPropagation(); if (ev === "change") drawPains(); });
+  });
+  pid("list").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-pain]"); if (!b) return;
+    var x = pains.filter(function (p) { return p.id === b.dataset.pain; })[0]; if (!x) return;
+    pain = { id: x.id, title: x.title, why: x.why, place: x.place };
+    showPains(false); drawPain(); save();
+    document.getElementById("pain").scrollIntoView({ block: "center" });
+    f.qThing.focus({ preventScroll: true });
+    toast("불편함을 가져왔어요. 이제 질문을 만들어 볼까요? 🐥");
+  });
+  pid("pick").addEventListener("click", function (e) {
+    if (e.target.id !== "pain-off") return;
+    pain = null; drawPain(); save(); pid("open").focus();
   });
 
   // ---------- 3. 통제 변인 아이디어 ----------
@@ -312,6 +424,7 @@
     L.push("[탐구 설계하기 - " + VER_NAME[ver] + "]");
     L.push("학번: " + v(me().sid) + " / 이름: " + v(me().name) + " / 탐구 No.: " + v(d.no) + " / 날짜: " + v(d.date));
     L.push("탐구 주제: " + v(d.topic), "");
+    if (d.pain) L.push("찾은 불편함: " + d.pain.title + (d.pain.why ? " (왜? " + d.pain.why + ")" : ""), "");
     L.push("1. 탐구 질문: " + v(d.question), "");
     L.push("2. 변인 정하기");
     L.push("- 조작 변인: " + v(d.ivTerm) + " / 도구: " + v(d.ivTool) + " / 단위: " + v(d.ivUnit));
@@ -370,6 +483,7 @@
   }
   function closeSec() {
     var was = openId;
+    countPain();
     save();
     openId = null; delete f.dataset.open; ov.hidden = false;
     document.body.classList.remove("editing");
@@ -386,7 +500,7 @@
   };
   f.addEventListener("click", function (e) {
     var g = e.target.closest("[data-go-sec]");
-    if (g) { save(); openSec(g.dataset.goSec); return; }
+    if (g) { countPain(); save(); openSec(g.dataset.goSec); return; }
     if (e.target.closest("[data-close]")) closeSec();
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && openId) closeSec(); });
@@ -420,7 +534,7 @@
     var unit = function (a, u) { return show(a, d) + (val(u) ? " <small>(" + show(u, d) + ")</small>" : ""); };
     var body = {
       st0: '<div class="ov-info"><span><b>탐구 No.</b> ' + show("no", d) + '</span><span><b>날짜</b> ' + show("date", d) + '</span><span class="grow"><b>주제</b> ' + show("topic", d) + "</span></div>",
-      st1: val("question") ? '<p class="ov-q">❓ ' + show("question", d, true) + "</p>" : "",
+      st1: (pain ? '<p class="ov-pain">😣 <b>불편함</b> ' + esc(pain.title) + "</p>" : "") + (val("question") ? '<p class="ov-q">❓ ' + show("question", d, true) + "</p>" : pain ? '<p class="ov-empty">이 불편함으로 탐구 질문을 만들어 보세요 ✏️</p>' : ""),
       st2: (val("ivTerm") || val("dvTerm") || val("iv1") || val("iv2")) ?
         '<div class="ov-var iv"><b>🔧 조작 변인</b> ' + unit("ivTerm", "ivUnit") + (val("ivTool") ? ' · 도구: ' + show("ivTool", d) : "") +
         (val("iv1") ? '<div class="ov-sub">① ' + show("iv1", d) + "</div>" : "") + (val("iv2") ? '<div class="ov-sub">② ' + show("iv2", d) + "</div>" : "") + (val("iv3") ? '<div class="ov-sub">③ ' + show("iv3", d, true) + "</div>" : "") + "</div>" +
@@ -440,7 +554,7 @@
       st0: !!val("topic"), st1: !!val("question"), st2: !!(val("ivTerm") && val("dvTerm")),
       st3: cvs.length >= 3, st4: !!(val("materials") && steps.filter(Boolean).length)
     };
-    var some = { st0: val("no") || val("date") || val("topic"), st1: val("question"), st2: body.st2, st3: cvs.length, st4: body.st4 };
+    var some = { st0: val("no") || val("date") || val("topic"), st1: val("question") || pain, st2: body.st2, st3: cvs.length, st4: body.st4 };
     var h = '<p class="print-only ov-title">' + esc(document.getElementById("print-title").textContent) + "</p>";
     h += '<p class="ov-help no-print">👆 카드를 누르면 그 단계를 쓸 수 있어요.' + (ver === "final" ? ' <span class="chg">빨간 글씨</span>는 초안에서 바뀐 곳이에요.' : "") + "</p>";
     h += '<div class="ov-grid">' + SECS.map(function (sc) {
@@ -470,6 +584,8 @@
   var fromQ = new URLSearchParams(location.search).get("q");
   if (fromQ) {
     if (ver !== "draft") setVer("draft");
+    var picked = store.get("records:topic", null); // 게시판에서 고른 불편함도 같이 보여 줘요
+    if (!pain && picked && picked.title && picked.question === fromQ) { pain = { id: picked.id || "", title: picked.title, why: "", place: "" }; drawPain(); save(); }
     if (!f.topic.value.trim()) { f.topic.value = fromQ; save(); toast("불편함 기록을 탐구 주제로 가져왔어요 🐥"); }
     history.replaceState(null, "", location.pathname);
   }
@@ -493,6 +609,7 @@
     return { draft: store.get("design:draft", {}), final: store.get("design:final", {}), time: Date.now() };
   }
   function tempSave() {
+    countPain();
     save(); // 지금 보이는 칸을 먼저 이 기기에 저장
     var s = snapshot();
     function ok(where) { store.set("design:savedAt", s.time); dirty = false; showSaved(); toast("💾 " + where + " 임시저장했어요!"); }

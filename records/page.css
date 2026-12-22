@@ -41,3 +41,21 @@
 .rc-me { background: var(--lemon); border-radius: 12px; padding: 8px 12px; margin: 0 0 4px; }
 .rc-acts button.rc-del { margin-left: auto; color: var(--muted); }
 .rc-tools #rc-excel { white-space: nowrap; }
+/* 선생님 피드백 */
+.rc-fbbox { border-radius: 12px; padding: 8px 12px; margin-top: 8px; background: #fff4e6; border: 1.5px solid #ffc078; }
+.rc-fbbox p { margin: 4px 0 0; }
+.rc-fbbox .btn { margin-top: 6px; }
+.rc-fbbox.rc-fb-approved { background: #ebfbee; border-color: #8ce99a; }
+.rc-fbbox.rc-fb-resubmitted { background: #e7f5ff; border-color: #a5d8ff; }
+.rc-fbhow { color: var(--muted); font-size: .9rem; }
+.rc-st-resubmitted { background: #e7f5ff !important; border-color: #74c0fc !important; font-weight: 700; }
+.rc-st-feedback { background: #fff4e6 !important; }
+.rc-st-approved { background: #ebfbee !important; }
+.note.rc-editing { outline: 3px dashed var(--sun-deep); }
+.rc-edfb { background: #fff4e6; border: 1.5px solid #ffc078; border-radius: 12px; padding: 8px 12px; margin: 6px 0; }
+.rc-fbold { color: var(--muted); font-size: .9rem; margin: 8px 0 0; }
+.rc-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.rc-quick button { font: inherit; font-size: .8rem; border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.rc-quick button:hover { border-color: var(--sun-deep); }
+.rc-acts button.rc-fbbtn { border-color: var(--sun-deep); font-weight: 700; }
+@media print { .rc-fbbtn, .rc-fbbox .btn { display: none !important; } }

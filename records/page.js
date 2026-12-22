@@ -4,6 +4,9 @@
 // - 글은 Cloud Firestore "discomforts" {sid, name, title, place, level, why, likes, time}.
 // - 글은 학번에 묶여 있어서, 계정을 지우고 같은 학번으로 다시 가입해도 예전 글을 지울 수 있어요.
 // - 선생님(관리자, Firestore admins/{uid} 문서가 있는 계정)은 모든 글을 지울 수 있어요.
+// - 선생님 피드백은 "discomfortFeedback/{글 id}" {sid, name, year, title, text, status, at, reAt}.
+//   선생님과 글쓴이만 읽어요. status: feedback(고쳐 오도록 되돌려 보냄) → 학생이 고쳐서 다시 올리면
+//   resubmitted → 선생님이 approved(통과) 또는 다시 feedback. 학생은 되돌아온 글만 고칠 수 있어요.
 // - 누가 무엇을 할 수 있는지는 Firestore 보안 규칙이 정해요.
 // - window.siteAuth 가 없으면(로그인 파일이 아직 없을 때) 이 기기에만 저장하는 연습 모드예요.
 (function () {
@@ -18,6 +21,9 @@
   var liked = store.get("records:liked", {});
   var db = null, fs = null;
   var me = null; // { sid, name, year, admin }
+  var fbs = {};     // 글 id → 선생님 피드백
+  var editing = null; // 고치고 있는 글 id
+  var fbFilter = $("rc-fbf");
 
   function setStatus(msg, warn) { status.textContent = msg; status.classList.toggle("warn", !!warn); }
 
@@ -44,7 +50,7 @@
       fs = m;
       db = fs.getFirestore(a.app);
       // 글에 붙는 이름은 Firestore users/{uid}의 이름과 같아야 해요(보안 규칙).
-      fs.getDoc(fs.doc(db, "users", a.user.uid)).then(function (snap) {
+      var pUser = fs.getDoc(fs.doc(db, "users", a.user.uid)).then(function (snap) {
         if (snap.exists() && snap.data().name) {
           me.name = snap.data().name;
           if (snap.data().sid) me.sid = sid = snap.data().sid;
@@ -53,14 +59,15 @@
           $("rc-me").innerHTML = "✏️ <b>" + esc(sid + " " + me.name) + "</b>(으)로 쓰고 있어요." + (me.admin ? " <span class=\"tag rc-mine\">선생님</span>" : "");
         }
       }).catch(function () {});
-      fs.getDoc(fs.doc(db, "admins", a.user.uid)).then(function (snap) {
-        if (snap.exists()) { me.admin = true; $("rc-excel").hidden = false; $("rc-me").innerHTML += " <span class=\"tag rc-mine\">선생님</span>"; draw(); }
+      var pAdmin = fs.getDoc(fs.doc(db, "admins", a.user.uid)).then(function (snap) {
+        if (snap.exists()) { me.admin = true; $("rc-excel").hidden = false; fbFilter.hidden = false; $("rc-me").innerHTML += " <span class=\"tag rc-mine\">선생님</span>"; draw(); }
       }).catch(function () {});
+      Promise.all([pUser, pAdmin]).then(listenFeedback);
       var q = fs.query(fs.collection(db, "discomforts"), fs.orderBy("time", "desc"), fs.limit(300));
       fs.onSnapshot(q, function (snap) {
         items = snap.docs.map(function (d) {
           var v = d.data();
-          return { id: d.id, year: Number(v.year) || 0, sid: v.sid || "", name: v.name || "", title: v.title || "", place: v.place || "기타", level: v.level || 2, why: v.why || "", likes: v.likes || 0, time: v.time ? v.time.toMillis() : Date.now(), hidden: !!v.hidden };
+          return { id: d.id, year: Number(v.year) || 0, sid: v.sid || "", name: v.name || "", title: v.title || "", place: v.place || "기타", level: v.level || 2, why: v.why || "", likes: v.likes || 0, time: v.time ? v.time.toMillis() : Date.now(), edited: !!v.editedAt, hidden: !!v.hidden };
         }).filter(function (x) { return !x.hidden; });
         setStatus("");
         fillYears();
@@ -73,6 +80,31 @@
       console.warn(err);
       setStatus("😢 게시판을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.", true);
     });
+  }
+
+  // ---------- 선생님 피드백 불러오기 (선생님: 모두, 학생: 내 글 것만) ----------
+  function listenFeedback() {
+    var col = fs.collection(db, "discomfortFeedback");
+    var q = me.admin ? col : fs.query(col, fs.where("sid", "==", me.sid), fs.where("year", "==", me.year || 0));
+    fs.onSnapshot(q, function (snap) {
+      var was = fbs; fbs = {};
+      snap.docs.forEach(function (d) { fbs[d.id] = d.data(); });
+      if (!me.admin) Object.keys(fbs).forEach(function (id) {
+        var f = fbs[id], o = was[id];
+        if (o && o.status !== f.status && f.status !== "resubmitted") toast(f.status === "approved" ? "🎉 선생님이 통과시켰어요!" : "🔔 선생님이 글을 되돌려 보냈어요!");
+      });
+      draw();
+    }, function (err) { console.warn(err); });
+  }
+  var fbLabel = { feedback: "↩️ 되돌려 보냄", resubmitted: "🔁 다시 올림 · 확인할 것", approved: "✅ 통과" };
+  function fbBox(d, f, mine) {
+    var head = f.status === "approved" ? (mine ? "✅ 선생님이 통과시켰어요! 잘했어요" : "✅ 통과시켰어요")
+      : f.status === "resubmitted" ? (mine ? "🔁 고쳐서 다시 올렸어요 · 선생님 확인 중" : "🔁 학생이 고쳐서 다시 올렸어요")
+      : (mine ? "↩️ 선생님이 고쳐 오라고 되돌려 보냈어요" : "↩️ 고쳐 오도록 되돌려 보냈어요");
+    return '<div class="rc-fbbox rc-fb-' + esc(f.status) + '"><b>' + head + "</b>" +
+      (f.text ? '<p>💬 ' + esc(f.text) + "</p>" : "") +
+      (mine && f.status === "feedback" ? '<p class="rc-fbhow">피드백을 읽고 글을 고친 다음 다시 올려 주세요.</p><button class="btn small" type="button" data-edit="' + esc(d.id) + '">✏️ 고쳐서 다시 올리기</button>' : "") +
+      "</div>";
   }
 
   // ---------- 그리기 ----------
@@ -98,8 +130,11 @@
   }
   yearSel.addEventListener("change", function () { yearPicked = true; draw(); });
   function visible() {
-    var f = filter.value, y = yearSel.value;
-    return items.filter(function (d) { return (!f || d.place === f) && (!y || String(d.year || "") === y); });
+    var f = filter.value, y = yearSel.value, s = me && me.admin ? fbFilter.value : "";
+    return items.filter(function (d) {
+      var st = fbs[d.id] ? fbs[d.id].status : "none";
+      return (!f || d.place === f) && (!y || String(d.year || "") === y) && (!s || st === s);
+    });
   }
 
   function draw() {
@@ -111,22 +146,26 @@
       return;
     }
     list.innerHTML = shown.map(function (d) {
-      var mine = isMine(d);
-      return '<article class="note">' +
+      var mine = isMine(d), f = fbs[d.id], admin = !!(me && me.admin && db);
+      return '<article class="note' + (editing === d.id ? " rc-editing" : "") + '">' +
         "<h3>" + (faces[d.level] || "😣") + " " + esc(d.title) + "</h3>" +
         '<p class="meta"><span class="tag">' + esc(d.place) + "</span>" +
         (d.year ? '<span class="tag">' + d.year + "</span>" : "") +
         (mine ? '<span class="tag rc-mine">내 글</span>' : "") +
-        '<span class="rc-who">' + esc((d.sid ? d.sid + " " : "") + (d.name || "")) + "</span> · " + when(d.time) + "</p>" +
+        (admin && f ? '<span class="tag rc-st-' + esc(f.status) + '">' + (fbLabel[f.status] || "") + "</span>" : "") +
+        '<span class="rc-who">' + esc((d.sid ? d.sid + " " : "") + (d.name || "")) + "</span> · " + when(d.time) + (d.edited ? " · 고침" : "") + "</p>" +
         (d.why ? "<p><b>왜?</b> " + esc(d.why) + "</p>" : "") +
+        (f && (mine || admin) ? fbBox(d, f, mine && !admin) : "") +
         '<div class="rc-acts">' +
         '<button type="button" data-like="' + esc(d.id) + '" aria-pressed="' + (liked[d.id] ? "true" : "false") + '">🙋 나도! ' + (d.likes || 0) + "</button>" +
         '<button type="button" data-explore="' + esc(d.id) + '">🔍 탐구해 볼래</button>' +
+        (admin ? '<button type="button" class="rc-fbbtn" data-fb="' + esc(d.id) + '">💬 피드백</button>' : "") +
         (mine || (me && me.admin) ? '<button type="button" class="rc-del" data-del="' + esc(d.id) + '">🗑️ 지우기</button>' : "") +
         "</div></article>";
     }).join("");
   }
   filter.addEventListener("change", draw);
+  fbFilter.addEventListener("change", draw);
   sort.addEventListener("change", draw);
   $("rc-reload").addEventListener("click", function () { location.reload(); });
 
@@ -147,6 +186,7 @@
     };
     if (!d.title) return;
     var btn = $("rc-send"); btn.disabled = true;
+    if (editing && db) { resubmit(editing, d, btn); return; }
     function done() {
       form.title.value = ""; form.why.value = "";
       btn.disabled = false; draw(); toast("올렸어요! 🐥");
@@ -162,12 +202,85 @@
     });
   });
 
+  // ---------- 학생: 되돌아온 글 고쳐서 다시 올리기 ----------
+  function startEdit(id) {
+    var d = items.filter(function (x) { return x.id === id; })[0]; if (!d) return;
+    editing = id;
+    form.title.value = d.title; form.why.value = d.why;
+    var p = form.querySelector('input[name=place][value="' + d.place + '"]'); if (p) p.checked = true;
+    var l = form.querySelector('input[name=level][value="' + d.level + '"]'); if (l) l.checked = true;
+    $("rc-formh").textContent = "✏️ 글 고쳐 쓰기";
+    $("rc-send").textContent = "고쳐서 다시 올리기 🔁";
+    $("rc-cancel").hidden = false;
+    var f = fbs[id];
+    $("rc-edfb").hidden = !(f && f.text);
+    $("rc-edfb").textContent = f && f.text ? "💬 선생님 피드백: " + f.text : "";
+    draw();
+    form.scrollIntoView({ behavior: "smooth", block: "start" });
+    form.title.focus();
+  }
+  function stopEdit() {
+    editing = null;
+    form.title.value = ""; form.why.value = "";
+    $("rc-formh").textContent = "✏️ 불편함 적기";
+    $("rc-send").textContent = "올리기 🐥";
+    $("rc-cancel").hidden = true; $("rc-edfb").hidden = true;
+    draw();
+  }
+  $("rc-cancel").addEventListener("click", stopEdit);
+  function resubmit(id, d, btn) {
+    var old = items.filter(function (x) { return x.id === id; })[0];
+    if (old && old.title === d.title && old.why === d.why && old.place === d.place && Number(old.level) === d.level) {
+      btn.disabled = false; toast("고친 곳이 없어요. 피드백을 보고 고친 다음 올려 주세요 ✏️"); return;
+    }
+    var b = fs.writeBatch(db);
+    b.update(fs.doc(db, "discomforts", id), { title: d.title, place: d.place, level: d.level, why: d.why, editedAt: fs.serverTimestamp() });
+    b.update(fs.doc(db, "discomfortFeedback", id), { status: "resubmitted", reAt: fs.serverTimestamp() });
+    b.commit().then(function () { btn.disabled = false; stopEdit(); toast("고쳐서 다시 올렸어요! 🐥"); }).catch(function (err) {
+      console.warn(err); btn.disabled = false; toast("😢 다시 올리지 못했어요. 새로고침하고 다시 해 볼까요?");
+    });
+  }
+
+  // ---------- 선생님: 피드백 보내기 ----------
+  var fbDlg = $("rc-fbdlg"), fbText = $("rc-fbtext"), fbCur = null;
+  function openFb(id) {
+    var d = items.filter(function (x) { return x.id === id; })[0]; if (!d) return;
+    fbCur = d;
+    var f = fbs[id];
+    $("rc-fbsrc").innerHTML = "<b>" + esc((d.sid ? d.sid + " " : "") + d.name) + "</b> · " + (faces[d.level] || "😣") + " " + esc(d.title) +
+      (d.why ? '<br><span class="meta">왜? ' + esc(d.why) + "</span>" : "");
+    $("rc-fbold").hidden = !f;
+    $("rc-fbold").textContent = f ? "지난 피드백 (" + (fbLabel[f.status] || "") + "): " + (f.text || "(글 없음)") : "";
+    fbText.value = "";
+    if (fbDlg.showModal) fbDlg.showModal(); else fbDlg.setAttribute("open", "");
+    fbText.focus();
+  }
+  function closeFb() { fbDlg.close ? fbDlg.close() : fbDlg.removeAttribute("open"); }
+  fbDlg.querySelector(".rc-quick").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    fbText.value = (fbText.value.trim() ? fbText.value.trim() + " " : "") + b.textContent; fbText.focus();
+  });
+  function sendFb(st) {
+    var d = fbCur; if (!d || !db) return;
+    var text = fbText.value.trim().slice(0, 500);
+    if (st === "feedback" && !text) { toast("어디를 고치면 좋을지 피드백을 적어 주세요 ✏️"); fbText.focus(); return; }
+    fs.setDoc(fs.doc(db, "discomfortFeedback", d.id), {
+      sid: d.sid, name: d.name, year: d.year || 0, title: d.title, text: text, status: st, at: fs.serverTimestamp()
+    }).then(function () {
+      closeFb(); toast(st === "approved" ? "통과시켰어요! 🎉" : "학생에게 되돌려 보냈어요 ↩️");
+    }).catch(function (err) { console.warn(err); toast("😢 보내지 못했어요. 다시 해 볼까요?"); });
+  }
+  $("rc-fbsend").addEventListener("click", function () { sendFb("feedback"); });
+  $("rc-fbok").addEventListener("click", function () { sendFb("approved"); });
+
   // ---------- 나도! / 탐구해 볼래 / 지우기 ----------
   list.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     if (b.dataset.like) like(b.dataset.like);
     if (b.dataset.explore) openExplore(b.dataset.explore);
     if (b.dataset.del) del(b.dataset.del);
+    if (b.dataset.fb) openFb(b.dataset.fb);
+    if (b.dataset.edit) startEdit(b.dataset.edit);
   });
   function like(id) {
     if (liked[id]) { toast("이미 공감했어요 🙋"); return; }
@@ -182,7 +295,11 @@
   function del(id) {
     if (!confirm("이 글을 지울까요? 지우면 되돌릴 수 없어요.")) return;
     if (!db) { items = items.filter(function (x) { return x.id !== id; }); store.set("records:local", items); draw(); return; }
-    fs.deleteDoc(fs.doc(db, "discomforts", id)).then(function () { toast("지웠어요 🗑️"); }).catch(function (err) {
+    if (editing === id) stopEdit();
+    var b = fs.writeBatch(db);
+    b.delete(fs.doc(db, "discomforts", id));
+    if (fbs[id]) b.delete(fs.doc(db, "discomfortFeedback", id));
+    b.commit().then(function () { toast("지웠어요 🗑️"); }).catch(function (err) {
       console.warn(err); toast("😢 지우지 못했어요.");
     });
   }
@@ -194,9 +311,9 @@
     var lv = { 1: "조금", 2: "꽤", 3: "엄청" };
     function cell(v) { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
     function day(t) { var d = new Date(t); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2) + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
-    var lines = [["학년도", "학번", "이름", "무엇이 불편했나요", "어디에서", "얼마나 불편해요", "왜 불편할까요", "나도! 수", "쓴 날짜"].map(cell).join(",")];
+    var lines = [["학년도", "학번", "이름", "무엇이 불편했나요", "어디에서", "얼마나 불편해요", "왜 불편할까요", "나도! 수", "쓴 날짜", "피드백 상태", "선생님 피드백"].map(cell).join(",")];
     rows.forEach(function (d) {
-      lines.push([d.year || "", d.sid, d.name, d.title, d.place, lv[d.level] || d.level, d.why, d.likes || 0, day(d.time)].map(cell).join(","));
+      lines.push([d.year || "", d.sid, d.name, d.title, d.place, lv[d.level] || d.level, d.why, d.likes || 0, day(d.time), fbs[d.id] ? (fbLabel[fbs[d.id].status] || "").replace(/^\S+ /, "") : "", fbs[d.id] ? fbs[d.id].text : ""].map(cell).join(","));
     });
     var blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
     var a = document.createElement("a");
@@ -232,7 +349,7 @@
   $("rc-pick").addEventListener("click", function () {
     var q = qq.value.trim();
     if (!q) { toast("탐구 질문을 적어 주세요 ✏️"); qq.focus(); return; }
-    store.set("records:topic", { title: current ? current.title : "", question: q });
+    store.set("records:topic", { id: current ? current.id : "", title: current ? current.title : "", question: q });
     dlg.close ? dlg.close() : dlg.removeAttribute("open");
     drawTopic(); toast("내 탐구 주제로 정했어요! ⭐");
     window.scrollTo({ top: 0, behavior: "smooth" });
