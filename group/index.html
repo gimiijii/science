@@ -11,41 +11,41 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <!-- 공통 디자인 (전체 디자인 담당) -->
-<link rel="stylesheet" href="../assets/style.css?v=16">
+<link rel="stylesheet" href="../assets/style.css?v=17">
 <!-- 이 카테고리만의 디자인 -->
-<link rel="stylesheet" href="page.css?v=4">
+<link rel="stylesheet" href="page.css?v=5">
 </head>
 <body>
 <header class="top">
   <div class="top-inner">
-    <a class="brand" href="../index.html"><span class="chick" aria-hidden="true">🐥</span> 💛 이지쌤의 이지한 과학 💛</a>
+    <a class="brand" href="../index.html">이지쌤의 이지한 과학</a>
     <nav class="menu" aria-label="카테고리"></nav>
   </div>
 </header>
 <main class="wrap">
 <!-- ===== 여기부터 이 페이지 내용 ===== -->
-<div class="page-head no-print"><span class="icon" aria-hidden="true">🤝</span><div><h1>조별 탐구</h1><p>공유코드로 우리 조에 들어가서, 실험 보고서 하나를 다 같이 써요.</p></div></div>
+<div class="page-head no-print"><div><h1>조별 탐구</h1><p>공유코드로 우리 조에 들어가서, 실험 보고서 하나를 다 같이 써요.</p></div></div>
 <p class="gp-msg" id="gp-msg" role="status">불러오는 중이에요…</p>
 
 <!-- 처음 화면: 학생은 코드 넣기, 선생님은 조 만들기 -->
 <div id="gp-home" hidden>
   <form class="box gp-join" id="gp-join" onsubmit="return false" hidden>
-    <h2>🔑 공유코드로 들어가기</h2>
+    <h2>공유코드로 들어가기</h2>
     <label for="gp-code">선생님이 알려 준 코드 6글자</label>
     <div class="gp-join-row">
       <input type="text" id="gp-code" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234">
-      <button class="btn" type="submit">들어가기 🐥</button>
+      <button class="btn" type="submit">들어가기</button>
     </div>
     <p class="gp-err" id="gp-join-err" role="alert"></p>
   </form>
   <div class="gp-tools" id="gp-filter" role="search" hidden>
-    <input type="search" id="gp-find" aria-label="검색" placeholder="🔍 주제, 반, 코드, 학생 이름으로 찾기" autocomplete="off">
+    <input type="search" id="gp-find" aria-label="검색" placeholder="주제, 반, 코드, 학생 이름으로 찾기" autocomplete="off">
     <select id="gp-show" aria-label="학년도별로 보기"></select>
     <select id="gp-showcls" aria-label="반별로 보기"></select>
-    <button class="btn" type="button" id="gp-new" aria-expanded="false" aria-controls="gp-make">➕ 새 코드 만들기</button>
+    <button class="btn" type="button" id="gp-new" aria-expanded="false" aria-controls="gp-make">새 코드 만들기</button>
   </div>
   <form class="box" id="gp-make" onsubmit="return false" hidden>
-    <h2>🧑‍🏫 조 만들기</h2>
+    <h2>조 만들기</h2>
     <div class="gp-make-row">
       <div class="gp-w-year"><label for="gp-year">학년도</label><select id="gp-year"></select></div>
       <div><label for="gp-task">탐구 주제</label><input type="text" id="gp-task" maxlength="60" placeholder="예) 전압과 전류의 관계"></div>
@@ -53,7 +53,7 @@
     </div>
     <p class="gp-lab" id="gp-cls-lab">반 고르기 <small>여러 반을 눌러서 한 번에 만들 수 있어요</small></p>
     <div class="gp-classes" id="gp-classes" role="group" aria-labelledby="gp-cls-lab"></div>
-    <div class="gp-addcls"><input type="text" id="gp-newcls" maxlength="20" aria-label="추가할 반 이름" placeholder="예) 3학년 1반 또는 3-1"><button class="btn ghost small" type="button" id="gp-addcls">➕ 반 추가</button></div>
+    <div class="gp-addcls"><input type="text" id="gp-newcls" maxlength="20" aria-label="추가할 반 이름" placeholder="예) 3학년 1반 또는 3-1"><button class="btn ghost small" type="button" id="gp-addcls">반 추가</button></div>
     <div class="gp-picked" id="gp-picked"></div>
     <div class="row"><button class="btn" type="submit" id="gp-go">공유코드 만들기</button></div>
     <p class="gp-err" id="gp-make-err" role="alert"></p>
@@ -70,9 +70,9 @@
 </div>
 <!-- ===== 여기까지 이 페이지 내용 ===== -->
 </main>
-<footer class="foot">💛 이지쌤의 이지한 과학 💛 · 조별 보고서는 저절로 저장되고 조원 모두에게 보여요</footer>
-<script src="../assets/common.js?v=15"></script>
-<script src="sync.js?v=1"></script>
-<script src="page.js?v=4"></script>
+<footer class="foot">이지쌤의 이지한 과학 · 조별 보고서는 저절로 저장되고 조원 모두에게 보여요</footer>
+<script src="../assets/common.js?v=16"></script>
+<script src="sync.js?v=2"></script>
+<script src="page.js?v=5"></script>
 </body>
 </html>

@@ -17,26 +17,26 @@
 
   // ---------- 보고서 칸 ----------
   var SECTIONS = [
-    { id: "g1", title: "👥 우리 조", fields: [
+    { id: "g1", title: "우리 조", fields: [
       { k: "topic", label: "탐구 주제", ph: "예) 빛과 광합성" },
       { k: "date", label: "실험한 날", type: "date" },
       { k: "roles", label: "역할 나누기", area: 1, ph: "예) 민준: 시간 재기 / 서연: 기포 세기 / 지우: 기록하기" }] },
-    { id: "g2", title: "❓ 탐구 질문", fields: [
+    { id: "g2", title: "탐구 질문", fields: [
       { k: "question", label: "무엇을 어떻게 바꾸면 무엇이 어떻게 될까?", area: 1, ph: "예) 광원과 검정말 사이의 거리를 늘리면 1분 동안 나오는 기포 수는 어떻게 될까?" }] },
-    { id: "g3", title: "🔧 변인 정하기", fields: [
+    { id: "g3", title: "변인 정하기", fields: [
       { k: "iv", label: "조작 변인 <small>우리가 바꾸는 것 (표의 가로축)</small>", ph: "예) 광원과의 거리(cm)" },
       { k: "dv", label: "종속 변인 <small>재는 것과 단위 (세로축)</small>", ph: "예) 1분 동안 나온 기포 수(개)" },
       { k: "cv", label: "통제 변인 <small>똑같이 맞추는 것</small>", area: 1, ph: "예) 검정말의 길이, 물의 양, 물의 온도" }] },
-    { id: "g4", title: "🧪 실험 방법", fields: [
+    { id: "g4", title: "실험 방법", fields: [
       { k: "materials", label: "준비물", area: 1 },
       { k: "steps", label: "실험 과정 <small>한 줄에 한 가지씩 순서대로</small>", area: 1, ph: "예) 광원과의 거리를 10 cm로 맞춘다.\n1분 동안 기포 수를 센다." }] },
-    { id: "g5", title: "📊 실험 결과", table: true, fields: [
+    { id: "g5", title: "실험 결과", table: true, fields: [
       { k: "observe", label: "관찰한 것 <small>숫자로 잴 수 없는 변화</small>", area: 1 }] },
-    { id: "g6", title: "🔎 결과 해석과 결론", fields: [
+    { id: "g6", title: "결과 해석과 결론", fields: [
       { k: "found", label: "결과에서 알게 된 것", area: 1, ph: "예) 거리가 멀어질수록 기포 수가 줄어들었다." },
       { k: "conclusion", label: "결론 <small>탐구 질문에 대한 답을 한 문장으로</small>", area: 1 },
       { k: "improve", label: "아쉬운 점, 다음에 바꾸고 싶은 점", area: 1 }] },
-    { id: "g7", title: "💬 내가 한 일과 느낀 점", people: true, fields: [] }
+    { id: "g7", title: "내가 한 일과 느낀 점", people: true, fields: [] }
   ];
   var MAIN = []; SECTIONS.forEach(function (s) { s.fields.forEach(function (f) { MAIN.push(f.k); }); });
 
@@ -55,7 +55,7 @@
   // ---------- 시작 ----------
   S.init().then(function () {
     fs = S.fs; db = S.db; uid = S.uid; admin = S.admin; route();
-  }).catch(function (e) { console.warn(e); msg("😢 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요."); });
+  }).catch(function (e) { console.warn(e); msg("불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요."); });
 
   window.addEventListener("popstate", route);
   function go(code) { history.pushState(null, "", code ? "?g=" + code : location.pathname); route(); }
@@ -101,17 +101,17 @@
       findClasses();
     }).catch(function (e) {
       console.warn(e);
-      msg(e.code === "permission-denied" ? "🔧 아직 조별 탐구를 쓸 준비가 안 됐어요. 선생님이 Firebase 보안 규칙을 새로 게시해야 해요." : "😢 목록을 불러오지 못했어요. 새로고침해 주세요.");
+      msg(e.code === "permission-denied" ? "아직 조별 탐구를 쓸 준비가 안 됐어요. 선생님이 Firebase 보안 규칙을 새로 게시해야 해요." : "목록을 불러오지 못했어요. 새로고침해 주세요.");
     });
   }
   function card(g) {
     var p = percent(g), names = people(g).map(function (m) { return m.name; }).join(", ");
     return '<div class="gp-card"><h3>' + esc(g.name) + (g.open ? "" : " 🔒") + "</h3>" +
       ("<p>" + esc(g.year) + "학년도 " + esc(g.cls) + (g.task ? " · " + esc(g.task) : "") + "</p>") +
-      "<p>" + (names ? "👥 " + esc(names) : "아직 들어온 사람이 없어요") + "</p>" +
+      "<p>" + (names ? esc(names) : "아직 들어온 사람이 없어요") + "</p>" +
       '<div class="gp-bar"><i style="width:' + p + '%"></i></div>' +
       "<p>" + (g.at ? "마지막 저장 " + when(g.at) : "아직 쓰지 않았어요") + "</p>" +
-      '<div class="gp-card-btns"><button class="btn small" type="button" data-go="' + esc(g.code) + '">' + "이어서 쓰기 ✏️</button></div></div>";
+      '<div class="gp-card-btns"><button class="btn small" type="button" data-go="' + esc(g.code) + '">' + "이어서 쓰기</button></div></div>";
   }
   // 한 번에 만든 조들을 한 묶음으로 봐요. 주제 기능 전에 만든 조는 반과 만든 시각으로 묶어요.
   function setOf(g) { return g.set || g.year + "|" + g.cls + "|" + (g.createdAt ? g.createdAt.toMillis() : 0); }
@@ -151,13 +151,13 @@
   function chip(g, hit) {
     var ps = people(g), p = percent(g);
     return '<button type="button" class="gp-chip' + (hit ? " hit" : "") + '" data-go="' + esc(g.code) + '" title="보고서 보기' + (ps.length ? ": " + esc(ps.map(function (x) { return x.name; }).join(", ")) : "") + '"><span>' + esc(g.name) + (g.open ? "" : " 🔒") + '<b class="gp-codeview">' + esc(g.code) + "</b></span>" +
-      "<small>" + (ps.length ? "👥 " + esc(ps.map(function (x) { return x.name; }).join(", ")) : "아직 아무도 없어요") + '</small><div class="gp-bar" aria-label="' + p + '% 씀"><i style="width:' + p + '%"></i></div></button>';
+      "<small>" + (ps.length ? esc(ps.map(function (x) { return x.name; }).join(", ")) : "아직 아무도 없어요") + '</small><div class="gp-bar" aria-label="' + p + '% 씀"><i style="width:' + p + '%"></i></div></button>';
   }
   function row(id, hits) {
     var gs = sets[id], g = gs[0];
     return '<div class="gp-set" data-set="' + esc(id) + '"><h3>' + esc(g.cls) + "<small>" + gs.length + '개 조</small></h3><div class="gp-chips">' +
       gs.map(function (x) { return chip(x, hits && hits.length < gs.length && hits.indexOf(x) >= 0); }).join("") + "</div>" +
-      '<div class="gp-rbtns"><button class="btn ghost small" type="button" data-copyall aria-label="' + esc(g.cls) + ' 코드 복사">📋 복사</button><button class="btn ghost small" type="button" data-edit>✏️ 고치기</button></div>' +
+      '<div class="gp-rbtns"><button class="btn ghost small" type="button" data-copyall aria-label="' + esc(g.cls) + ' 코드 복사">복사</button><button class="btn ghost small" type="button" data-edit>고치기</button></div>' +
       '<form class="box gp-set-edit" hidden><div class="gp-make-row">' +
       '<div class="gp-w-year"><label>학년도<select name="year">' + yearOptions(g.year) + "</select></label></div>" +
       '<div><label>탐구 주제<input type="text" name="task" maxlength="60" value="' + esc(g.task || "") + '"></label></div>' +
@@ -165,7 +165,7 @@
       '<div class="gp-w-n"><label>조 개수<input type="number" name="n" min="1" max="12" value="' + gs.length + '"></label></div>' +
       '<button class="btn" type="submit">저장하기</button><button class="btn ghost" type="button" data-edit>닫기</button></div>' +
       '<p class="tip">조 개수를 늘리면 새 코드가 생기고, 줄이면 번호가 큰 조부터 지워요. 쓴 글이 있는 조는 지우기 전에 다시 물어봐요.</p>' +
-      '<div class="gp-dels"><b>🗑️ 코드 지우기</b>' + gs.map(function (x) { return '<button class="btn ghost small" type="button" data-delcode="' + esc(x.code) + '">' + esc(x.name) + "</button>"; }).join("") +
+      '<div class="gp-dels"><b>코드 지우기</b>' + gs.map(function (x) { return '<button class="btn ghost small" type="button" data-delcode="' + esc(x.code) + '">' + esc(x.name) + "</button>"; }).join("") +
       '<button class="btn ghost small" type="button" data-delset>이 반 모두</button></div><p class="gp-err" role="alert"></p></form></div>';
   }
   function drawTopics() {
@@ -185,10 +185,10 @@
       var n = rows.reduce(function (a, r) { return a + sets[r.id].length; }, 0);
       var open = some || opened[t]; // 찾은 것은 바로 펴서 보여 줘요
       return '<details class="gp-topic" data-topic="' + esc(t) + '"' + (open ? " open" : "") + "><summary><h2>" + (g.task ? esc(g.task) : "주제 없음") + "</h2><span>" + esc(g.year) + "학년도 · " + rows.length + "개 반 · " + n + '개 조</span><span class="gp-tbtns">' +
-        '<button class="btn ghost small" type="button" data-copytopic>📋 코드 모두 복사</button><button class="btn ghost small" type="button" data-rename>✏️ 주제 고치기</button></span></summary>' +
+        '<button class="btn ghost small" type="button" data-copytopic>코드 모두 복사</button><button class="btn ghost small" type="button" data-rename>주제 고치기</button></span></summary>' +
         '<form class="gp-rename" hidden><input type="text" name="task" maxlength="60" aria-label="새 탐구 주제" value="' + esc(g.task || "") + '"><button class="btn small" type="submit">보이는 ' + rows.length + "개 반 모두 바꾸기</button></form>" +
         rows.map(function (r) { return row(r.id, r.hits); }).join("") + "</details>";
-    }).join("") || (total ? "" : '<div class="empty"><span class="e">🐣</span>' + (year ? year + "학년도에 " : "") + "아직 만든 조가 없어요. <b>➕ 새 코드 만들기</b>를 눌러 주세요.</div>");
+    }).join("") || (total ? "" : '<div class="empty"><span class="e">🐣</span>' + (year ? year + "학년도에 " : "") + "아직 만든 조가 없어요. <b>새 코드 만들기</b>를 눌러 주세요.</div>");
   }
   function codeText(ids) {
     return ids.map(function (id) { var gs = sets[id]; return "[" + gs[0].cls + "]\n" + gs.map(function (g) { return g.name + ": " + g.code; }).join("\n"); }).join("\n\n");
@@ -202,7 +202,7 @@
   $("gp-list").addEventListener("toggle", function (e) { // 검색 중에 저절로 펴진 것은 기억하지 않아요
     var d = e.target; if (d.dataset.topic != null && !matcher() && !$("gp-showcls").value) opened[d.dataset.topic] = d.open;
   }, true);
-  function openMake(on) { $("gp-make").hidden = !on; $("gp-new").setAttribute("aria-expanded", on); $("gp-new").textContent = on ? "✖ 만들기 닫기" : "➕ 새 코드 만들기"; }
+  function openMake(on) { $("gp-make").hidden = !on; $("gp-new").setAttribute("aria-expanded", on); $("gp-new").textContent = on ? "✖ 만들기 닫기" : "새 코드 만들기"; }
   $("gp-new").addEventListener("click", function () { var on = $("gp-make").hidden; openMake(on); if (on) $("gp-task").focus(); });
   function setBox(el) { return el.closest("[data-set]"); }
   function rowIds(top) { return [].map.call(top.querySelectorAll("[data-set]"), function (x) { return x.dataset.set; }); }
@@ -223,7 +223,7 @@
     var full = gs.filter(written), some = gs.filter(function (g) { return !written(g) && people(g).length; });
     var line = function (g) { var n = people(g).map(function (p) { return p.name; }).join(", "); return "· " + g.name + (n ? " (" + n + ")" : ""); };
     var names = gs.map(function (g) { return g.name; }).join(", ");
-    if (full.length) return confirm("⚠️ 아이들이 쓴 보고서가 있는 조예요!\n" + full.map(line).join("\n") + "\n\n" + names + "의 코드를 지우면 이 보고서도 함께 사라지고, 되돌릴 수 없어요.\n정말 지울까요?");
+    if (full.length) return confirm("아이들이 쓴 보고서가 있는 조예요!\n" + full.map(line).join("\n") + "\n\n" + names + "의 코드를 지우면 이 보고서도 함께 사라지고, 되돌릴 수 없어요.\n정말 지울까요?");
     if (some.length) return confirm("아직 쓴 글은 없지만 들어온 학생이 있어요.\n" + some.map(line).join("\n") + "\n\n" + names + "의 코드를 지울까요? 되돌릴 수 없어요.");
     return confirm(names + "의 코드를 지울까요? (아직 아무도 들어오지 않았어요)");
   }
@@ -450,17 +450,17 @@
       '<div class="gp-side-code"><span class="gp-codeview">' + esc(r.code) + '</span><button class="btn ghost small" type="button" id="gp-copy">복사</button></div>' +
       '<h3>함께 쓰는 사람</h3><ul class="gp-people" id="gp-people"></ul>' +
       '<h3>보고서 순서</h3><ul class="gp-nav">' + SECTIONS.map(function (s) { return '<li><a href="#' + s.id + '"><span>' + s.title + '</span><span data-done="' + s.id + '"></span></a></li>'; }).join("") + "</ul>" +
-      '<h3>같은 조로 자세히 쓰기</h3><div class="gp-btns" style="margin-top:0"><a class="btn small" href="../design/index.html?g=' + r.code + '">📝 탐구 설계</a><a class="btn small" href="../results/index.html?g=' + r.code + '">📊 결과 정리</a></div>' +
-      '<p class="gp-save" id="gp-save" role="status">' + (admin ? "선생님은 읽기만 할 수 있어요." : "저절로 저장되지만, 다 쓰면 💾 임시저장도 눌러 주세요.") + "</p>" +
-      '<div class="gp-btns">' + (admin ? "" : '<button class="btn" type="button" data-gsave>💾 임시저장</button>') + '<button class="btn ghost small" type="button" id="gp-print">🖨️ 인쇄하기</button>' +
-      (admin ? '<button class="btn ghost small" type="button" id="gp-lock"></button><button class="btn ghost small" type="button" id="gp-del">🗑️ 이 조 지우기</button>' : "") + "</div></div>";
+      '<h3>같은 조로 자세히 쓰기</h3><div class="gp-btns" style="margin-top:0"><a class="btn small" href="../design/index.html?g=' + r.code + '">탐구 설계</a><a class="btn small" href="../results/index.html?g=' + r.code + '">결과 정리</a></div>' +
+      '<p class="gp-save" id="gp-save" role="status">' + (admin ? "선생님은 읽기만 할 수 있어요." : "저절로 저장되지만, 다 쓰면 임시저장도 눌러 주세요.") + "</p>" +
+      '<div class="gp-btns">' + (admin ? "" : '<button class="btn" type="button" data-gsave>임시저장</button>') + '<button class="btn ghost small" type="button" id="gp-print">인쇄하기</button>' +
+      (admin ? '<button class="btn ghost small" type="button" id="gp-lock"></button><button class="btn ghost small" type="button" id="gp-del">이 조 지우기</button>' : "") + "</div></div>";
     $("gp-report").innerHTML = '<div class="gp-print-head"><h1 id="gp-ptitle"></h1><p id="gp-pnames"></p></div>' +
-      (admin ? '<form class="box gp-say no-print" id="gp-sayform" onsubmit="return false"><h2>💌 선생님 한마디</h2><textarea id="gp-sayin" maxlength="2000" aria-label="선생님 한마디" placeholder="조원 모두에게 보여요"></textarea><div class="row"><button class="btn small" type="submit">보내기</button></div></form>'
-             : '<div class="box gp-say no-print" id="gp-saybox" hidden><h2>💌 선생님 한마디</h2><p id="gp-saytext"></p></div>') +
+      (admin ? '<form class="box gp-say no-print" id="gp-sayform" onsubmit="return false"><h2>선생님 한마디</h2><textarea id="gp-sayin" maxlength="2000" aria-label="선생님 한마디" placeholder="조원 모두에게 보여요"></textarea><div class="row"><button class="btn small" type="submit">보내기</button></div></form>'
+             : '<div class="box gp-say no-print" id="gp-saybox" hidden><h2>선생님 한마디</h2><p id="gp-saytext"></p></div>') +
       SECTIONS.map(function (s) {
         return '<section class="box"><h2 id="' + s.id + '">' + s.title + "</h2>" + (s.table ? '<div id="gp-table"></div>' : "") +
           s.fields.map(field).join("") + (s.people ? '<div id="gp-mine"></div>' : "") + "</section>";
-      }).join("") + (admin ? "" : '<div class="row gp-end"><button class="btn" type="button" data-gsave>💾 임시저장</button></div>');
+      }).join("") + (admin ? "" : '<div class="row gp-end"><button class="btn" type="button" data-gsave>임시저장</button></div>');
     $("gp-back").onclick = function (e) { e.preventDefault(); go(""); };
     $("gp-copy").onclick = function () { copy(r.code); };
     $("gp-print").onclick = function () { window.print(); };
@@ -492,7 +492,7 @@
       for (j = 0; j <= tr; j++) h += '<td><input type="text" maxlength="60" data-k="c' + i + "_" + j + '"' + (j ? ' inputmode="decimal"' : "") + ' aria-label="' + (i + 1) + "번째 줄 " + (j ? j + "회" : "조건") + '"></td>';
       h += '<td class="avg" data-avg="' + i + '"></td></tr>';
     }
-    box.innerHTML = h + '</tbody></table></div><div class="row no-print" id="gp-tctl"><button class="btn small" type="button" data-rows="1">➕ 줄 추가</button><button class="btn ghost small" type="button" data-rows="-1">➖ 마지막 줄 빼기</button>' +
+    box.innerHTML = h + '</tbody></table></div><div class="row no-print" id="gp-tctl"><button class="btn small" type="button" data-rows="1">줄 추가</button><button class="btn ghost small" type="button" data-rows="-1">마지막 줄 빼기</button>' +
       '<label for="gp-trials" style="margin:0">측정 횟수</label><select id="gp-trials" class="gp-trials">' + [1, 2, 3, 4, 5].map(function (n) { return '<option value="' + n + '"' + (n === tr ? " selected" : "") + ">" + n + "번</option>"; }).join("") + "</select>" +
       '<select id="gp-gtype" class="gp-trials" aria-label="그래프 모양"><option value="bar">막대그래프</option><option value="line">꺾은선그래프</option></select></div>' +
       '<svg class="chart gp-chart" id="gp-chart" viewBox="0 0 640 300" role="img"></svg>';
@@ -571,10 +571,10 @@
       document.querySelector('[data-done="' + s.id + '"]').textContent = ks.length && n === ks.length ? "✅" : n + "/" + ks.length;
     });
     document.querySelectorAll("[data-gsave]").forEach(function (b) { b.disabled = !ok; });
-    if (admin) $("gp-lock").textContent = g.open ? "🔒 쓰기 닫기" : "🔓 쓰기 열기";
+    if (admin) $("gp-lock").textContent = g.open ? "쓰기 닫기" : "쓰기 열기";
     else {
       $("gp-saybox").hidden = !g.say; $("gp-saytext").textContent = g.say || "";
-      if (!g.open) saveText("🔒 선생님이 쓰기를 닫았어요. 읽기만 할 수 있어요.");
+      if (!g.open) saveText("선생님이 쓰기를 닫았어요. 읽기만 할 수 있어요.");
     }
     drawHere(r);
   }

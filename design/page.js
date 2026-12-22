@@ -4,8 +4,8 @@
   var proc = document.getElementById("proc");
   var VER_NAME = { draft: "초안", final: "탐구버디와 함께한 최종안" };
   var VER_TIP = {
-    draft: "✏️ 먼저 혼자 힘으로 끝까지 써 보세요. 틀려도 괜찮아요! 막히면 💡 힌트를 눌러 보세요.",
-    final: "🤝 탐구버디와 초안을 같이 읽고 고쳐 써요. '초안 내용 불러오기'를 누르면 초안에서 시작할 수 있어요."
+    draft: "먼저 혼자 힘으로 끝까지 써 보세요. 틀려도 괜찮아요! 막히면 힌트를 눌러 보세요.",
+    final: "탐구버디와 초안을 같이 읽고 고쳐 써요. '초안 내용 불러오기'를 누르면 초안에서 시작할 수 있어요."
   };
   // 학번·이름은 로그인 정보에서 가져와요
   function me() {
@@ -174,7 +174,7 @@
   function drawPain() {
     var box = pid("pick");
     box.hidden = !pain;
-    box.innerHTML = pain ? '<div><b class="pain-t">😣 ' + esc(pain.title) + "</b>" +
+    box.innerHTML = pain ? '<div><b class="pain-t">' + esc(pain.title) + "</b>" +
       (pain.place ? ' <span class="pain-tag">' + esc(pain.place) + "</span>" : "") +
       (pain.why ? '<p><b>왜?</b> ' + esc(pain.why) + "</p>" : "") +
       '<p class="ex">이 불편함에서 <b>바꿔 볼 수 있는 것</b>은 뭘까? 그러면 <b>무엇이 달라질까?</b></p></div>' +
@@ -185,7 +185,7 @@
   function painLabel() {
     var open = !pid("panel").hidden;
     pid("open").setAttribute("aria-expanded", open ? "true" : "false");
-    pid("open").textContent = open ? "▲ 목록 닫기" : pain ? "😣 다른 불편함 고르기" : "😣 불편함 기록소에서 찾아보기";
+    pid("open").textContent = open ? "▲ 목록 닫기" : pain ? "다른 불편함 고르기" : "불편함 기록소에서 찾아보기";
   }
   function painStatus(msg) { pid("st").textContent = msg; pid("st").hidden = !msg; }
   function isMyPain(x) { return x.sid === painMe.sid && (!painMe.year || !x.year || x.year === painMe.year); }
@@ -246,7 +246,7 @@
       drawPains();
     }).catch(function (e) {
       console.warn("불편함 불러오기 실패", e);
-      painStatus("😢 불편함을 불러오지 못했어요. 인터넷 연결을 확인하고 🔄 새로고침을 눌러 주세요.");
+      painStatus("불편함을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침을 눌러 주세요.");
     }).then(function () { painLoading = false; });
   }
   function showPains(open) {
@@ -410,7 +410,7 @@
     if (!show) { if (box) box.remove(); return; }
     if (!box) {
       box = document.createElement("details"); box.className = "was";
-      box.innerHTML = '<summary>✏️ 바뀜 · 초안과 비교</summary><div></div>';
+      box.innerHTML = '<summary>바뀜 · 초안과 비교</summary><div></div>';
       if (host) host.appendChild(box); else el.insertAdjacentElement("afterend", box);
     }
     box.querySelector("div").innerHTML = html;
@@ -474,7 +474,7 @@
   var infoBox = f.querySelector(":scope > .box:not(.step)");
   if (infoBox) infoBox.id = "st0";
   var SECS = [
-    { id: "st0", n: "📌", title: "탐구 정보", wide: true },
+    { id: "st0", n: "0", title: "탐구 정보", wide: true },
     { id: "st1", n: "1", title: "탐구 질문", wide: true },
     { id: "st2", n: "2", title: "변인 정하기" },
     { id: "st3", n: "3", title: "통제 변인" },
@@ -487,7 +487,7 @@
     var bar = document.createElement("div");
     bar.className = "done-bar no-print";
     bar.innerHTML = (i > 0 ? '<button type="button" class="btn ghost" data-go-sec="' + SECS[i - 1].id + '">← 이전 단계</button>' : "") +
-      '<button type="button" class="btn done-btn" data-close>✅ 완료</button>' +
+      '<button type="button" class="btn done-btn" data-close>완료</button>' +
       (i < SECS.length - 1 ? '<button type="button" class="btn ghost" data-go-sec="' + SECS[i + 1].id + '">다음 단계 →</button>' : "");
     sec.appendChild(bar);
   });
@@ -542,7 +542,7 @@
     var h = esc(v); if (multi) h = h.replace(/\n/g, "<br>");
     return ch ? '<span class="chg">' + h + "</span>" : h;
   }
-  function stat(done, some) { return done ? '<span class="ov-st ok">✅ 다 썼어요</span>' : some ? '<span class="ov-st mid">✏️ 쓰는 중</span>' : '<span class="ov-st">○ 아직이에요</span>'; }
+  function stat(done, some) { return done ? '<span class="ov-st ok">✅ 다 썼어요</span>' : some ? '<span class="ov-st mid">쓰는 중</span>' : '<span class="ov-st">○ 아직이에요</span>'; }
   window.renderOverview = function () {
     if (!ov) return;
     var d = ver === "final" ? store.get("design:draft", {}) : {};
@@ -554,21 +554,21 @@
     var unit = function (a, u) { return show(a, d) + (val(u) ? " <small>(" + show(u, d) + ")</small>" : ""); };
     var body = {
       st0: '<div class="ov-info"><span><b>탐구 No.</b> ' + show("no", d) + '</span><span><b>날짜</b> ' + show("date", d) + '</span><span class="grow"><b>주제</b> ' + show("topic", d) + "</span></div>",
-      st1: (pain ? '<p class="ov-pain">😣 <b>불편함</b> ' + esc(pain.title) + "</p>" : "") + (val("question") ? '<p class="ov-q">❓ ' + show("question", d, true) + "</p>" : pain ? '<p class="ov-empty">이 불편함으로 탐구 질문을 만들어 보세요 ✏️</p>' : ""),
+      st1: (pain ? '<p class="ov-pain"><b>불편함</b> ' + esc(pain.title) + "</p>" : "") + (val("question") ? '<p class="ov-q">' + show("question", d, true) + "</p>" : pain ? '<p class="ov-empty">이 불편함으로 탐구 질문을 만들어 보세요 ✏️</p>' : ""),
       st2: (val("ivTerm") || val("dvTerm") || val("iv1") || val("iv2")) ?
-        '<div class="ov-var iv"><b>🔧 조작 변인</b> ' + unit("ivTerm", "ivUnit") + (val("ivTool") ? ' · 도구: ' + show("ivTool", d) : "") +
+        '<div class="ov-var iv"><b>조작 변인</b> ' + unit("ivTerm", "ivUnit") + (val("ivTool") ? ' · 도구: ' + show("ivTool", d) : "") +
         (val("iv1") ? '<div class="ov-sub">① ' + show("iv1", d) + "</div>" : "") + (val("iv2") ? '<div class="ov-sub">② ' + show("iv2", d) + "</div>" : "") + (val("iv3") ? '<div class="ov-sub">③ ' + show("iv3", d, true) + "</div>" : "") + "</div>" +
-        '<div class="ov-var dv"><b>📏 종속 변인</b> ' + unit("dvTerm", "dvUnit") + (val("dvTool") ? ' · 도구: ' + show("dvTool", d) : "") +
+        '<div class="ov-var dv"><b>종속 변인</b> ' + unit("dvTerm", "dvUnit") + (val("dvTool") ? ' · 도구: ' + show("dvTool", d) : "") +
         (val("dvHow") ? '<div class="ov-sub">' + show("dvHow", d) + "</div>" : "") + "</div>" : "",
-      st3: cvs.length ? '<ul class="ov-chips">' + cvs.map(function (k) { return "<li>🔒 " + show(k, d) + "</li>"; }).join("") + "</ul>" : "",
+      st3: cvs.length ? '<ul class="ov-chips">' + cvs.map(function (k) { return "<li>" + show(k, d) + "</li>"; }).join("") + "</ul>" : "",
       st4: (val("materials") || steps.some(Boolean)) ?
-        (val("materials") ? '<p><b>🧰 준비물</b> ' + show("materials", d, true) + "</p>" : "") +
+        (val("materials") ? '<p><b>준비물</b> ' + show("materials", d, true) + "</p>" : "") +
         (steps.some(Boolean) ? '<ol class="ov-steps">' + steps.map(function (s, i) {
           if (!s) return "";
           var h = esc(s).replace(/\n/g, "<br>");
           return "<li>" + (ver === "final" && s !== String(ds[i] || "").trim() ? '<span class="chg">' + h + "</span>" : h) + "</li>";
         }).join("") + "</ol>" : "") +
-        "<p><b>🔁 반복</b> 조건마다 " + esc(f.reps.value || "3") + "회" + (safe.length ? ' &nbsp; <b>⚠️ 안전</b> ' + safe.map(esc).join(", ") : "") + "</p>" : ""
+        "<p><b>반복</b> 조건마다 " + esc(f.reps.value || "3") + "회" + (safe.length ? ' &nbsp; <b>안전</b> ' + safe.map(esc).join(", ") : "") + "</p>" : ""
     };
     var done = {
       st0: !!val("topic"), st1: !!val("question"), st2: !!(val("ivTerm") && val("dvTerm")),
@@ -576,16 +576,16 @@
     };
     var some = { st0: val("date") || val("topic"), st1: val("question") || pain, st2: body.st2, st3: cvs.length, st4: body.st4 };
     var h = '<p class="print-only ov-title">' + esc(document.getElementById("print-title").textContent) + "</p>";
-    h += '<p class="ov-help no-print">👆 쓰고 싶은 줄을 누르세요.' + (ver === "final" ? ' <span class="chg">빨간 글씨</span>는 초안에서 바뀐 곳이에요.' : "") + "</p>";
+    h += '<p class="ov-help no-print">쓰고 싶은 줄을 누르세요.' + (ver === "final" ? ' <span class="chg">빨간 글씨</span>는 초안에서 바뀐 곳이에요.' : "") + "</p>";
     h += '<div class="ov-grid">' + SECS.map(function (sc) {
       var sec = document.getElementById(sc.id);
       var nCh = sec ? sec.querySelectorAll(".changed").length : 0;
-      var flag = sec && sec.querySelector(".rv-flag") ? '<span class="ov-flag">💬 선생님 피드백</span>' : "";
+      var flag = sec && sec.querySelector(".rv-flag") ? '<span class="ov-flag">선생님 피드백</span>' : "";
       return '<button type="button" class="ov-card' + (sc.wide ? " wide" : "") + (done[sc.id] ? " done" : "") + '" data-sec="' + sc.id + '">' +
         '<span class="ov-head"><span class="ov-n">' + sc.n + '</span><span class="ov-t">' + sc.title + "</span>" + stat(done[sc.id], some[sc.id]) +
-        (nCh ? '<span class="ov-chg">✏️ 바뀜 ' + nCh + "</span>" : "") + flag + "</span>" +
-        '<span class="ov-body">' + (body[sc.id] || '<span class="ov-empty big">눌러서 써 보세요 ✏️</span>') + "</span>" +
-        '<span class="ov-edit no-print">' + (some[sc.id] ? "✏️ 고치기" : "✏️ 쓰기") + "</span></button>";
+        (nCh ? '<span class="ov-chg">바뀜 ' + nCh + "</span>" : "") + flag + "</span>" +
+        '<span class="ov-body">' + (body[sc.id] || '<span class="ov-empty big">눌러서 써 보세요</span>') + "</span>" +
+        '<span class="ov-edit no-print">' + (some[sc.id] ? "고치기" : "쓰기") + "</span></button>";
     }).join("") + "</div>";
     ov.innerHTML = h;
   };
@@ -620,9 +620,9 @@
   function showSaved() {
     var t = store.get("design:savedAt", 0);
     st.classList.toggle("dirty", dirty);
-    if (dirty) st.textContent = "✏️ 고친 내용이 있어요. 💾 임시저장을 눌러 주세요";
+    if (dirty) st.textContent = "고친 내용이 있어요. 임시저장을 눌러 주세요";
     else if (t) st.textContent = "✅ " + hhmm(t) + "에 " + (cloud ? "내 계정에" : "이 기기에") + " 임시저장했어요";
-    else st.textContent = cloud ? "🔐 임시저장하면 다른 기기에서도 이어 쓸 수 있어요" : "💾 임시저장을 누르면 이 기기에 저장돼요";
+    else st.textContent = cloud ? "임시저장하면 다른 기기에서도 이어 쓸 수 있어요" : "임시저장을 누르면 이 기기에 저장돼요";
   }
   window.markDirty = function () { if (!dirty) { dirty = true; showSaved(); } };
   function snapshot() {

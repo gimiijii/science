@@ -46,7 +46,7 @@
     me = { sid: sid.replace(/^\d{4}[-_]/, ""), name: profile.name || "", year: Number(profile.year) || 0, admin: false };
     sid = me.sid;
     app.hidden = false;
-    $("rc-me").innerHTML = "✏️ <b>" + esc(sid + " " + me.name) + "</b>(으)로 쓰고 있어요.";
+    $("rc-me").innerHTML = "<b>" + esc(sid + " " + me.name) + "</b>(으)로 쓰고 있어요.";
     setStatus("게시판을 불러오는 중이에요…");
     import(SDK + "firebase-firestore.js").then(function (m) {
       fs = m;
@@ -58,7 +58,7 @@
           if (snap.data().sid) me.sid = sid = snap.data().sid;
           me.year = Number(snap.data().year) || 0;
           if (me.year && !yearPicked) { fillYears(); yearSel.value = String(me.year); draw(); }
-          $("rc-me").innerHTML = "✏️ <b>" + esc(sid + " " + me.name) + "</b>(으)로 쓰고 있어요." + (me.admin ? " <span class=\"tag rc-mine\">선생님</span>" : "");
+          $("rc-me").innerHTML = "<b>" + esc(sid + " " + me.name) + "</b>(으)로 쓰고 있어요." + (me.admin ? " <span class=\"tag rc-mine\">선생님</span>" : "");
         }
       }).catch(function () {});
       var pAdmin = fs.getDoc(fs.doc(db, "admins", a.user.uid)).then(function (snap) {
@@ -76,11 +76,11 @@
         draw();
       }, function (err) {
         console.warn(err);
-        setStatus("😢 게시판을 불러오지 못했어요. 새로고침해 주세요.", true);
+        setStatus("게시판을 불러오지 못했어요. 새로고침해 주세요.", true);
       });
     }).catch(function (err) {
       console.warn(err);
-      setStatus("😢 게시판을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.", true);
+      setStatus("게시판을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.", true);
     });
   }
 
@@ -93,15 +93,15 @@
       snap.docs.forEach(function (d) { fbs[d.id] = d.data(); });
       if (!me.admin) Object.keys(fbs).forEach(function (id) {
         var f = fbs[id], o = was[id];
-        if (o && o.status !== f.status && f.status !== "resubmitted") toast(f.status === "approved" ? "🎉 선생님이 통과시켰어요!" : "🔔 선생님이 글을 되돌려 보냈어요!");
+        if (o && o.status !== f.status && f.status !== "resubmitted") toast(f.status === "approved" ? "선생님이 통과시켰어요!" : "선생님이 글을 되돌려 보냈어요!");
       });
       draw();
     }, function (err) { console.warn(err); });
   }
-  var fbLabel = { feedback: "↩️ 되돌려 보냄", resubmitted: "🔁 다시 올림", approved: "✅ 통과" };
+  var fbLabel = { feedback: "↩️ 되돌려 보냄", resubmitted: "다시 올림", approved: "✅ 통과" };
   function fbBox(d, f, mine) {
     var head = f.status === "approved" ? (mine ? "✅ 통과! 잘했어요" : "✅ 통과")
-      : f.status === "resubmitted" ? (mine ? "🔁 다시 올림 · 선생님 확인 중" : "🔁 학생이 고쳐서 다시 올림")
+      : f.status === "resubmitted" ? (mine ? "다시 올림 · 선생님 확인 중" : "학생이 고쳐서 다시 올림")
       : (mine ? "↩️ 선생님이 되돌려 보냈어요" : "↩️ 되돌려 보냄");
     return '<div class="rc-fbbox rc-fb-' + esc(f.status) + '"><b>' + head + "</b>" +
       (f.text ? ' <span>💬 ' + esc(f.text) + "</span>" : "") + "</div>";
@@ -153,10 +153,10 @@
         (admin ? '<input type="checkbox" class="rc-pick" data-pick="' + esc(d.id) + '" aria-label="이 글 고르기"' + (picked[d.id] ? " checked" : "") + ">" : "") +
         cardBody(d, f, mine, admin) +
         '<div class="rc-acts">' +
-        '<button type="button" data-like="' + esc(d.id) + '" aria-pressed="' + (liked[d.id] ? "true" : "false") + '" title="나도 불편해요!">🙋 나도 ' + (d.likes || 0) + "</button>" +
-        (admin || (mine && f && f.status === "feedback") ? "" : '<button type="button" data-explore="' + esc(d.id) + '" title="이 불편함으로 탐구 질문 만들기">🔍 탐구</button>') +
-        (admin ? '<button type="button" class="rc-fbbtn" data-fb="' + esc(d.id) + '">💬 피드백</button>' : "") +
-        (mine && !admin && f && f.status === "feedback" ? '<button type="button" class="rc-editbtn" data-edit="' + esc(d.id) + '" title="피드백을 읽고 고쳐서 다시 올리기">✏️ 고치기</button>' : "") +
+        '<button type="button" data-like="' + esc(d.id) + '" aria-pressed="' + (liked[d.id] ? "true" : "false") + '" title="나도 불편해요!">나도 ' + (d.likes || 0) + "</button>" +
+        (admin || (mine && f && f.status === "feedback") ? "" : '<button type="button" data-explore="' + esc(d.id) + '" title="이 불편함으로 탐구 질문 만들기">탐구</button>') +
+        (admin ? '<button type="button" class="rc-fbbtn" data-fb="' + esc(d.id) + '">피드백</button>' : "") +
+        (mine && !admin && f && f.status === "feedback" ? '<button type="button" class="rc-editbtn" data-edit="' + esc(d.id) + '" title="피드백을 읽고 고쳐서 다시 올리기">고치기</button>' : "") +
         (mine || (me && me.admin) ? '<button type="button" class="rc-del" data-del="' + esc(d.id) + '" title="지우기" aria-label="지우기">🗑️</button>' : "") +
         "</div></article>";
     }).join("");
@@ -204,7 +204,7 @@
       var old = {}; ["sid", "name", "year", "title", "place", "level", "why", "likes", "time"].forEach(function (k) { old[k] = d[k]; });
       return fs.addDoc(fs.collection(db, "discomforts"), old);
     }).then(done).catch(function (err) {
-      console.warn(err); btn.disabled = false; toast("😢 올리지 못했어요. 다시 해 볼까요?");
+      console.warn(err); btn.disabled = false; toast("올리지 못했어요. 다시 해 볼까요?");
     });
   });
 
@@ -217,12 +217,12 @@
     hmwEdited = !!d.hmw && d.hmw !== makeHmw();
     var p = form.querySelector('input[name=place][value="' + d.place + '"]'); if (p) p.checked = true;
     var l = form.querySelector('input[name=level][value="' + d.level + '"]'); if (l) l.checked = true;
-    $("rc-formh").textContent = "✏️ 글 고쳐 쓰기";
+    $("rc-formh").textContent = "글 고쳐 쓰기";
     $("rc-send").textContent = "고쳐서 다시 올리기 🔁";
     $("rc-cancel").hidden = false;
     var f = fbs[id];
     $("rc-edfb").hidden = !(f && f.text);
-    $("rc-edfb").textContent = f && f.text ? "💬 선생님 피드백: " + f.text : "";
+    $("rc-edfb").textContent = f && f.text ? "선생님 피드백: " + f.text : "";
     draw();
     form.scrollIntoView({ behavior: "smooth", block: "start" });
     form.title.focus();
@@ -230,7 +230,7 @@
   function stopEdit() {
     editing = null;
     clearForm();
-    $("rc-formh").textContent = "✏️ 불편함 적기";
+    $("rc-formh").textContent = "불편함 적기";
     $("rc-send").textContent = "올리기 🐥";
     $("rc-cancel").hidden = true; $("rc-edfb").hidden = true;
     draw();
@@ -245,7 +245,7 @@
     b.update(fs.doc(db, "discomforts", id), { title: d.title, place: d.place, level: d.level, why: d.why, who: d.who, want: d.want, hmw: d.hmw, editedAt: fs.serverTimestamp() });
     b.update(fs.doc(db, "discomfortFeedback", id), { status: "resubmitted", reAt: fs.serverTimestamp() });
     b.commit().then(function () { btn.disabled = false; stopEdit(); toast("고쳐서 다시 올렸어요! 🐥"); }).catch(function (err) {
-      console.warn(err); btn.disabled = false; toast("😢 다시 올리지 못했어요. 새로고침하고 다시 해 볼까요?");
+      console.warn(err); btn.disabled = false; toast("다시 올리지 못했어요. 새로고침하고 다시 해 볼까요?");
     });
   }
 
@@ -310,14 +310,14 @@
       '<span class="rc-who">' + esc((d.sid ? d.sid + " " : "") + (d.name || "")) + "</span> · " + when(d.time) + (d.edited ? " · 고침" : "") + "</p>";
     var fb = f && (mine || admin) ? fbBox(d, f, mine && !admin) : "";
     if (!open) return head +
-      (d.hmw ? '<p class="rc-why rc-hmw"><b>💡</b> ' + esc(d.hmw) + "</p>" : d.why ? '<p class="rc-why"><b>왜?</b> ' + esc(d.why) + "</p>" : "") +
+      (d.hmw ? '<p class="rc-why rc-hmw"><b>해결 질문</b> ' + esc(d.hmw) + "</p>" : d.why ? '<p class="rc-why"><b>왜?</b> ' + esc(d.why) + "</p>" : "") +
       fb + openBtn(d) + "</div>";
     return head + '<dl class="rc-vlist">' +
       (d.who ? "<div><dt>누가, 언제?</dt><dd>" + esc(d.who) + "</dd></div>" : "") +
       (d.why ? "<div><dt>왜 그런 일이 생길까?</dt><dd>" + esc(d.why) + "</dd></div>" : "") +
       (d.want ? "<div><dt>어떻게 되면 좋을까?</dt><dd>" + esc(d.want) + "</dd></div>" : "") + "</dl>" +
-      (d.hmw ? '<p class="rc-vhmw">💡 <b>' + esc(d.hmw) + "</b></p>" : "") +
-      fb + openBtn(d) + (mine && !admin && f && f.status === "feedback" ? '<p class="rc-fbhow">피드백을 읽고 ✏️ 고치기를 눌러 글을 고친 다음 다시 올려 주세요.</p>' : "") + "</div>";
+      (d.hmw ? '<p class="rc-vhmw"><b>' + esc(d.hmw) + "</b></p>" : "") +
+      fb + openBtn(d) + (mine && !admin && f && f.status === "feedback" ? '<p class="rc-fbhow">피드백을 읽고 고치기를 눌러 글을 고친 다음 다시 올려 주세요.</p>' : "") + "</div>";
   }
   function openBtn(d) {
     return '<button type="button" class="rc-open" data-open="' + esc(d.id) + '" aria-expanded="' + (opened[d.id] ? "true" : "false") + '" title="' + (opened[d.id] ? "접기" : "펼치기") + '" aria-label="' + (opened[d.id] ? "접기" : "펼치기") + '"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + (opened[d.id] ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6") + '"/></svg></button>';
@@ -351,7 +351,7 @@
       sid: d.sid, name: d.name, year: d.year || 0, title: d.title, text: text, status: st, at: fs.serverTimestamp()
     }).then(function () {
       closeFb(); toast(st === "approved" ? "통과시켰어요! 🎉" : "학생에게 되돌려 보냈어요 ↩️");
-    }).catch(function (err) { console.warn(err); toast("😢 보내지 못했어요. 다시 해 볼까요?"); });
+    }).catch(function (err) { console.warn(err); toast("보내지 못했어요. 다시 해 볼까요?"); });
   }
   $("rc-fbsend").addEventListener("click", function () { sendFb("feedback"); });
   $("rc-fbok").addEventListener("click", function () { sendFb("approved"); });
@@ -414,7 +414,7 @@
     b.delete(fs.doc(db, "discomforts", id));
     if (fbs[id]) b.delete(fs.doc(db, "discomfortFeedback", id));
     b.commit().then(function () { toast("지웠어요 🗑️"); }).catch(function (err) {
-      console.warn(err); toast("😢 지우지 못했어요.");
+      console.warn(err); toast("지우지 못했어요.");
     });
   }
 
@@ -475,10 +475,10 @@
     var t = store.get("records:topic", null);
     if (!t || !t.question) { topicBox.hidden = true; return; }
     topicBox.hidden = false;
-    topicBox.innerHTML = "<h2>⭐ 내 탐구 주제</h2>" +
+    topicBox.innerHTML = "<h2>내 탐구 주제</h2>" +
       (t.title ? '<p class="meta">불편함: ' + esc(t.title) + "</p>" : "") +
       '<p class="q">' + esc(t.question) + "</p>" +
-      '<div class="row no-print"><a class="btn" href="../design/index.html?q=' + encodeURIComponent(t.question) + '">📝 이 질문으로 탐구 설계하기</a>' +
+      '<div class="row no-print"><a class="btn" href="../design/index.html?q=' + encodeURIComponent(t.question) + '">이 질문으로 탐구 설계하기</a>' +
       '<button class="btn ghost small" type="button" id="rc-untopic">주제 지우기</button></div>';
     $("rc-untopic").addEventListener("click", function () {
       if (!confirm("내 탐구 주제를 지울까요?")) return;
@@ -491,7 +491,7 @@
   var tries = 0;
   (function wait() {
     if (window.siteAuth && window.siteAuth.ready) {
-      window.siteAuth.ready.then(start).catch(function (err) { console.warn(err); app.hidden = false; setStatus("😢 로그인 정보를 불러오지 못했어요. 새로고침해 주세요.", true); });
+      window.siteAuth.ready.then(start).catch(function (err) { console.warn(err); app.hidden = false; setStatus("로그인 정보를 불러오지 못했어요. 새로고침해 주세요.", true); });
     } else if (tries++ < 20) setTimeout(wait, 150);
     else startLocal();
   })();

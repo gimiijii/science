@@ -20,7 +20,9 @@
 - `index.html`의 `<header>`와 `<footer>`, `../assets/…` 줄은 그대로 두고, `여기부터 이 페이지 내용` ~ `여기까지` 사이만 바꿔요.
 - 링크는 `../records/index.html`처럼 `index.html`까지 적어요(미리보기에서도 열리게).
 - 넓은 배치: `<div class="layout">` 안에 `<div class="side">`(왼쪽 좁은 칸, 폭은 `--side`, 기본 200px. 글 쓰는 칸이 넓어야 하니 좁게 둬요)와 `<div class="content">`(오른쪽 넓은 칸)를 넣어요. 1000px보다 좁으면 저절로 위아래로 쌓여요. 전체 폭은 `--page`(1800px)예요.
-- 테두리는 얇게(1.5px), 상자 모서리는 `--round`, 두꺼운 그림자는 쓰지 않아요.
+- 선생님의 다른 홈페이지(gimiijii.github.io)와 같은 스타일이에요. 바탕은 무늬 없이, 테두리는 1px, 상자 모서리는 `--round`(12px), 그림자는 쓰지 않아요.
+- 제목·단추·꼬리표 앞에 장식 이모지를 붙이지 않아요. 하트(`--heart`)는 사이트 이름, 홈 카드, 고른 메뉴에만, 병아리는 로그인·빈 화면·칭찬에만 써요.
+- 진한 노랑(`--sun`)은 단추에만, 고른 탭·칩·표 머리는 연한 레몬색(`--lemon`)을 써요.
 - 공통 클래스: `.page-head`, `.box`, `.grid2`, `.btn`(`.ghost`, `.small`), `.chips`, `.tip`, `.notes/.note`, `.empty`, `.tabs/.tab`, `.step`(번호 동그라미), `table.data`.
 - 공통 JS: `store.get(키, 기본값)` / `store.set(키, 값)` (localStorage, 앞에 `science:` 붙음), `toast("메시지")`, `esc(문자열)`, `<form data-autosave="키">` 글 칸 자동 저장.
-- 색: 노랑 `--sun #ffd43b`, 진노랑 `--sun-deep #fab005`, 글씨 `--ink #2f2604`. 글꼴은 제목과 본문 모두 Pretendard(무료).
+- 색: 노랑 `--sun #ffd83a`, 레몬 `--lemon #fff4b8`, 노란 글씨 `--honey #8f6400`, 글씨 `--ink #26210f`, 선 `--line #ece6d2`. 글꼴은 제목과 본문 모두 Pretendard(무료).

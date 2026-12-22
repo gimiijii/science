@@ -233,9 +233,9 @@
 
   // ── 가설 비교
   var tips = {
-    "맞았다": "👍 좋아요! 결론에 \"가설처럼 ~했다\"라고 써 보세요.",
-    "일부 맞았다": "🤔 어떤 부분이 맞고 어떤 부분이 달랐는지 나눠서 써 보세요.",
-    "틀렸다": "🌱 가설이 달라도 괜찮아요! 과학자들도 자주 그래요. 왜 달랐을지 생각해 보는 게 진짜 탐구예요."
+    "맞았다": "좋아요! 결론에 \"가설처럼 ~했다\"라고 써 보세요.",
+    "일부 맞았다": "어떤 부분이 맞고 어떤 부분이 달랐는지 나눠서 써 보세요.",
+    "틀렸다": "가설이 달라도 괜찮아요! 과학자들도 자주 그래요. 왜 달랐을지 생각해 보는 게 진짜 탐구예요."
   };
   var match = store.get("match", "");
   function showTip() { var tp = $("r-match-tip"); tp.hidden = !match; tp.textContent = tips[match] || ""; }
@@ -311,7 +311,7 @@
   }
   function showSaved() {
     var at = store.get("results:savedAt", 0), where = store.get("results:savedWhere", "");
-    $("r-save-status").textContent = at ? "💾 마지막 임시저장: " + when(at) + (where === "cloud" ? " (내 계정에 저장됨 ☁️)" : " (이 기기에 저장됨)") : (cloud ? "☁️ 로그인되어 있어요. 임시저장하면 다른 기기에서도 이어 쓸 수 있어요." : "");
+    $("r-save-status").textContent = at ? "마지막 임시저장: " + when(at) + (where === "cloud" ? " (내 계정에 저장됨 ☁️)" : " (이 기기에 저장됨)") : (cloud ? "로그인되어 있어요. 임시저장하면 다른 기기에서도 이어 쓸 수 있어요." : "");
   }
   function state() { return JSON.stringify(snapshot()) + (duo ? duo.state() : ""); }
   function save() {
@@ -346,7 +346,7 @@
   // 없으면 window.siteAuth로 직접 Firestore(saves/{uid}/pages/results)에 저장해요.
   function offer(v) {
     if (!v || !v.at || v.at <= store.get("results:savedAt", 0) || store.get("results:skipAt", 0) === v.at) { $("r-cloud").hidden = true; return; }
-    $("r-cloud-msg").textContent = "☁️ 내 계정에 " + when(v.at) + "에 임시저장한 내용이 있어요. 불러올까요?";
+    $("r-cloud-msg").textContent = "내 계정에 " + when(v.at) + "에 임시저장한 내용이 있어요. 불러올까요?";
     $("r-cloud").hidden = false;
     $("r-cloud-load").onclick = function () {
       store.set("results:savedAt", v.at); store.set("results:savedWhere", "cloud"); restore(v.data);
@@ -392,7 +392,7 @@
   function showWho(p) {
     var el = $("r-who");
     if (!p || (!p.sid && !p.name)) { el.textContent = "🐣 로그인하면 학번과 이름이 나와요"; el.classList.add("none"); return; }
-    el.textContent = "👤 " + [p.year ? p.year + "학년도" : "", p.sid, p.name].filter(Boolean).join(" ");
+    el.textContent = [p.year ? p.year + "학년도" : "", p.sid, p.name].filter(Boolean).join(" ");
     el.classList.remove("none");
   }
   try { showWho(window.siteAuth && window.siteAuth.who ? window.siteAuth.who() : JSON.parse(localStorage.getItem("science:who") || "null")); } catch (e) { showWho(null); }

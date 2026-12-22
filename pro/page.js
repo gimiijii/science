@@ -164,7 +164,7 @@
       }
       // 이 기기에 쓴 글이 없으면 묻지 않고 바로 불러와요
       if (!(newD && hasDesign()) && !(newR && hasResults())) { bring(); return; }
-      $("r-cloud-msg").textContent = "☁️ 내 계정에 " + hhmm(Math.max(newR ? r.at : 0, newD ? d.time : 0)) + "에 저장한 글이 있어요. 불러오면 지금 화면의 글이 그 글로 바뀌어요.";
+      $("r-cloud-msg").textContent = "내 계정에 " + hhmm(Math.max(newR ? r.at : 0, newD ? d.time : 0)) + "에 저장한 글이 있어요. 불러오면 지금 화면의 글이 그 글로 바뀌어요.";
       $("r-cloud").hidden = false;
       $("r-cloud-load").onclick = bring;
       $("r-cloud-skip").onclick = function () {

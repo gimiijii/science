@@ -8,7 +8,7 @@
   var S = window.groupSync, code = window.GROUP_CODE;
   var page = /\/design\//.test(location.pathname) ? "design" : "results";
   var here = document.currentScript.src;
-  var css = document.createElement("link"); css.rel = "stylesheet"; css.href = new URL("mode.css?v=1", here).href; document.head.appendChild(css);
+  var css = document.createElement("link"); css.rel = "stylesheet"; css.href = new URL("mode.css?v=2", here).href; document.head.appendChild(css);
   var head = document.querySelector("main .page-head");
   function t(x) { return String(x == null ? "" : x).trim(); }
 
@@ -16,7 +16,7 @@
   if (!code) {
     var join = document.createElement("details");
     join.className = "box gm-join no-print";
-    join.innerHTML = '<summary>🤝 조 코드로 함께 쓰기</summary><form><input type="text" maxlength="9" aria-label="공유코드 6글자" placeholder="공유코드 6글자" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
+    join.innerHTML = '<summary>조 코드로 함께 쓰기</summary><form><input type="text" maxlength="9" aria-label="공유코드 6글자" placeholder="공유코드 6글자" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
       '<button class="btn small" type="submit">조로 들어가기</button><a href="../group/index.html">내가 들어간 조 보기</a></form>' +
       '<p class="tip">혼자 쓴 글은 그대로 남아 있어요. 조에서 쓰는 글은 따로 저장돼요.</p><p class="gm-err" role="alert"></p>';
     head.insertAdjacentElement("afterend", join);
@@ -136,9 +136,9 @@
   document.querySelectorAll('main a[href*="/design/index.html"], main a[href*="/results/index.html"]').forEach(function (a) { a.href = a.href.split("?")[0] + "?g=" + code; });
   var bar = document.createElement("section");
   bar.className = "box gm-bar";
-  bar.innerHTML = '<div class="gm-top"><h2 id="gm-title">🤝 우리 조를 여는 중이에요…</h2><span class="gm-save" id="gm-save" role="status"></span></div>' +
-    '<ul class="gm-people" id="gm-people"></ul><div class="gm-links no-print"><button class="btn small" type="button" data-gsave>💾 임시저장</button><a class="btn ghost small" href="../group/index.html?g=' + code + '">📄 조 보고서 보기</a>' +
-    '<button class="btn ghost small" type="button" id="gm-import">📥 혼자 쓴 ' + (page === "design" ? "설계" : "결과") + " No." + window.REPORT_NO + ' 불러오기</button>' +
+  bar.innerHTML = '<div class="gm-top"><h2 id="gm-title">우리 조를 여는 중이에요…</h2><span class="gm-save" id="gm-save" role="status"></span></div>' +
+    '<ul class="gm-people" id="gm-people"></ul><div class="gm-links no-print"><button class="btn small" type="button" data-gsave>임시저장</button><a class="btn ghost small" href="../group/index.html?g=' + code + '">조 보고서 보기</a>' +
+    '<button class="btn ghost small" type="button" id="gm-import">혼자 쓴 ' + (page === "design" ? "설계" : "결과") + " No." + window.REPORT_NO + ' 불러오기</button>' +
     '<a class="btn ghost small" href="' + location.pathname + '">혼자 쓰기로 돌아가기</a></div>' +
     (page === "results" ? '<p class="tip no-print">사진과 CSV 파일은 조원에게 보이지 않아요. CSV는 "② 결과 표로 옮기기"를 누르면 함께 볼 수 있어요.</p>' : "");
   head.insertAdjacentElement("afterend", bar);
@@ -200,7 +200,7 @@
     });
     document.querySelectorAll(EDITORS).forEach(function (b) { b.disabled = no; });
     $("gm-import").hidden = no;
-    if (no) say(S.admin ? "🧑‍🏫 선생님은 읽기만 할 수 있어요." : "🔒 선생님이 쓰기를 닫았어요. 읽기만 할 수 있어요.");
+    if (no) say(S.admin ? "선생님은 읽기만 할 수 있어요." : "선생님이 쓰기를 닫았어요. 읽기만 할 수 있어요.");
   }
 
   var WHERE = { topic: "탐구 주제", date: "날짜", roles: "역할 나누기", question: "탐구 질문", iv: "조작 변인", dv: "종속 변인", cv: "통제 변인", materials: "준비물", steps: "실험 과정", observe: "관찰한 것", found: "알게 된 것", conclusion: "결론", improve: "아쉬운 점", r_hypothesis: "가설", r_odd: "예상과 다른 일", r_next: "더 궁금한 것", r_feeling: "느낀 점", r_caption: "사진 설명" };
@@ -209,7 +209,7 @@
     if (!room || !room.g) return;
     var g = room.g, at = {}, by = {};
     S.writing(room).forEach(function (w) { at[w.u] = w.k; by[w.k] = w.u; });
-    $("gm-title").textContent = "🤝 " + g.cls + " " + g.name + "가 함께 쓰는 중" + (g.task ? " · " + g.task : "");
+    $("gm-title").textContent = g.cls + " " + g.name + "가 함께 쓰는 중" + (g.task ? " · " + g.task : "");
     $("gm-people").innerHTML = S.people(g).map(function (p) {
       return '<li style="--c:' + S.color(g, p.uid) + '"><i></i>' + esc(p.name) + (p.uid === S.uid ? " (나)" : "") + (at[p.uid] ? " <small>✏️ " + where(at[p.uid]) + " 쓰는 중</small>" : "") + "</li>";
     }).join("");
@@ -295,12 +295,12 @@
     S.open(code, {
       data: function (r, first) {
         room = r;
-        if (first) { main.inert = false; say("저절로 저장되지만, 다 쓰면 💾 임시저장도 눌러 주세요."); }
+        if (first) { main.inert = false; say("저절로 저장되지만, 다 쓰면 임시저장도 눌러 주세요."); }
         paint(); people();
       },
       save: say,
       focusKey: function () { return keyOf(document.activeElement); },
       gone: out, fail: out
     });
-  }).catch(function (e) { console.warn(e); $("gm-title").textContent = "😢 조를 열지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요."; });
+  }).catch(function (e) { console.warn(e); $("gm-title").textContent = "조를 열지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요."; });
 })();

@@ -9,7 +9,7 @@
 
 /* 순서 안내 */
 .res-steps { list-style: none; padding: 0; margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 8px; }
-.res-steps a { display: inline-block; text-decoration: none; font-family: var(--font); font-weight: 700; padding: 5px 14px; border-radius: 999px; background: #fff; border: 2px dashed var(--sun-deep); }
+.res-steps a { display: inline-block; text-decoration: none; font-family: var(--font); font-weight: 700; padding: 5px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--line); }
 .res-steps a:hover { background: var(--lemon); }
 
 /* 측정 횟수 */
@@ -18,8 +18,8 @@
 
 /* 표 */
 .res .table-scroll { overflow-x: auto; position: relative; }
-.res table.data td.avg { text-align: center; font-family: var(--font); font-weight: 700; font-size: 1.15rem; background: #fff8db; min-width: 70px; }
-.res table.data th.avg-h { background: var(--sun-deep); }
+.res table.data td.avg { text-align: center; font-family: var(--font); font-weight: 700; font-size: 1.15rem; background: var(--bg); min-width: 70px; }
+.res table.data th.avg-h { background: #ffe98a; }
 .res table.data td input { min-width: 64px; }
 .res table.data td:first-child input { min-width: 110px; }
 .res table.data input.bad { border-color: #ff8787; background: #fff5f5; }
@@ -27,10 +27,10 @@
 .res .del-row:hover { opacity: 1; }
 
 /* 그래프 */
-.res .chart { border: 2px solid var(--line); }
+.res .chart { border: 1px solid var(--line); }
 
 /* 사진 */
-.res .photo { display: grid; place-items: center; margin: 0; min-height: 190px; border: 3px dashed var(--sun-deep); border-radius: 20px; background: #fffdf0; cursor: pointer; overflow: hidden; font-weight: 400; color: var(--muted); text-align: center; }
+.res .photo { display: grid; place-items: center; margin: 0; min-height: 190px; border: 1px dashed var(--accent-line); border-radius: 12px; background: var(--bg); cursor: pointer; overflow: hidden; font-weight: 400; color: var(--muted); text-align: center; }
 .res .photo:hover { background: var(--lemon); }
 .res .photo img { width: 100%; max-height: 320px; object-fit: contain; display: block; }
 .res .photo .e { display: block; font-size: 2.4rem; }
@@ -40,17 +40,17 @@
 
 /* 문장 틀 */
 .res .frames { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 6px; font-size: .9rem; color: var(--muted); }
-.res .frame { font: inherit; color: var(--ink); background: var(--lemon); border: 2px solid var(--line); border-radius: 999px; padding: 3px 12px; cursor: pointer; }
-.res .frame:hover { border-color: var(--sun-deep); background: var(--sun); }
+.res .frame { font: inherit; color: var(--ink); background: var(--lemon); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; cursor: pointer; }
+.res .frame:hover { border-color: var(--accent-line); background: var(--sun); }
 
 /* 스스로 점검 */
 .res .meter { position: relative; height: 22px; background: #fff3bf; border-radius: 999px; margin: 18px 0 16px; }
-.res .meter-bar { height: 100%; width: 0; background: linear-gradient(90deg, #ffd43b, #fab005); border-radius: 999px; transition: width .4s; }
+.res .meter-bar { height: 100%; width: 0; background: var(--sun); border-radius: 999px; transition: width .4s; }
 .res .meter-chick { position: absolute; top: -16px; left: 0; font-size: 1.8rem; transition: left .4s; transform: translateX(-50%); }
 .res .checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
-.res .checklist li { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 12px; background: #fffdf0; }
+.res .checklist li { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 12px; background: var(--bg); }
 .res .checklist li.ok { background: #ebfbee; }
-.res .checklist .mark { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 2px solid var(--line); }
+.res .checklist .mark { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 1px solid var(--line); }
 .res .checklist li.ok .mark { background: var(--mint); border-color: #69db7c; }
 .res .checklist small { color: var(--muted); display: block; }
 .res .cheer { font-family: var(--font); font-weight: 700; font-size: 1.2rem; text-align: center; margin: 14px 0 0; min-height: 1.6em; }
@@ -70,19 +70,19 @@
 
 /* 임시저장 */
 .res .save-status { text-align: center; color: var(--muted); font-size: .92rem; margin: 10px 0 0; min-height: 1.4em; }
-.res .save-fab { position: fixed; right: 18px; bottom: 18px; z-index: 6; box-shadow: 0 4px 0 var(--sun-deep), 0 6px 16px rgba(168,111,0,.25); }
+.res .save-fab { position: fixed; right: 18px; bottom: 18px; z-index: 6; box-shadow: 0 6px 18px rgba(38,33,15,.14); }
 .res .btn:disabled { opacity: .6; cursor: wait; }
-.res .cloud-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: #e7f5ff; border: 3px solid var(--sky); border-radius: 18px; padding: 10px 14px; margin: 0 0 16px; }
+.res .cloud-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: #e7f5ff; border: 1px solid var(--sky); border-radius: 12px; padding: 10px 14px; margin: 0 0 16px; }
 .res .cloud-banner span { flex: 1 1 260px; }
 @media (max-width: 600px) { .res .save-fab { right: 12px; bottom: 12px; font-size: .95rem; padding: 8px 16px; } }
 
 /* 작성자 (로그인 정보) */
-.res .who-chip { padding: 10px 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--lemon); font-weight: 700; min-height: 46px; display: flex; align-items: center; }
-.res .who-chip.none { background: #fffdf0; color: var(--muted); font-weight: 400; }
+.res .who-chip { padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--lemon); font-weight: 700; min-height: 46px; display: flex; align-items: center; }
+.res .who-chip.none { background: var(--bg); color: var(--muted); font-weight: 400; }
 @media print { .res .who-chip { border: 1px solid #ccc; background: #fff; } .res .who-chip.none { color: transparent; } }
 
 /* CSV 그래프 */
-.res .csv-drop { display: block; margin: 0; padding: 16px; border: 3px dashed var(--sun-deep); border-radius: 20px; background: #fffdf0; cursor: pointer; text-align: center; font-weight: 400; color: var(--muted); }
+.res .csv-drop { display: block; margin: 0; padding: 16px; border: 1px dashed var(--accent-line); border-radius: 12px; background: var(--bg); cursor: pointer; text-align: center; font-weight: 400; color: var(--muted); }
 .res .csv-drop:hover, .res .csv-drop.over { background: var(--lemon); }
 .res .csv-drop b { display: block; font-family: var(--font); font-weight: 700; font-size: 1.2rem; color: var(--ink); }
 .res input.sr-only:focus-visible + .csv-drop { outline: 2px solid var(--honey); }
@@ -103,7 +103,7 @@
 .res .csv-panel svg { display: block; touch-action: pan-y; }
 .res .csv-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 6px; }
 .res .csv-panel i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-.res .csv-tip { position: absolute; transform: translateX(-50%); pointer-events: none; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 6px 12px; font-size: .9rem; box-shadow: 0 4px 12px rgba(168,111,0,.2); white-space: nowrap; }
+.res .csv-tip { position: absolute; transform: translateX(-50%); pointer-events: none; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 6px 12px; font-size: .9rem; box-shadow: 0 4px 12px rgba(168,111,0,.2); white-space: nowrap; }
 .res .csv-tip span { display: block; }
 .res .csv-notes { margin: 0; padding-left: 20px; color: var(--muted); font-size: .92rem; }
 .res .csv-notes:empty { display: none; }

@@ -41,13 +41,13 @@
 .pro .duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
 .pro .vbox { border-radius: 12px; padding: 8px 12px 12px; margin-top: 10px; }
 .pro .vbox h3 { margin: 0; font-size: 1rem; }
-.pro .vbox.iv { background: #fff3bf; } .pro .vbox.dv { background: #ebfbee; } .pro .vbox.cv { background: #e7f5ff; }
+.pro .vbox.iv { background: #fffbe3; } .pro .vbox.dv { background: #f3fbf4; } .pro .vbox.cv { background: #f1f8fe; }
 .pro .cvs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; margin-top: 6px; }
 .pro .cvs .n { display: flex; align-items: center; gap: 6px; }
 .pro .cvs b { flex: none; width: 1.1em; text-align: center; color: var(--muted); }
 
-.pro .photo { min-height: 120px; border-width: 1.5px; border-radius: 12px; }
-.pro .csv-drop { padding: 10px; border-width: 1.5px; border-radius: 12px; }
+.pro .photo { min-height: 120px; border-width: 1px; border-radius: 12px; }
+.pro .csv-drop { padding: 10px; border-width: 1px; border-radius: 12px; }
 .pro .csv-drop b { font-size: 1rem; }
 .pro .csv-out { grid-template-columns: minmax(0, 1fr); }
 .pro .csv-main { order: -1; }

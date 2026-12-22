@@ -11,9 +11,9 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <!-- 공통 디자인 (전체 디자인 담당) -->
-<link rel="stylesheet" href="../assets/style.css?v=16">
+<link rel="stylesheet" href="../assets/style.css?v=17">
 <!-- 이 카테고리만의 디자인 -->
-<link rel="stylesheet" href="review.css?v=7">
+<link rel="stylesheet" href="review.css?v=8">
 <!-- 선생님 화면은 글씨를 조금 작게 (사용자 요청) -->
 <style>html { font-size: 87.5%; }</style>
 <meta name="robots" content="noindex">
@@ -21,13 +21,13 @@
 <body>
 <header class="top">
   <div class="top-inner">
-    <a class="brand" href="../index.html"><span class="chick" aria-hidden="true">🐥</span> 💛 이지쌤의 이지한 과학 💛</a>
+    <a class="brand" href="../index.html">이지쌤의 이지한 과학</a>
     <nav class="menu" aria-label="카테고리"></nav>
   </div>
 </header>
 <main class="wrap">
 <!-- ===== 여기부터 이 페이지 내용 ===== -->
-<div class="page-head"><span class="icon" aria-hidden="true">🧑‍🏫</span><div><h1>제출 모아 보기</h1><p>학생들이 제출한 탐구 설계와 결과 정리를 읽고 칸마다 피드백을 남겨요. 선생님 계정만 볼 수 있어요.</p></div></div>
+<div class="page-head"><div><h1>제출 모아 보기</h1><p>학생들이 제출한 탐구 설계와 결과 정리를 읽고 칸마다 피드백을 남겨요. 선생님 계정만 볼 수 있어요.</p></div></div>
 
 <div id="rv-gate" class="box empty"><span class="e">🐥</span>선생님 계정인지 확인하는 중이에요…</div>
 
@@ -35,8 +35,8 @@
   <div class="box">
     <div class="rv-bar">
       <div class="tabs" role="tablist" aria-label="페이지">
-        <button class="tab" type="button" role="tab" data-page="design">📝 탐구 설계</button>
-        <button class="tab" type="button" role="tab" data-page="results">📊 탐구 결과 정리</button>
+        <button class="tab" type="button" role="tab" data-page="design">탐구 설계</button>
+        <button class="tab" type="button" role="tab" data-page="results">탐구 결과 정리</button>
       </div>
       <label for="rv-year" class="sr-only">학년도</label><select id="rv-year"></select>
       <select id="rv-filter" aria-label="보기">
@@ -57,12 +57,12 @@
   <div id="rv-detail" hidden></div>
 
   <details class="box rs-box" id="rs-box" hidden>
-    <summary><h2>🔑 학생 비밀번호 초기화 · 학년도 바꾸기</h2></summary>
+    <summary><h2>학생 비밀번호 초기화 · 학년도 바꾸기</h2></summary>
     <p class="tip">비밀번호를 잊은 학생을 이름이나 학번으로 찾아 초기화해요. 학생은 임시 비밀번호(자기 학번)로 들어오면 바로 새 비밀번호를 정해요. 전에 쓰던 비밀번호를 그대로 써도 돼요. 저장한 탐구 설계·결과 정리, 제출과 피드백, 조별 탐구, 불편함 기록소 글은 그대로 이어져요.</p>
     <form id="rs-find" class="rs-row" novalidate>
       <label for="rs-year" class="sr-only">학년도</label><select id="rs-year"></select>
       <label for="rs-sid" class="sr-only">이름이나 학번</label><input type="text" id="rs-sid" placeholder="이름 또는 학번" autocomplete="off">
-      <button class="btn small" type="submit">🔍 찾기</button>
+      <button class="btn small" type="submit">찾기</button>
     </form>
     <div id="rs-pick" class="rs-found" hidden>
       <p id="rs-pick-text"></p>
@@ -73,12 +73,12 @@
       <div class="rs-row">
         <label for="rs-pw">임시 비밀번호 <small>(학생 학번)</small></label>
         <input type="text" id="rs-pw" autocomplete="off" spellcheck="false">
-        <button class="btn small" type="button" id="rs-go">🔑 초기화하기</button>
+        <button class="btn small" type="button" id="rs-go">초기화하기</button>
       </div>
       <div class="rs-row" id="rs-move" hidden>
         <label for="rs-to">가입할 때 학년도를 잘못 골랐다면</label>
         <select id="rs-to"></select>
-        <button class="btn ghost small" type="button" id="rs-year-go">📅 이 학년도로 옮기기</button>
+        <button class="btn ghost small" type="button" id="rs-year-go">이 학년도로 옮기기</button>
       </div>
     </div>
     <p class="rs-msg" id="rs-msg" role="status"></p>
@@ -86,10 +86,10 @@
 </div>
 <!-- ===== 여기까지 이 페이지 내용 ===== -->
 </main>
-<footer class="foot">💛 이지쌤의 이지한 과학 💛 · 선생님 전용 화면</footer>
-<script src="../assets/common.js?v=15"></script>
-<script src="common-review.js?v=4"></script>
-<script src="teacher.js?v=4"></script>
-<script src="reset.js?v=8"></script>
+<footer class="foot">이지쌤의 이지한 과학 · 선생님 전용 화면</footer>
+<script src="../assets/common.js?v=16"></script>
+<script src="common-review.js?v=5"></script>
+<script src="teacher.js?v=5"></script>
+<script src="reset.js?v=9"></script>
 </body>
 </html>

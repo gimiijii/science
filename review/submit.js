@@ -11,10 +11,10 @@
   if (document.documentElement.classList.contains("rp-empty")) return; // 보고서를 모두 지웠으면 제출할 것이 없어요 (assets/reports.js)
   var base = new URL("./", me.src).href;
   var css = document.createElement("link");
-  css.rel = "stylesheet"; css.href = base + "review.css?v=7";
+  css.rel = "stylesheet"; css.href = base + "review.css?v=8";
   document.head.appendChild(css);
   var lib = document.createElement("script");
-  lib.src = base + "common-review.js?v=4";
+  lib.src = base + "common-review.js?v=5";
   lib.onload = start;
   document.head.appendChild(lib);
 
@@ -25,12 +25,12 @@
     box.id = into ? "rv-box-" + page : "rv-box";
     box.setAttribute("aria-live", "polite");
     box.innerHTML =
-      '<div class="rv-head"><h2>' + (into ? (page === "design" ? "📮 설계 제출" : "📮 결과 제출") : '📮 선생님께 제출하기 <small>No.' + NO + '</small>') + '</h2><span class="rv-badge rv-st-none" data-rv="rv-badge">불러오는 중…</span></div>' +
+      '<div class="rv-head"><h2>' + (into ? (page === "design" ? "설계 제출" : "결과 제출") : '선생님께 제출하기 <small>No.' + NO + '</small>') + '</h2><span class="rv-badge rv-st-none" data-rv="rv-badge">불러오는 중…</span></div>' +
       '<p class="rv-msg" data-rv="rv-msg">다 쓰면 선생님께 제출해요. 제출한 뒤에도 내 글은 그대로 있어서 계속 고칠 수 있어요.</p>' +
       '<div class="rv-fb" data-rv="rv-fb" hidden></div>' +
-      '<div class="rv-actions"><button class="btn" type="button" data-rv="rv-send" disabled>📮 선생님께 제출하기</button>' +
+      '<div class="rv-actions"><button class="btn" type="button" data-rv="rv-send" disabled>선생님께 제출하기</button>' +
       '<span class="rv-when" data-rv="rv-when"></span>' +
-      '<a class="btn ghost small" data-rv="rv-teacher" href="' + base + 'index.html?page=' + page + '" hidden style="text-decoration:none">🧑‍🏫 선생님 화면 (제출 모아 보기)</a></div>';
+      '<a class="btn ghost small" data-rv="rv-teacher" href="' + base + 'index.html?page=' + page + '" hidden style="text-decoration:none">선생님 화면 (제출 모아 보기)</a></div>';
     var head = document.getElementById("rp-bar") || document.querySelector("main .page-head");
     if (into) document.querySelector(into).appendChild(box);
     else if (head) head.insertAdjacentElement("afterend", box); else document.querySelector("main").prepend(box);
@@ -42,7 +42,7 @@
       if (x.admin) $("rv-teacher").hidden = false;
       ref = x.fs.doc(x.db, "submissions", R.docId(x.user.uid, page, NO));
       x.fs.onSnapshot(ref, function (s) { sub = s.exists() ? s.data() : null; draw(); },
-        function (e) { console.warn("제출 상태 불러오기 실패", e); sub = null; draw("⚠️ 제출 상태를 불러오지 못했어요. 새로고침해 보세요."); });
+        function (e) { console.warn("제출 상태 불러오기 실패", e); sub = null; draw("제출 상태를 불러오지 못했어요. 새로고침해 보세요."); });
     }).catch(function (e) { console.warn(e); $("rv-badge").textContent = "로그인하면 제출할 수 있어요"; });
 
     function changedSinceSubmit() {
@@ -54,9 +54,9 @@
       var badge = $("rv-badge");
       var fresh = (st === "feedback" || st === "approved") && !sub.seen;
       badge.className = "rv-badge " + S[0] + (fresh ? " rv-new" : "");
-      badge.textContent = fresh ? (st === "approved" ? "🎉 통과했어요!" : "🔔 선생님이 되돌려 보냈어요!") : S[1];
+      badge.textContent = fresh ? (st === "approved" ? "통과했어요!" : "선생님이 되돌려 보냈어요!") : S[1];
       $("rv-send").disabled = !F;
-      $("rv-send").textContent = sub ? "🔁 고친 내용 다시 제출하기" : "📮 선생님께 제출하기";
+      $("rv-send").textContent = sub ? "고친 내용 다시 제출하기" : "선생님께 제출하기";
       $("rv-when").textContent = sub ? "마지막 제출: " + R.when(sub.submittedAt) + (sub.count > 1 ? " (" + sub.count + "번째)" : "") : "";
       var msg = err || (
         !sub ? "다 쓰면 선생님께 제출해요. 제출한 뒤에도 내 글은 그대로 있어서 계속 고칠 수 있어요." :
@@ -86,12 +86,12 @@
         if (note && byKey[k]) fbList.push({ s: byKey[k], note: note });
       });
       fbList.sort(function (a, b) { return secs.indexOf(a.s) - secs.indexOf(b.s); });
-      var h = '<h3>' + (ok ? "🎉 통과했어요!" : sub.status === "feedback" ? "↩️ 고쳐 오도록 되돌아왔어요" : "💬 선생님 피드백") + ' <small>' + esc(R.when(sub.feedbackAt)) + "</small></h3>";
+      var h = '<h3>' + (ok ? "통과했어요!" : sub.status === "feedback" ? "↩️ 고쳐 오도록 되돌아왔어요" : "선생님 피드백") + ' <small>' + esc(R.when(sub.feedbackAt)) + "</small></h3>";
       if (String(fb.overall || "").trim()) h += '<p class="rv-overall">' + esc(fb.overall).replace(/\n/g, "<br>") + "</p>";
       if (fbList.length) {
         h += '<ul class="rv-notes">' + fbList.map(function (f, i) {
           return '<li><b>' + esc(f.s.label) + (f.s.part ? " <small>(" + f.s.part + ")</small>" : "") + "</b>" +
-            '<span>' + esc(f.note).replace(/\n/g, "<br>") + '</span><button type="button" class="btn ghost small" data-go="' + i + '">👉 이 칸 보기</button></li>';
+            '<span>' + esc(f.note).replace(/\n/g, "<br>") + '</span><button type="button" class="btn ghost small" data-go="' + i + '">이 칸 보기</button></li>';
         }).join("") + "</ul>";
       }
       if ((sub.status === "feedback" || sub.status === "approved") && !sub.seen) h += '<button type="button" class="btn small" data-rv="rv-seen">✅ ' + (ok ? "확인했어요" : "피드백 읽었어요") + '</button>';

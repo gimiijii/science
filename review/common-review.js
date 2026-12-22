@@ -95,7 +95,7 @@
     { key: "photo", label: "④ 실험 사진", go: "label.photo", show: function (d) {
       var cap = t((d.obs || {}).caption);
       // 선생님 화면이 .rv-photo 자리에 사진을 불러와 넣어요. 숨긴 표시는 지난 제출과 비교할 때만 써요.
-      var h = d.photo ? '<div class="rv-photo">📷 사진 불러오는 중…</div><i hidden>' + esc(d.photo) + "</i>" : "";
+      var h = d.photo ? '<div class="rv-photo">사진 불러오는 중…</div><i hidden>' + esc(d.photo) + "</i>" : "";
       if (cap) h += (d.photo ? "" : "<small>(사진 없음)</small><br>") + "<small>사진 설명:</small> " + esc(cap);
       return h; } },
     { key: "found", label: "⑤ 결과에서 알게 된 것", go: "#r-what", show: function (d) { return lines((d.text || {}).found); } },
@@ -125,13 +125,13 @@
   }
 
   var STATUS = {
-    none: ["rv-st-none", "✏️ 아직 제출 전"],
-    submitted: ["rv-st-sub", "📮 제출함 · 선생님 확인 중"],
-    resubmitted: ["rv-st-re", "🔁 다시 제출함 · 선생님 확인 중"],
+    none: ["rv-st-none", "아직 제출 전"],
+    submitted: ["rv-st-sub", "제출함 · 선생님 확인 중"],
+    resubmitted: ["rv-st-re", "다시 제출함 · 선생님 확인 중"],
     feedback: ["rv-st-back", "↩️ 되돌아왔어요 · 고쳐서 다시 내요"],
     approved: ["rv-st-ok", "✅ 통과! 잘했어요"]
   };
-  var PAGE_NAME = { design: "📝 탐구 설계", results: "📊 탐구 결과 정리" };
+  var PAGE_NAME = { design: "탐구 설계", results: "탐구 결과 정리" };
 
   function when(ts) {
     var ms = ts && ts.toMillis ? ts.toMillis() : +ts || 0;
