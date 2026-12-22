@@ -10,7 +10,7 @@
 <!-- 공통 디자인 (전체 디자인 담당) -->
 <link rel="stylesheet" href="../assets/style.css?v=8">
 <!-- 이 카테고리만의 디자인 -->
-<link rel="stylesheet" href="page.css?v=2">
+<link rel="stylesheet" href="page.css?v=3">
 </head>
 <body>
 <header class="top">
@@ -35,17 +35,28 @@
     </div>
     <p class="gp-err" id="gp-join-err" role="alert"></p>
   </form>
+  <div class="gp-tools" id="gp-filter" role="search" hidden>
+    <input type="search" id="gp-find" aria-label="검색" placeholder="🔍 주제, 반, 코드, 학생 이름으로 찾기" autocomplete="off">
+    <select id="gp-show" aria-label="학년도별로 보기"></select>
+    <select id="gp-showcls" aria-label="반별로 보기"></select>
+    <button class="btn" type="button" id="gp-new" aria-expanded="false" aria-controls="gp-make">➕ 새 코드 만들기</button>
+  </div>
   <form class="box" id="gp-make" onsubmit="return false" hidden>
     <h2>🧑‍🏫 조 만들기</h2>
     <div class="gp-make-row">
+      <div class="gp-w-year"><label for="gp-year">학년도</label><select id="gp-year"></select></div>
       <div><label for="gp-task">탐구 주제</label><input type="text" id="gp-task" maxlength="60" placeholder="예) 전압과 전류의 관계"></div>
-      <div><label for="gp-cls">반 이름</label><input type="text" id="gp-cls" maxlength="20" placeholder="예) 3학년 1반"></div>
-      <div><label for="gp-n">조 개수</label><input type="number" id="gp-n" min="1" max="12" value="6"></div>
-      <button class="btn" type="submit">공유코드 만들기</button>
+      <div class="gp-w-n"><label for="gp-n">반마다 조 개수</label><input type="number" id="gp-n" min="1" max="12" value="6"></div>
     </div>
-    <p class="tip">조마다 코드가 하나씩 생겨요. 주제와 조 개수는 나중에도 바꿀 수 있어요. 학생은 로그인한 뒤 자기 조 코드를 넣으면 들어와요.</p>
+    <p class="gp-lab" id="gp-cls-lab">반 고르기 <small>여러 반을 눌러서 한 번에 만들 수 있어요</small></p>
+    <div class="gp-classes" id="gp-classes" role="group" aria-labelledby="gp-cls-lab"></div>
+    <div class="gp-addcls"><input type="text" id="gp-newcls" maxlength="20" aria-label="추가할 반 이름" placeholder="예) 3학년 1반 또는 3-1"><button class="btn ghost small" type="button" id="gp-addcls">➕ 반 추가</button></div>
+    <div class="gp-picked" id="gp-picked"></div>
+    <div class="row"><button class="btn" type="submit" id="gp-go">공유코드 만들기</button></div>
     <p class="gp-err" id="gp-make-err" role="alert"></p>
+    <p class="tip">조마다 코드가 하나씩 생겨요. 주제와 조 개수는 나중에도 바꿀 수 있어요. 학생은 로그인한 뒤 자기 조 코드를 넣으면 들어와요.</p>
   </form>
+  <p class="gp-count" id="gp-count" role="status"></p>
   <div id="gp-list"></div>
 </div>
 
@@ -59,6 +70,6 @@
 <footer class="foot">💛 이지쌤의 이지한 과학 💛 · 조별 보고서는 저절로 저장되고 조원 모두에게 보여요</footer>
 <script src="../assets/common.js?v=11"></script>
 <script src="sync.js?v=1"></script>
-<script src="page.js?v=2"></script>
+<script src="page.js?v=3"></script>
 </body>
 </html>
