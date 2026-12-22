@@ -2,8 +2,8 @@
 :root {
   --bg: #fffdf3;
   --paper: #ffffff;
-  --ink: #3a2e05;
-  --muted: #7a6a2c;
+  --ink: #2f2604;
+  --muted: #6b5c22;
   --sun: #ffd43b;
   --sun-deep: #fab005;
   --honey: #a86f00;
@@ -32,14 +32,16 @@ a { color: inherit; }
 h1, h2, h3, .brand, .btn, .tab { font-family: var(--font); font-weight: 700; letter-spacing: -.01em; }
 
 /* 윗줄 */
-.top { background: var(--sun); border-bottom: 2px solid var(--sun-deep); position: sticky; top: 0; z-index: 5; }
+.top { background: #fff; border-bottom: 3px solid var(--sun); position: sticky; top: 0; z-index: 5; }
 .top-inner { max-width: var(--page); margin: 0 auto; padding: 8px clamp(16px, 2.5vw, 40px); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 .brand { font-size: 1.5rem; text-decoration: none; display: flex; align-items: center; gap: 8px; }
 .brand .chick { font-size: 1.8rem; display: inline-block; animation: bob 2.4s ease-in-out infinite; }
 .menu { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
 .menu a { font-family: var(--font); font-weight: 700; text-decoration: none; padding: 6px 14px; border-radius: 10px; }
-.menu a:hover { background: #ffe680; }
-.menu a[aria-current="page"] { background: #fff; }
+.menu a:hover { background: #fff8d6; }
+.menu a[aria-current="page"] { background: var(--sun); }
+/* 메뉴가 여섯 개라 노트북 화면에서 두 줄이 되지 않게 조금 좁혀요 */
+@media (min-width: 641px) and (max-width: 1560px) { .menu { gap: 2px; } .menu a { font-size: .95rem; padding: 6px 8px; } }
 @media (max-width: 640px) {
   .top-inner { gap: 6px 10px; }
   .brand { font-size: 1.2rem; }
@@ -57,10 +59,10 @@ h1, h2, h3, .brand, .btn, .tab { font-family: var(--font); font-weight: 700; let
   .side.stick { position: sticky; top: 76px; }
 }
 
-.hero { display: flex; align-items: center; justify-content: space-between; gap: 24px; background: var(--lemon); border-radius: 24px; padding: clamp(24px, 4vw, 56px); }
-.hero h1 { font-size: clamp(1.7rem, 3.6vw, 3rem); line-height: 1.25; margin: 0 0 8px; }
-.hero p { margin: 0; color: var(--muted); font-size: 1.1rem; }
-.hero .big { font-size: clamp(3rem, 7vw, 6rem); line-height: 1.1; flex: none; order: 2; animation: bob 2.4s ease-in-out infinite; }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 24px; background: #fff8d6; border: 1.5px solid var(--line); border-radius: 20px; padding: clamp(16px, 2vw, 28px) clamp(20px, 2.5vw, 36px); }
+.hero h1 { font-size: clamp(1.2rem, 1.8vw, 1.5rem); line-height: 1.3; margin: 0 0 4px; }
+.hero p { margin: 0; color: var(--muted); font-size: 1rem; }
+.hero .big { font-size: clamp(2.4rem, 3.5vw, 3rem); line-height: 1.1; flex: none; order: 2; animation: bob 2.4s ease-in-out infinite; }
 @media (max-width: 640px) { .hero { display: block; text-align: center; } .hero .big { display: block; margin-bottom: 8px; } }
 .page-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
 .page-head .icon { font-size: 2rem; background: var(--lemon); border-radius: var(--round); width: 56px; height: 56px; display: grid; place-items: center; flex: none; }
@@ -175,7 +177,7 @@ table.data td input { padding: 6px 8px; }
 
 
 /* 로그인 */
-.user-chip { display: flex; align-items: center; gap: 8px; font-family: var(--font); font-weight: 700; background: #fff8c4; padding: 4px 6px 4px 12px; border-radius: 999px; }
+.user-chip { display: flex; align-items: center; gap: 8px; font-family: var(--font); font-weight: 700; background: #fff8d6; padding: 4px 6px 4px 12px; border-radius: 999px; }
 .user-chip .btn { box-shadow: none; padding: 3px 10px; }
 html.need-login main, html.need-login .foot, html.need-login .menu, html.need-login .user-chip { visibility: hidden; }
 .login-screen { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; overflow-y: auto;

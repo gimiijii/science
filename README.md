@@ -10,6 +10,7 @@
 | `records/` | 😣 불편함 기록소 | 불편함 기록소 쓰레드 |
 | `design/` | 📝 탐구 설계 | 탐구 설계 쓰레드 |
 | `results/` | 📊 탐구 결과 정리 | 탐구 결과 정리 쓰레드 |
+| `group/` | 🤝 조별 탐구 (공유코드로 함께 쓰는 보고서) | 조별 탐구 쓰레드 |
 | `games/` | 🎮 과학 게임 | 과학 게임 쓰레드 |
 
 각 카테고리 폴더에는 `index.html`, `page.css`, `page.js` 세 파일이 있어요. 카테고리 쓰레드는 자기 폴더만 고쳐요.
@@ -21,4 +22,4 @@
 - 테두리는 얇게(1.5px), 상자 모서리는 `--round`, 두꺼운 그림자는 쓰지 않아요.
 - 공통 클래스: `.page-head`, `.box`, `.grid2`, `.btn`(`.ghost`, `.small`), `.chips`, `.tip`, `.notes/.note`, `.empty`, `.tabs/.tab`, `.step`(번호 동그라미), `table.data`.
 - 공통 JS: `store.get(키, 기본값)` / `store.set(키, 값)` (localStorage, 앞에 `science:` 붙음), `toast("메시지")`, `esc(문자열)`, `<form data-autosave="키">` 글 칸 자동 저장.
-- 색: 노랑 `--sun #ffd43b`, 진노랑 `--sun-deep #fab005`, 글씨 `--ink #3a2e05`. 글꼴은 제목과 본문 모두 Pretendard(무료).
+- 색: 노랑 `--sun #ffd43b`, 진노랑 `--sun-deep #fab005`, 글씨 `--ink #2f2604`. 글꼴은 제목과 본문 모두 Pretendard(무료).
