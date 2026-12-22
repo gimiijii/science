@@ -13,9 +13,16 @@
 .grid5 .wide { grid-column: span 2; }
 @media (max-width: 640px) { .grid5 { grid-template-columns: 1fr; } .grid5 .wide { grid-column: auto; } }
 .builder { background: #fff8db; border: 2px dashed var(--sun-deep); border-radius: 18px; padding: 12px 14px; }
-.builder .sent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 1.05rem; margin-top: 6px; }
-.builder .sent input { width: auto; flex: 1 1 150px; min-width: 120px; }
-.builder .sent select { width: auto; flex: 0 1 130px; }
+.builder .sent { border-radius: 14px; padding: 10px 14px 12px; margin-top: 10px; }
+.builder .sent.iv { background: #fff3bf; } .builder .sent.dv { background: #ebfbee; }
+.builder .sent > label { margin: 0 0 4px; }
+.sent-in { display: flex; align-items: center; gap: 8px; }
+.sent-in input { flex: 1; min-width: 0; }
+.sent-in span { flex: none; }
+.dir { position: relative; margin-top: 8px; }
+.dir label { background: #fff; font-weight: 700; padding: 6px 16px; }
+.dir label::before { content: "○ "; color: #c9b458; }
+.dir input:checked + label::before { content: "✔ "; color: var(--ink); }
 .check { list-style: none; padding: 0; margin: 8px 0 0; font-size: .92rem; }
 .check li { margin: 2px 0; color: var(--muted); }
 .check li::before { content: "○ "; color: #c9b458; }
