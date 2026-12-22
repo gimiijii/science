@@ -160,7 +160,9 @@
         var db = fs.getFirestore(a.app), id = function (p) { return a.user.uid + "_" + window.reportKey(p, no); };
         return Promise.all(PAGES.map(function (p) { return fs.deleteDoc(fs.doc(db, "submissions", id(p))); })
           // 결과 정리와 함께 낸 사진도 지워요 (review/submit.js가 submissionPhotos에 따로 보내요)
-          .concat(fs.deleteDoc(fs.doc(db, "submissionPhotos", id("results")))));
+          .concat(fs.deleteDoc(fs.doc(db, "submissionPhotos", id("results"))).catch(function (e) {
+            if (e.code !== "permission-denied") throw e; // 사진 규칙을 게시하기 전이면 낸 사진도 없으니 보고서는 그대로 지워요
+          })));
       });
     });
   }
