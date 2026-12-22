@@ -1,0 +1,64 @@
+/* 탐구 고급: 설계와 결과를 한 화면에. 결과 쪽 디자인은 ../results/page.css를 같이 써요 */
+.pro .side .page-head { margin-bottom: 12px; }
+.pro .side .box { padding: 14px 16px; margin-bottom: 12px; }
+.pro .side h2 { font-size: 1.1rem; }
+.pro-save { display: flex; flex-wrap: wrap; gap: 8px; }
+.pro-save .btn { font-size: 1rem; padding: 8px 12px; white-space: nowrap; }
+.pro-save #r-save { flex: 1; }
+.res.pro .pro-save .save-status { flex: 1 0 100%; margin: 0; font-size: .85rem; text-align: left; }
+.pro .rp-bar .ex { display: none; }
+.pro #r-who { display: none; }
+
+/* 왼쪽 칸의 제출 상자는 좁으니 위아래로 */
+.pro .rv-box { display: block; }
+.pro .rv-box .rv-msg { font-size: .88rem; margin: 8px 0 0; }
+.pro .rv-msg:empty { display: none; }
+.pro .rv-actions { margin-top: 10px; gap: 6px 10px; }
+.pro .rv-badge { font-size: .85rem; padding: 2px 10px; white-space: normal; }
+.pro .rv-box .btn { font-size: .95rem; padding: 7px 14px; }
+.pro .rv-notes li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.pro .rv-notes li .btn { justify-self: start; }
+
+.pro .box h2 { font-size: 1.15rem; margin-bottom: 8px; }
+.pro .content .box { padding: 16px 18px; margin-bottom: 16px; }
+.pro label, .pro .label { margin: 8px 0 3px; font-size: .94rem; }
+.pro .chips label, .pro .csv-drop { margin: 0; }
+.pro .chips label { font-size: .9rem; padding: 4px 10px; }
+.pro textarea { min-height: 84px; field-sizing: content; }
+.pro textarea.low { min-height: 44px; }
+.pro #p-steps { min-height: 150px; }
+.pro .etc { margin-top: 8px; }
+.pro-col, .pro-col > *, .duo > *, .trio > * { min-width: 0; }
+
+.pro .f-topic { display: grid; grid-template-columns: minmax(0, 1fr) 160px; gap: 0 10px; }
+.pro .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; }
+.pro .duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+.pro .vbox { border-radius: 12px; padding: 8px 12px 12px; margin-top: 10px; }
+.pro .vbox h3 { margin: 0; font-size: 1rem; }
+.pro .vbox.iv { background: #fff3bf; } .pro .vbox.dv { background: #ebfbee; } .pro .vbox.cv { background: #e7f5ff; }
+.pro .cvs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; margin-top: 6px; }
+.pro .cvs .n { display: flex; align-items: center; gap: 6px; }
+.pro .cvs b { flex: none; width: 1.1em; text-align: center; color: var(--muted); }
+
+.pro .photo { min-height: 120px; border-width: 1.5px; border-radius: 12px; }
+.pro .csv-drop { padding: 10px; border-width: 1.5px; border-radius: 12px; }
+.pro .csv-drop b { font-size: 1rem; }
+.pro .csv-out { grid-template-columns: minmax(0, 1fr); }
+.pro .csv-main { order: -1; }
+
+@media screen and (min-width: 1000px) {
+  .pro { --side: 270px; }
+  .pro .side.stick { max-height: calc(100vh - 90px); overflow-y: auto; }
+  .pro .save-fab { display: none; }
+  .pro-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; align-items: start; }
+}
+@media (max-width: 560px) {
+  .pro .duo, .pro .trio.wide { grid-template-columns: minmax(0, 1fr); }
+  .pro .trio:not(.wide) { grid-template-columns: 1.4fr 1.2fr .8fr; gap: 0 6px; }
+  .pro .f-topic { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .pro #r-who { display: block; border: 0; padding: 0; min-height: 0; margin-bottom: 8px; }
+  .pro .vbox { border: 1px solid #ccc; }
+  .pro textarea, .pro textarea.low, .pro #p-steps { min-height: 0; resize: none; }
+}
