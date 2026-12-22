@@ -52,7 +52,7 @@
   <div id="rv-detail" hidden></div>
 
   <details class="box rs-box" id="rs-box" hidden>
-    <summary><h2>🔑 학생 비밀번호 초기화</h2></summary>
+    <summary><h2>🔑 학생 비밀번호 초기화 · 학년도 바꾸기</h2></summary>
     <p class="tip">비밀번호를 잊은 학생을 학번으로 찾아 초기화해요. 학생은 임시 비밀번호로 들어오면 바로 새 비밀번호를 정해요. 저장한 탐구 설계·결과 정리, 제출과 피드백, 조별 탐구, 불편함 기록소 글은 그대로 이어져요.</p>
     <form id="rs-find" class="rs-row" novalidate>
       <label for="rs-year" class="sr-only">학년도</label><select id="rs-year"></select>
@@ -66,6 +66,11 @@
         <input type="text" id="rs-pw" autocomplete="off" spellcheck="false">
         <button class="btn small" type="button" id="rs-go">🔑 초기화하기</button>
       </div>
+      <div class="rs-row" id="rs-move" hidden>
+        <label for="rs-to">가입할 때 학년도를 잘못 골랐다면</label>
+        <select id="rs-to"></select>
+        <button class="btn ghost small" type="button" id="rs-year-go">📅 이 학년도로 옮기기</button>
+      </div>
     </div>
     <p class="rs-msg" id="rs-msg" role="status"></p>
   </details>
@@ -73,9 +78,9 @@
 <!-- ===== 여기까지 이 페이지 내용 ===== -->
 </main>
 <footer class="foot">💛 이지쌤의 이지한 과학 💛 · 선생님 전용 화면</footer>
-<script src="../assets/common.js?v=10"></script>
+<script src="../assets/common.js?v=11"></script>
 <script src="common-review.js?v=3"></script>
 <script src="teacher.js?v=3"></script>
-<script src="reset.js?v=3"></script>
+<script src="reset.js?v=4"></script>
 </body>
 </html>
