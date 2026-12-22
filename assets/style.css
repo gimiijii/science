@@ -9,8 +9,8 @@
   --honey: #a86f00;
   --lemon: #fff3a8;
   --line: #f0e2a6;
-  --page: 1600px;   /* 화면을 넓게 쓰는 최대 폭 */
-  --side: 300px;    /* .layout 왼쪽 칸 폭 */
+  --page: 1800px;   /* 화면을 넓게 쓰는 최대 폭 */
+  --side: 200px;    /* .layout 왼쪽 칸 폭 */
   --round: 16px;    /* 상자 모서리 */
   --pink: #ffb3c1;
   --mint: #b2f2bb;
@@ -63,12 +63,12 @@ h1, h2, h3, .brand, .btn, .tab { font-family: var(--font); font-weight: 700; let
   .toast { margin-left: calc(var(--nav) / 2); }
 }
 
-.wrap { max-width: var(--page); margin: 0 auto; padding: 24px clamp(16px, 2.5vw, 40px) 60px; }
+.wrap { max-width: var(--page); margin: 0 auto; padding: 24px clamp(16px, 1.6vw, 28px) 60px; }
 
 /* 넓은 배치: 왼쪽 좁은 칸(.side) + 오른쪽 넓은 칸(.content). 좁은 화면과 인쇄에서는 위아래로 쌓여요 */
 .side, .content { min-width: 0; }
 @media screen and (min-width: 1000px) {
-  .layout { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .layout { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: 16px; align-items: start; }
   .side.stick { position: sticky; top: 76px; }
 }
 @media screen and (min-width: 1200px) { .side.stick { top: 20px; } } /* 윗줄이 왼쪽으로 가서 더 위에 붙어요 */

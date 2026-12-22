@@ -1,7 +1,6 @@
 /* 탐구 설계 페이지 전용 */
 .ver { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .ver .tab small { font-family: var(--body); font-weight: 400; font-size: .8rem; color: var(--muted); }
-.side .progress { padding: 16px 18px; }
 .progress .bar { height: 12px; background: #fff; border: 2px solid var(--line); border-radius: 999px; overflow: hidden; }
 .progress .bar i { display: block; height: 100%; width: 0; background: var(--sun); transition: width .3s; }
 .progress .lbl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: .9rem; color: var(--muted); margin-top: 6px; }
@@ -170,7 +169,11 @@ details.hint div { background: #fffdf0; border: 2px solid var(--line); border-ra
 
 /* 넓은 화면: 왼쪽에 버전·진행 상황, 오른쪽에 내용. 쓰기 칸은 두 줄로 나란히 */
 @media screen and (min-width: 1000px) {
-  .side > .box { padding: 16px 18px; margin-bottom: 14px; }
+  .side > .box { padding: 12px; margin-bottom: 12px; }
+  .side .tab { padding: 8px 12px; }
+  .side .btn { font-size: .95rem; padding: 9px 6px; text-align: center; }
+  .side .tip { font-size: .86rem; padding: 8px 10px; }
+  .side .save-st { font-size: .82rem; }
   .ver { flex-direction: column; align-items: stretch; }
   .ver .tab { text-align: left; }
   .ver .tab small { display: block; }
@@ -209,3 +212,9 @@ details.hint div { background: #fffdf0; border: 2px solid var(--line); border-ra
 .pain-card:focus-visible { box-shadow: 0 0 0 2px var(--honey); }
 .pain-card span { font-size: .92rem; }
 .pain-card small { display: flex; align-items: center; gap: 6px; color: var(--muted); margin-top: auto; }
+
+/* 글 쓰는 칸은 크게 */
+@media screen {
+  #design .step textarea:not(.proc textarea):not(#g-iv3) { min-height: 120px; }
+  #design .proc textarea { min-height: 60px; }
+}

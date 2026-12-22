@@ -1,12 +1,18 @@
 /* 탐구 고급: 설계와 결과를 한 화면에. 결과 쪽 디자인은 ../results/page.css를 같이 써요 */
 .pro .side .page-head { margin-bottom: 12px; }
-.pro .side .box { padding: 14px 16px; margin-bottom: 12px; }
+.pro .side .box { padding: 12px; margin-bottom: 12px; }
 .pro .side h2 { font-size: 1.1rem; }
 .pro-save { display: flex; flex-wrap: wrap; gap: 8px; }
 .pro-save .btn { font-size: 1rem; padding: 8px 12px; white-space: nowrap; }
 .pro-save #r-save { flex: 1; }
 .res.pro .pro-save .save-status { flex: 1 0 100%; margin: 0; font-size: .85rem; text-align: left; }
 .pro .rp-bar .ex { display: none; }
+/* 좁은 왼쪽 칸: 번호와 주제를 위아래로 놓아 주제가 보이게 */
+@media screen and (min-width: 1560px) {
+  .pro .rp-item { display: block; padding: 5px 10px; }
+  .pro .rp-item span, .pro .rp-item i { display: block; }
+  .pro .rp-del { padding: 5px 8px; }
+}
 .pro #r-who { display: none; }
 
 /* 왼쪽 칸의 제출 상자는 좁으니 위아래로 */
@@ -47,7 +53,7 @@
 .pro .csv-main { order: -1; }
 
 @media screen and (min-width: 1000px) {
-  .pro { --side: 270px; }
+  .pro { --side: 220px; }
   .pro .side.stick { max-height: calc(100vh - 90px); overflow-y: auto; }
   .pro .save-fab { display: none; }
   .pro-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; align-items: start; }
