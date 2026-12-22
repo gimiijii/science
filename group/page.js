@@ -65,10 +65,23 @@
     if (code) openRoom(code); else home();
   }
 
+  // ---------- 학년도 ----------
+  // 3월에 새 학년이 시작돼요. 1~2월은 지난해 학년도예요. (로그인 화면과 같아요)
+  var NOW = new Date(), YEAR = NOW.getFullYear() - (NOW.getMonth() < 2 ? 1 : 0);
+  function yearOptions(pick) {
+    var h = "", last = Math.max(YEAR + 1, pick || 0);
+    for (var y = Math.min(2026, pick || 2026); y <= last; y++) h += '<option value="' + y + '"' + (y === pick ? " selected" : "") + ">" + y + "학년도</option>";
+    return h;
+  }
+  $("gp-year").innerHTML = yearOptions(YEAR);
+  $("gp-show").innerHTML = yearOptions(YEAR) + '<option value="">전체 학년도</option>';
+  $("gp-show").addEventListener("change", function () { loadList(); });
+  function showYear(y) { if ($("gp-show").value) $("gp-show").value = String(y); }
+
   // ---------- 처음 화면 ----------
   function home(prefill, why) {
     $("gp-room").hidden = true; $("gp-home").hidden = false;
-    $("gp-join").hidden = admin; $("gp-make").hidden = !admin;
+    $("gp-join").hidden = admin; $("gp-filter").hidden = !admin; openMake(false);
     if (prefill) $("gp-code").value = prefill;
     $("gp-join-err").textContent = why || "";
     loadList();
@@ -76,11 +89,16 @@
   function loadList() {
     msg("불러오는 중이에요…");
     var col = fs.collection(db, "groups");
-    var q = admin ? fs.query(col, fs.orderBy("createdAt", "desc"), fs.limit(120))
+    var y = +$("gp-show").value;
+    var q = admin ? (y ? fs.query(col, fs.where("year", "==", y)) : fs.query(col, fs.orderBy("createdAt", "desc"), fs.limit(500)))
                   : fs.query(col, fs.where("uids", "array-contains", uid));
     return fs.getDocs(q).then(function (s) {
+      if (y !== +$("gp-show").value) return; // 그사이 다른 학년도를 골랐어요
       msg("");
-      drawList(s.docs.map(function (d) { var g = d.data(); g.code = d.id; return g; }));
+      var at = function (g) { return g.createdAt ? g.createdAt.toMillis() : 0; };
+      drawList(s.docs.map(function (d) { var g = d.data(); g.code = d.id; return g; }).sort(function (a, b) { return at(b) - at(a) || byName(a.cls, b.cls); }));
+      if (admin && !s.size) openMake(true);
+      findClasses();
     }).catch(function (e) {
       console.warn(e);
       msg(e.code === "permission-denied" ? "🔧 아직 조별 탐구를 쓸 준비가 안 됐어요. 선생님이 Firebase 보안 규칙을 새로 게시해야 해요." : "😢 목록을 불러오지 못했어요. 새로고침해 주세요.");
@@ -89,38 +107,104 @@
   function card(g) {
     var p = percent(g), names = people(g).map(function (m) { return m.name; }).join(", ");
     return '<div class="gp-card"><h3>' + esc(g.name) + (g.open ? "" : " 🔒") + "</h3>" +
-      (admin ? '<div class="gp-codeview">' + esc(g.code) + "</div>" : "<p>" + esc(g.cls) + (g.task ? " · " + esc(g.task) : "") + "</p>") +
+      ("<p>" + esc(g.year) + "학년도 " + esc(g.cls) + (g.task ? " · " + esc(g.task) : "") + "</p>") +
       "<p>" + (names ? "👥 " + esc(names) : "아직 들어온 사람이 없어요") + "</p>" +
       '<div class="gp-bar"><i style="width:' + p + '%"></i></div>' +
       "<p>" + (g.at ? "마지막 저장 " + when(g.at) : "아직 쓰지 않았어요") + "</p>" +
-      '<div class="gp-card-btns"><button class="btn small" type="button" data-go="' + esc(g.code) + '">' + (admin ? "보고서 보기" : "이어서 쓰기 ✏️") + "</button>" +
-      (admin ? '<button class="btn ghost small" type="button" data-delcode="' + esc(g.code) + '">🗑️ 코드 지우기</button>' : "") + "</div></div>";
+      '<div class="gp-card-btns"><button class="btn small" type="button" data-go="' + esc(g.code) + '">' + "이어서 쓰기 ✏️</button></div></div>";
   }
   // 한 번에 만든 조들을 한 묶음으로 봐요. 주제 기능 전에 만든 조는 반과 만든 시각으로 묶어요.
   function setOf(g) { return g.set || g.year + "|" + g.cls + "|" + (g.createdAt ? g.createdAt.toMillis() : 0); }
   function no(g) { return parseInt(g.name, 10) || 0; }
   var sets = {}; // 묶음 id → 조 목록 (번호 순서)
+  var folded = {}; // 선생님이 직접 접거나 편 주제: true = 접음
   function drawList(list) {
-    var order = []; sets = {};
-    list.forEach(function (g) { var c = setOf(g); if (!sets[c]) { sets[c] = []; order.push(c); } sets[c].push(g); });
-    if (!admin) {
-      $("gp-list").innerHTML = list.length ? '<div class="gp-cls-head"><h2>내가 들어간 조</h2></div><div class="gp-cards">' + list.map(card).join("") + "</div>" : "";
-      return;
-    }
-    $("gp-list").innerHTML = order.map(function (c) {
-      var gs = sets[c].sort(function (a, b) { return no(a) - no(b); }), g = gs[0], id = esc(c);
-      return '<section class="gp-set" data-set="' + id + '"><div class="gp-cls-head"><h2>' + esc(g.cls) + " · " + (g.task ? esc(g.task) : "<small>주제 없음</small>") + "</h2><span>" + esc(g.year) + "학년도 · " + gs.length + "개 조</span>" +
-        '<button class="btn small" type="button" data-edit>✏️ 주제·조 개수 고치기</button><button class="btn ghost small" type="button" data-copyall>📋 코드 모두 복사</button><button class="btn ghost small" type="button" data-delset>🗑️ 모두 지우기</button></div>' +
-        '<form class="box gp-set-edit" hidden><div class="gp-make-row">' +
-        '<div><label>탐구 주제<input type="text" name="task" maxlength="60" value="' + esc(g.task || "") + '"></label></div>' +
-        '<div><label>반 이름<input type="text" name="cls" maxlength="20" value="' + esc(g.cls) + '"></label></div>' +
-        '<div><label>조 개수<input type="number" name="n" min="1" max="12" value="' + gs.length + '"></label></div>' +
-        '<button class="btn" type="submit">저장하기</button><button class="btn ghost" type="button" data-edit>닫기</button></div>' +
-        '<p class="tip">조 개수를 늘리면 새 코드가 생기고, 줄이면 번호가 큰 조부터 지워요. 쓴 글이 있는 조는 지우기 전에 다시 물어봐요.</p><p class="gp-err" role="alert"></p></form>' +
-        '<div class="gp-cards">' + gs.map(card).join("") + "</div></section>";
-    }).join("") || '<div class="empty"><span class="e">🐣</span>아직 만든 조가 없어요. 위에서 탐구 주제와 반 이름, 조 개수를 적어 주세요.</div>';
+    sets = {};
+    list.forEach(function (g) { var c = setOf(g); (sets[c] = sets[c] || []).push(g); });
+    Object.keys(sets).forEach(function (c) { sets[c].sort(function (a, b) { return no(a) - no(b); }); });
+    if (admin) { drawClassFilter(); drawTopics(); return; }
+    $("gp-list").innerHTML = list.length ? '<div class="gp-cls-head"><h2>내가 들어간 조</h2></div><div class="gp-cards">' + list.map(card).join("") + "</div>" : "";
   }
+
+  // ---------- 선생님: 코드 찾아보기 (주제 > 반 > 조) ----------
+  function topicOf(g) { return g.year + "|" + (g.task || ""); }
+  function drawClassFilter() {
+    var sel = $("gp-showcls"), cur = sel.value, all = {};
+    Object.keys(sets).forEach(function (c) { all[sets[c][0].cls] = 1; });
+    sel.innerHTML = '<option value="">모든 반</option>' + Object.keys(all).sort(byName).map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("");
+    if (all[cur]) sel.value = cur;
+  }
+  // 띄어 쓴 낱말이 모두 들어 있는 조를 찾아요. "3-1"도 3학년 1반으로 알아들어요. "1반"으로 11반이 나오지는 않아요.
+  function matcher() {
+    var ws = $("gp-find").value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    return ws.length && function (g) {
+      var m = g.cls.match(/^(\d)학년 (\d+)반$/), hay = " " + [g.task, g.cls, m ? m[1] + "-" + m[2] + " " : "", g.name, g.code].concat(people(g).map(function (p) { return p.name + " " + p.sid; })).join(" ").toLowerCase() + " ";
+      return ws.every(function (w) {
+        for (var i = hay.indexOf(w); i >= 0; i = hay.indexOf(w, i + 1)) {
+          if (!(/^\d/.test(w) && /\d/.test(hay[i - 1])) && !(/^\d-\d+$/.test(w) && /\d/.test(hay[i + w.length]))) return true;
+        }
+        return false;
+      });
+    };
+  }
+  function chip(g, hit) {
+    var ps = people(g), p = percent(g);
+    return '<button type="button" class="gp-chip' + (hit ? " hit" : "") + '" data-go="' + esc(g.code) + '" title="보고서 보기' + (ps.length ? ": " + esc(ps.map(function (x) { return x.name; }).join(", ")) : "") + '"><span>' + esc(g.name) + (g.open ? "" : " 🔒") + '<b class="gp-codeview">' + esc(g.code) + "</b></span>" +
+      "<small>" + (ps.length ? "👥 " + esc(ps.map(function (x) { return x.name; }).join(", ")) : "아직 아무도 없어요") + '</small><div class="gp-bar" aria-label="' + p + '% 씀"><i style="width:' + p + '%"></i></div></button>';
+  }
+  function row(id, hits) {
+    var gs = sets[id], g = gs[0];
+    return '<div class="gp-set" data-set="' + esc(id) + '"><h3>' + esc(g.cls) + "<small>" + gs.length + '개 조</small></h3><div class="gp-chips">' +
+      gs.map(function (x) { return chip(x, hits && hits.length < gs.length && hits.indexOf(x) >= 0); }).join("") + "</div>" +
+      '<div class="gp-rbtns"><button class="btn ghost small" type="button" data-copyall aria-label="' + esc(g.cls) + ' 코드 복사">📋 복사</button><button class="btn ghost small" type="button" data-edit>✏️ 고치기</button></div>' +
+      '<form class="box gp-set-edit" hidden><div class="gp-make-row">' +
+      '<div class="gp-w-year"><label>학년도<select name="year">' + yearOptions(g.year) + "</select></label></div>" +
+      '<div><label>탐구 주제<input type="text" name="task" maxlength="60" value="' + esc(g.task || "") + '"></label></div>' +
+      '<div><label>반 이름<input type="text" name="cls" maxlength="20" value="' + esc(g.cls) + '"></label></div>' +
+      '<div class="gp-w-n"><label>조 개수<input type="number" name="n" min="1" max="12" value="' + gs.length + '"></label></div>' +
+      '<button class="btn" type="submit">저장하기</button><button class="btn ghost" type="button" data-edit>닫기</button></div>' +
+      '<p class="tip">조 개수를 늘리면 새 코드가 생기고, 줄이면 번호가 큰 조부터 지워요. 쓴 글이 있는 조는 지우기 전에 다시 물어봐요.</p>' +
+      '<div class="gp-dels"><b>🗑️ 코드 지우기</b>' + gs.map(function (x) { return '<button class="btn ghost small" type="button" data-delcode="' + esc(x.code) + '">' + esc(x.name) + "</button>"; }).join("") +
+      '<button class="btn ghost small" type="button" data-delset>이 반 모두</button></div><p class="gp-err" role="alert"></p></form></div>';
+  }
+  function drawTopics() {
+    var hit = matcher(), cls = $("gp-showcls").value, topics = {}, order = [], total = 0, shown = 0;
+    Object.keys(sets).forEach(function (id) {
+      var gs = sets[id], hits = hit ? gs.filter(hit) : null;
+      total += gs.length;
+      if ((cls && gs[0].cls !== cls) || (hits && !hits.length)) return;
+      var t = topicOf(gs[0]); if (!topics[t]) { topics[t] = []; order.push(t); }
+      topics[t].push({ id: id, hits: hits }); shown += hits ? hits.length : gs.length;
+    });
+    var some = hit || cls, year = $("gp-show").value;
+    $("gp-count").innerHTML = !total ? "" : some ? (shown ? "조 " + shown + "개를 찾았어요." : "찾는 조가 없어요.") + '<button class="btn ghost small" type="button" data-clear>거르기 지우기</button>' + (!shown && year ? '<button class="btn ghost small" type="button" data-allyears>모든 학년도에서 찾기</button>' : "")
+      : "주제 " + order.length + "개, 조 " + total + "개예요. 조를 누르면 보고서가 열려요.";
+    $("gp-list").innerHTML = order.map(function (t, i) {
+      var rows = topics[t].sort(function (a, b) { return byName(sets[a.id][0].cls, sets[b.id][0].cls); }), g = sets[rows[0].id][0];
+      var n = rows.reduce(function (a, r) { return a + sets[r.id].length; }, 0);
+      var open = some ? true : t in folded ? !folded[t] : i < 3; // 주제가 많으면 새로 만든 3개만 펴 둬요
+      return '<details class="gp-topic" data-topic="' + esc(t) + '"' + (open ? " open" : "") + "><summary><h2>" + (g.task ? esc(g.task) : "주제 없음") + "</h2><span>" + esc(g.year) + "학년도 · " + rows.length + "개 반 · " + n + '개 조</span><span class="gp-tbtns">' +
+        '<button class="btn ghost small" type="button" data-copytopic>📋 코드 모두 복사</button><button class="btn ghost small" type="button" data-rename>✏️ 주제 고치기</button></span></summary>' +
+        '<form class="gp-rename" hidden><input type="text" name="task" maxlength="60" aria-label="새 탐구 주제" value="' + esc(g.task || "") + '"><button class="btn small" type="submit">보이는 ' + rows.length + "개 반 모두 바꾸기</button></form>" +
+        rows.map(function (r) { return row(r.id, r.hits); }).join("") + "</details>";
+    }).join("") || (total ? "" : '<div class="empty"><span class="e">🐣</span>' + (year ? year + "학년도에 " : "") + "아직 만든 조가 없어요. <b>➕ 새 코드 만들기</b>를 눌러 주세요.</div>");
+  }
+  function codeText(ids) {
+    return ids.map(function (id) { var gs = sets[id]; return "[" + gs[0].cls + "]\n" + gs.map(function (g) { return g.name + ": " + g.code; }).join("\n"); }).join("\n\n");
+  }
+  $("gp-find").addEventListener("input", drawTopics);
+  $("gp-showcls").addEventListener("change", drawTopics);
+  $("gp-count").addEventListener("click", function (e) {
+    if ("clear" in e.target.dataset) { $("gp-find").value = ""; $("gp-showcls").value = ""; drawTopics(); }
+    if ("allyears" in e.target.dataset) { $("gp-show").value = ""; loadList(); }
+  });
+  $("gp-list").addEventListener("toggle", function (e) { // 검색 중에 저절로 펴진 것은 기억하지 않아요
+    var d = e.target; if (d.dataset.topic != null && !matcher() && !$("gp-showcls").value) folded[d.dataset.topic] = !d.open;
+  }, true);
+  function openMake(on) { $("gp-make").hidden = !on; $("gp-new").setAttribute("aria-expanded", on); $("gp-new").textContent = on ? "✖ 만들기 닫기" : "➕ 새 코드 만들기"; }
+  $("gp-new").addEventListener("click", function () { var on = $("gp-make").hidden; openMake(on); if (on) $("gp-task").focus(); });
   function setBox(el) { return el.closest("[data-set]"); }
+  function rowIds(top) { return [].map.call(top.querySelectorAll("[data-set]"), function (x) { return x.dataset.set; }); }
 
   // ---------- 선생님: 주제·조 개수 고치기, 코드 지우기 ----------
   // 목록은 조금 전 모습일 수 있어서, 고치거나 지우기 직전에 서버에서 다시 읽어요.
@@ -161,11 +245,11 @@
     }).catch(function (e) { toast(why(e)); if (e.message === "changed") loadList(); });
   }
   // 주제를 바꿀 때: 아이들이 탐구 주제 칸을 직접 고쳤으면 그 글은 그대로 둬요
-  function retitle(code, task, cls) {
+  function retitle(code, task, cls, year) {
     return fs.runTransaction(db, function (tx) {
       return tx.get(ref(code)).then(function (d) {
         if (!d.exists()) return;
-        var g = d.data(), now = fv(g, "topic"), up = { task: task, cls: cls };
+        var g = d.data(), now = fv(g, "topic"), up = { task: task, cls: cls, year: year };
         if (now !== task && (!now.trim() || now === g.task)) { up["f.topic"] = { v: task, u: uid, t: Date.now() }; up.rev = (g.rev || 0) + 1; }
         tx.update(ref(code), up);
       });
@@ -175,10 +259,18 @@
     var f = o.task ? { topic: { v: o.task, u: uid, t: Date.now() } } : {};
     b.set(ref(newCode()), { cls: o.cls, name: name, task: o.task, set: o.set, year: o.year, open: true, createdAt: o.createdAt || fs.serverTimestamp(), uids: [], members: {}, f: f, here: {}, rev: 0, say: "" });
   }
+  function renameTopic(form) {
+    var task = form.task.value.trim(), btn = form.querySelector("button"), gs = [];
+    rowIds(form.closest("[data-topic]")).forEach(function (id) { gs = gs.concat(sets[id]); });
+    btn.disabled = true;
+    Promise.all(gs.map(function (g) { return retitle(g.code, task, g.cls, g.year); })).then(function () { toast("주제를 바꿨어요 🐥"); return loadList(); })
+      .catch(function (x) { toast(why(x)); btn.disabled = false; });
+  }
   $("gp-list").addEventListener("submit", function (e) {
     e.preventDefault();
+    if (e.target.classList.contains("gp-rename")) return renameTopic(e.target);
     var form = e.target, err = form.querySelector(".gp-err"), id = setBox(form).dataset.set, old = sets[id];
-    var task = form.task.value.trim(), cls = form.cls.value.trim(), n = Math.round(+form.n.value), btn = form.querySelector("[type=submit]");
+    var task = form.task.value.trim(), cls = form.cls.value.trim(), year = +form.year.value, n = Math.round(+form.n.value), btn = form.querySelector("[type=submit]");
     err.textContent = "";
     if (!cls) { err.textContent = "반 이름을 적어 주세요."; return; }
     if (!(n >= 1 && n <= 12)) { err.textContent = "조 개수는 1부터 12까지 적어 주세요."; return; }
@@ -188,24 +280,32 @@
       var drop = gs.slice(n), keep = gs.slice(0, n);
       if (drop.length && !askDelete(drop)) return;
       return (drop.length ? removeAll(drop) : Promise.resolve()).then(function () {
-        return Promise.all(keep.map(function (g) { return g.task === task && g.cls === cls ? null : retitle(g.code, task, cls); }));
+        return Promise.all(keep.map(function (g) { return (g.task || "") === task && g.cls === cls && g.year === year ? null : retitle(g.code, task, cls, year); }));
       }).then(function () {
         if (keep.length >= n) return;
         var b = fs.writeBatch(db), used = {}, i = 1, left = n - keep.length;
         keep.forEach(function (g) { used[no(g)] = 1; });
         // 새 조도 같은 묶음에 들어가게, 예전에 만든 조에도 묶음 이름을 적어 둬요
         keep.forEach(function (g) { if (!g.set) b.update(ref(g.code), { set: id }); });
-        for (; left > 0; i++) if (!used[i]) { newGroup(b, i + "조", { cls: cls, task: task, set: id, year: old[0].year, createdAt: old[0].createdAt }); left--; }
+        for (; left > 0; i++) if (!used[i]) { newGroup(b, i + "조", { cls: cls, task: task, set: id, year: year, createdAt: old[0].createdAt }); left--; }
         return b.commit();
-      }).then(function () { toast("고쳤어요 🐥"); return loadList(); });
+      }).then(function () { toast("고쳤어요 🐥"); showYear(year); return loadList(); });
     }).catch(function (x) { err.textContent = why(x); }).then(function () { btn.disabled = false; });
   });
   $("gp-list").addEventListener("click", function (e) {
     var b = e.target.closest("[data-go]"); if (b) return go(b.dataset.go);
-    b = e.target.closest("button"); if (!b || !setBox(b)) return;
+    b = e.target.closest("button"); if (!b) return;
+    var top = b.closest("[data-topic]");
+    if ("copytopic" in b.dataset || "rename" in b.dataset) {
+      e.preventDefault(); // 주제가 접히지 않게
+      if ("rename" in b.dataset) { top.open = true; var f = top.querySelector(".gp-rename"); f.hidden = !f.hidden; if (!f.hidden) f.task.focus(); return; }
+      var ids = rowIds(top), g0 = sets[ids[0]][0];
+      return copy(g0.year + "학년도 " + (g0.task || "조별 탐구") + "\n\n" + codeText(ids));
+    }
+    if (!setBox(b)) return;
     var box = setBox(b), gs = sets[box.dataset.set], form = box.querySelector("form");
     if ("edit" in b.dataset) { form.hidden = !form.hidden; if (!form.hidden) form.task.focus(); }
-    else if ("copyall" in b.dataset) copy(gs[0].cls + (gs[0].task ? " · " + gs[0].task : "") + "\n" + gs.map(function (g) { return g.name + ": " + g.code; }).join("\n"));
+    else if ("copyall" in b.dataset) copy((gs[0].task ? gs[0].task + "\n" : "") + codeText([box.dataset.set]));
     else if ("delset" in b.dataset) del(gs.map(function (g) { return g.code; }));
     else if (b.dataset.delcode) del([b.dataset.delcode]);
   });
@@ -218,16 +318,90 @@
     for (var i = 0; i < 6; i++) s += LETTERS[r[i] % LETTERS.length];
     return s;
   }
+  // ---------- 선생님: 반을 눌러서 한 번에 만들기 ----------
+  // 반 목록 = 가입한 학생 학번(30105 → 3학년 1반) + 그 학년도에 이미 만든 조의 반 + 선생님이 추가한 반
+  var picked = {}, found = {}, SIZE = 12; // picked = { 반: 조 개수(직접 바꿨을 때) 또는 0(위에 적은 개수) }
+  function classOf(sid) {
+    var m = String(sid).match(/^([1-6])(\d{1,2})(\d{2})$/);
+    return m && +m[2] ? m[1] + "학년 " + +m[2] + "반" : "";
+  }
+  function byName(a, b) { return a.localeCompare(b, "ko", { numeric: true }); }
+  function makeYear() { return +$("gp-year").value; }
+  function classes() {
+    var y = makeYear(), all = {};
+    ((found[y] || {}).list || []).concat(store.get("group:classes", {})[y] || [], Object.keys(picked)).forEach(function (c) { all[c] = 1; });
+    Object.keys(sets).forEach(function (id) { var g = sets[id][0]; if (g.year === y) all[g.cls] = 1; });
+    return Object.keys(all).sort(byName);
+  }
+  // 학생 명단은 하루에 한 번만 읽어요 (무료 한도 아끼기)
+  function findClasses() {
+    if (!admin) return;
+    var y = makeYear(), kept = store.get("group:found", {});
+    if (!found[y] && kept[y] && Date.now() - kept[y].at < 864e5) found[y] = kept[y];
+    drawClasses();
+    if (found[y]) return;
+    found[y] = { list: [], at: Date.now(), wait: true }; drawClasses();
+    fs.getDocs(fs.query(fs.collection(db, "users"), fs.where("year", "==", y))).then(function (s) {
+      var all = {}; s.docs.forEach(function (d) { var c = classOf(d.data().sid); if (c) all[c] = 1; });
+      found[y] = { list: Object.keys(all), at: Date.now() };
+      if (found[y].list.length) { kept[y] = found[y]; store.set("group:found", kept); }
+    }).catch(function (e) { console.warn(e); found[y] = { list: [], at: 0 }; }).then(drawClasses);
+  }
+  function sizeOf(c) { return Math.round(picked[c] || +$("gp-n").value); }
+  function drawClasses() {
+    var cs = classes(), on = Object.keys(picked).sort(byName), y = makeYear();
+    $("gp-classes").innerHTML = cs.map(function (c) { return '<button type="button" data-cls="' + esc(c) + '" aria-pressed="' + (c in picked) + '">' + esc(c) + "</button>"; }).join("") +
+      (cs.length > 1 ? '<button type="button" class="gp-all" data-allcls>' + (on.length === cs.length ? "모두 빼기" : "모두 고르기") + "</button>" : "") +
+      (cs.length ? "" : "<p>" + (found[y] && found[y].wait ? "반을 찾는 중이에요…" : "아직 가입한 학생이 없어요. 아래에서 반을 추가해 주세요.") + "</p>");
+    $("gp-picked").innerHTML = on.map(function (c) { return "<label>" + esc(c) + '<input type="number" min="1" max="' + SIZE + '" data-size="' + esc(c) + '" value="' + (sizeOf(c) || "") + '">조</label>'; }).join("");
+    drawGo();
+  }
+  function drawGo() {
+    var on = Object.keys(picked), n = on.reduce(function (a, c) { return a + (sizeOf(c) || 0); }, 0);
+    $("gp-go").textContent = on.length ? on.length + "개 반, 코드 " + n + "개 한 번에 만들기" : "공유코드 만들기";
+  }
+  $("gp-classes").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var cs = classes(), key = b.dataset.cls;
+    if (key) { if (key in picked) delete picked[key]; else picked[key] = 0; }
+    else if (Object.keys(picked).length === cs.length) picked = {};
+    else cs.forEach(function (c) { if (!(c in picked)) picked[c] = 0; });
+    drawClasses();
+    var again = key ? [].filter.call($("gp-classes").children, function (x) { return x.dataset.cls === key; })[0] : $("gp-classes").querySelector(".gp-all");
+    if (again) again.focus();
+  });
+  function addClass() {
+    var c = $("gp-newcls").value.trim().replace(/\s+/g, " "), m = c.match(/^(\d)\s*-\s*(\d{1,2})$/);
+    if (m) c = m[1] + "학년 " + +m[2] + "반";
+    if (!c) return;
+    var y = makeYear(), mine = store.get("group:classes", {}), l = mine[y] || (mine[y] = []);
+    if (l.indexOf(c) < 0) { l.push(c); store.set("group:classes", mine); }
+    if (!(c in picked)) picked[c] = 0;
+    $("gp-newcls").value = ""; drawClasses();
+  }
+  $("gp-addcls").addEventListener("click", addClass);
+  $("gp-newcls").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); addClass(); } });
+  $("gp-n").addEventListener("input", drawClasses);
+  $("gp-picked").addEventListener("input", function (e) { picked[e.target.dataset.size] = +e.target.value; drawGo(); });
+  $("gp-year").addEventListener("change", function () { picked = {}; findClasses(); });
+
   $("gp-make").addEventListener("submit", function () {
-    var cls = $("gp-cls").value.trim(), n = Math.round(+$("gp-n").value), err = $("gp-make-err"), btn = this.querySelector("button");
+    var err = $("gp-make-err"), btn = $("gp-go"), year = makeYear(), task = $("gp-task").value.trim();
     err.textContent = "";
-    if (!cls) { err.textContent = "반 이름을 적어 주세요."; return; }
-    if (!(n >= 1 && n <= 12)) { err.textContent = "조 개수는 1부터 12까지 적어 주세요."; return; }
-    var now = new Date(), year = now.getFullYear() - (now.getMonth() < 2 ? 1 : 0), b = fs.writeBatch(db);
-    var o = { cls: cls, task: $("gp-task").value.trim(), set: newCode(), year: year };
-    for (var i = 1; i <= n; i++) newGroup(b, i + "조", o);
+    if ($("gp-newcls").value.trim()) addClass(); // 적기만 하고 "반 추가"를 안 누른 경우
+    var on = Object.keys(picked).sort(byName);
+    if (!on.length) { err.textContent = "반을 하나 이상 눌러 주세요."; return; }
+    var odd = on.filter(function (c) { return !(sizeOf(c) >= 1 && sizeOf(c) <= SIZE); });
+    if (odd.length) { err.textContent = "조 개수는 1부터 " + SIZE + "까지 적어 주세요. (" + odd.join(", ") + ")"; return; }
+    var dup = on.filter(function (c) { return Object.keys(sets).some(function (id) { var g = sets[id][0]; return g.year === year && g.cls === c && (g.task || "") === task; }); });
+    if (dup.length && !confirm(dup.join(", ") + "에는 같은 주제로 만든 코드가 이미 있어요. 새로 더 만들까요?\n(전에 만든 코드는 그대로 있어요)")) return;
+    var b = fs.writeBatch(db);
+    on.forEach(function (c) {
+      var o = { cls: c, task: task, set: newCode(), year: year };
+      for (var i = 1; i <= sizeOf(c); i++) newGroup(b, i + "조", o);
+    });
     btn.disabled = true;
-    b.commit().then(function () { $("gp-task").value = ""; toast("공유코드를 만들었어요 🎉"); return loadList(); })
+    b.commit().then(function () { $("gp-task").value = ""; picked = {}; openMake(false); $("gp-find").value = ""; $("gp-showcls").value = ""; toast(on.length + "개 반의 공유코드를 만들었어요 🎉"); showYear(year); return loadList(); })
       .catch(function (e) { console.warn(e); err.textContent = e.code === "permission-denied" ? "Firebase 보안 규칙을 새로 게시해야 만들 수 있어요." : "만들지 못했어요. 다시 눌러 주세요."; })
       .then(function () { btn.disabled = false; });
   });
@@ -369,7 +543,7 @@
     var g = r.g, ps = people(g), who = ps.map(function (p) { return p.uid; }).join();
     $("gp-title").textContent = g.cls + " " + g.name + (g.task ? " · " + g.task : "");
     $("gp-ptitle").textContent = g.cls + " " + g.name + " 탐구 보고서" + (g.task ? ": " + g.task : "");
-    $("gp-pnames").textContent = "함께 쓴 사람: " + ps.map(function (p) { return p.sid + " " + p.name; }).join(", ");
+    $("gp-pnames").textContent = g.year + "학년도 · 함께 쓴 사람: " + ps.map(function (p) { return p.sid + " " + p.name; }).join(", ");
     if (r.who !== who) {
       r.who = who;
       var focus = focusKey();
