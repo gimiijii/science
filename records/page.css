@@ -145,3 +145,12 @@
 /* 펼친 카드는 자리·너비 그대로 아래로만 길어져요. 같은 줄 다른 카드는 크기 그대로 */
 .rc-board .notes { align-items: start; }
 .rc-board .note.rc-expanded .rc-vlist { display: block; }
+/* 펼치기·접기 버튼: 글이 끝난 다음 줄 왼쪽 */
+.rc-body .rc-open { display: flex; align-items: center; justify-content: center; margin: 2px 0 0; padding: 1px 12px; font: inherit; border: 1.5px solid var(--sun-deep); border-radius: 999px; background: #fff8db; color: #b07d00; cursor: pointer; }
+.rc-body .rc-open:hover, .rc-body .rc-open[aria-expanded="true"] { background: var(--sun); color: var(--ink); }
+.rc-body .rc-open svg { display: block; }
+.rc-board .note.rc-expanded .rc-open { margin-top: 6px; }
+.rc-board .note { height: 204px; } .rc-board .note.rc-expanded { min-height: 204px; height: auto; }
+.rc-board .note:not(.rc-expanded) .rc-why:has(~ .rc-fbbox) { -webkit-line-clamp: 1; }
+.rc-board .note:not(.rc-expanded) .rc-fbbox { -webkit-line-clamp: 1; }
+.rc-board .note:not(.rc-expanded) .rc-fbbox { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

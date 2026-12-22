@@ -157,7 +157,6 @@
         (admin || (mine && f && f.status === "feedback") ? "" : '<button type="button" data-explore="' + esc(d.id) + '" title="이 불편함으로 탐구 질문 만들기">🔍 탐구</button>') +
         (admin ? '<button type="button" class="rc-fbbtn" data-fb="' + esc(d.id) + '">💬 피드백</button>' : "") +
         (mine && !admin && f && f.status === "feedback" ? '<button type="button" class="rc-editbtn" data-edit="' + esc(d.id) + '" title="피드백을 읽고 고쳐서 다시 올리기">✏️ 고치기</button>' : "") +
-        '<button type="button" class="rc-open" data-open="' + esc(d.id) + '" aria-expanded="' + (opened[d.id] ? "true" : "false") + '" title="' + (opened[d.id] ? "접기" : "펼치기") + '" aria-label="' + (opened[d.id] ? "접기" : "펼치기") + '"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + (opened[d.id] ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6") + '"/></svg></button>' +
         (mine || (me && me.admin) ? '<button type="button" class="rc-del" data-del="' + esc(d.id) + '" title="지우기" aria-label="지우기">🗑️</button>' : "") +
         "</div></article>";
     }).join("");
@@ -312,13 +311,16 @@
     var fb = f && (mine || admin) ? fbBox(d, f, mine && !admin) : "";
     if (!open) return head +
       (d.hmw ? '<p class="rc-why rc-hmw"><b>💡</b> ' + esc(d.hmw) + "</p>" : d.why ? '<p class="rc-why"><b>왜?</b> ' + esc(d.why) + "</p>" : "") +
-      fb + "</div>";
+      fb + openBtn(d) + "</div>";
     return head + '<dl class="rc-vlist">' +
       (d.who ? "<div><dt>누가, 언제?</dt><dd>" + esc(d.who) + "</dd></div>" : "") +
       (d.why ? "<div><dt>왜 그런 일이 생길까?</dt><dd>" + esc(d.why) + "</dd></div>" : "") +
       (d.want ? "<div><dt>어떻게 되면 좋을까?</dt><dd>" + esc(d.want) + "</dd></div>" : "") + "</dl>" +
       (d.hmw ? '<p class="rc-vhmw">💡 <b>' + esc(d.hmw) + "</b></p>" : "") +
-      fb + (mine && !admin && f && f.status === "feedback" ? '<p class="rc-fbhow">피드백을 읽고 ✏️ 고치기를 눌러 글을 고친 다음 다시 올려 주세요.</p>' : "") + "</div>";
+      fb + openBtn(d) + (mine && !admin && f && f.status === "feedback" ? '<p class="rc-fbhow">피드백을 읽고 ✏️ 고치기를 눌러 글을 고친 다음 다시 올려 주세요.</p>' : "") + "</div>";
+  }
+  function openBtn(d) {
+    return '<button type="button" class="rc-open" data-open="' + esc(d.id) + '" aria-expanded="' + (opened[d.id] ? "true" : "false") + '" title="' + (opened[d.id] ? "접기" : "펼치기") + '" aria-label="' + (opened[d.id] ? "접기" : "펼치기") + '"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + (opened[d.id] ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6") + '"/></svg></button>';
   }
   function toggleOpen(id) { if (opened[id]) delete opened[id]; else opened[id] = 1; draw(); }
 
