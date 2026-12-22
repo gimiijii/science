@@ -11,24 +11,24 @@
   css.rel = "stylesheet"; css.href = base + "review.css?v=4";
   document.head.appendChild(css);
   var lib = document.createElement("script");
-  lib.src = base + "common-review.js?v=2";
+  lib.src = base + "common-review.js?v=3";
   lib.onload = start;
   document.head.appendChild(lib);
 
   function start() {
-    var R = window.scienceReview;
+    var R = window.scienceReview, NO = window.REPORT_NO || 1;
     var box = document.createElement("section");
     box.className = "box rv-box no-print";
     box.id = "rv-box";
     box.setAttribute("aria-live", "polite");
     box.innerHTML =
-      '<div class="rv-head"><h2>📮 선생님께 제출하기</h2><span class="rv-badge rv-st-none" id="rv-badge">불러오는 중…</span></div>' +
+      '<div class="rv-head"><h2>📮 선생님께 제출하기 <small>No.' + NO + '</small></h2><span class="rv-badge rv-st-none" id="rv-badge">불러오는 중…</span></div>' +
       '<p class="rv-msg" id="rv-msg">다 쓰면 선생님께 제출해요. 제출한 뒤에도 내 글은 그대로 있어서 계속 고칠 수 있어요.</p>' +
       '<div class="rv-fb" id="rv-fb" hidden></div>' +
       '<div class="rv-actions"><button class="btn" type="button" id="rv-send" disabled>📮 선생님께 제출하기</button>' +
       '<span class="rv-when" id="rv-when"></span>' +
       '<a class="btn ghost small" id="rv-teacher" href="' + base + 'index.html?page=' + page + '" hidden style="text-decoration:none">🧑‍🏫 선생님 화면 (제출 모아 보기)</a></div>';
-    var head = document.querySelector("main .page-head");
+    var head = document.getElementById("rp-bar") || document.querySelector("main .page-head");
     if (head) head.insertAdjacentElement("afterend", box); else document.querySelector("main").prepend(box);
     var $ = function (id) { return document.getElementById(id); };
 
@@ -36,7 +36,7 @@
     R.ready().then(function (x) {
       F = x;
       if (x.admin) $("rv-teacher").hidden = false;
-      ref = x.fs.doc(x.db, "submissions", R.docId(x.user.uid, page));
+      ref = x.fs.doc(x.db, "submissions", R.docId(x.user.uid, page, NO));
       x.fs.onSnapshot(ref, function (s) { sub = s.exists() ? s.data() : null; draw(); },
         function (e) { console.warn("제출 상태 불러오기 실패", e); sub = null; draw("⚠️ 제출 상태를 불러오지 못했어요. 새로고침해 보세요."); });
     }).catch(function (e) { console.warn(e); $("rv-badge").textContent = "로그인하면 제출할 수 있어요"; });
@@ -139,7 +139,7 @@
       if (sub && sub.json === json) { toast("지난번 제출한 내용과 똑같아요. 고친 다음 다시 제출해 주세요"); return; }
       if (json.length > 150000) { toast("내용이 너무 길어서 제출할 수 없어요. 선생님께 말해 주세요"); return; }
       var what = page === "design" ? "초안과 최종안을 모두" : "지금 내용을";
-      if (!confirm((sub ? "고친 내용으로 다시 제출할까요?" : "선생님께 제출할까요?") + "\n" + what + " 보내요. 제출한 뒤에도 내 글은 그대로 있어서 계속 고칠 수 있어요.")) return;
+      if (!confirm("No." + NO + " 보고서예요. " + (sub ? "고친 내용으로 다시 제출할까요?" : "선생님께 제출할까요?") + "\n" + what + " 보내요. 제출한 뒤에도 내 글은 그대로 있어서 계속 고칠 수 있어요.")) return;
       var btn = $("rv-send"); btn.disabled = true;
       var first = !sub, job;
       if (first) {
