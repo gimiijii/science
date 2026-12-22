@@ -1,4 +1,4 @@
-// 탐구 결과 정리: CSV 파일을 올리면 그래프를 저절로 그려요. (page.js 다음에 불러와요)
+// 탐구 결과 정리: 엑셀(.xlsx)이나 CSV 파일을 올리면 그래프를 저절로 그려요. (page.js, xlsx.js 다음에 불러와요)
 // 저장: store "csv" = { name, head: [...], rows: [[...]], x, ys: [...], type, avg, notes: [...] }
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -74,7 +74,13 @@
   // 글자 → { head, rows }. 앞에 붙은 설명 줄은 건너뛰고 제목 줄을 찾아요.
   function parse(text) {
     text = text.replace(/^\ufeff/, "");
-    var all = split(text, sepOf(text));
+    return table(split(text, sepOf(text)));
+  }
+  function table(all) {
+    // 엑셀에서 표를 B열부터 만들었거나 사이를 띄운 경우: 통째로 빈 칸은 빼요
+    var some = [];
+    all.forEach(function (r) { r.forEach(function (c, i) { if (c) some[i] = true; }); });
+    all = all.map(function (r) { return r.filter(function (_, i) { return some[i]; }); });
     if (!all.length) throw new Error("파일이 비어 있어요");
     var isData = function (r) {
       return r.filter(Boolean).length >= 2 && r.slice(1).some(function (c) { return number(c); });
@@ -403,7 +409,7 @@
   function render() {
     box.classList.toggle("no-print", !state);
     $("csv-out").hidden = !state;
-    $("csv-pick-text").textContent = state ? "다른 CSV 파일로 바꾸기" : "CSV 파일 고르기";
+    $("csv-pick-text").textContent = state ? "다른 파일로 바꾸기" : "엑셀·CSV 파일 고르기";
     if (!state) return;
     drawControls(); drawCharts();
   }
@@ -432,18 +438,50 @@
       choose();
     } catch (e) { state = before; cols = beforeCols; throw e; }
   }
+  // 시트가 여러 개인 엑셀: 그릴 수 있는 시트만 모아 두고 고르게 해요 (파일을 연 동안만)
+  var sheets = [], sheetAt = 0;
+  function drawSheets() {
+    $("csv-sheet-row").hidden = sheets.length < 2;
+    $("csv-sheet").innerHTML = sheets.map(function (s, i) { return '<option value="' + i + '"' + (i === sheetAt ? " selected" : "") + ">" + esc(s.name) + "</option>"; }).join("");
+  }
+  function done() {
+    var ok = keep();
+    drawSheets(); render();
+    toast(ok ? "그래프를 그렸어요 📈" : "그래프는 그렸지만 저장 공간이 모자라요. 바로 인쇄해 주세요!");
+  }
+  function openBook(name, book) {
+    var good = [], why = null;
+    book.forEach(function (s) {
+      var before = state, beforeCols = cols;
+      try {
+        var t = table(s.rows);
+        take(name, t); // 그릴 수 있는 시트인지 미리 해 봐요
+        good.push({ name: s.name, file: name, table: t });
+      } catch (e) { why = why || e; }
+      state = before; cols = beforeCols;
+    });
+    if (!good.length) throw why || new Error("엑셀 파일이 비어 있어요");
+    sheets = good; sheetAt = 0;
+    take(name, good[0].table);
+  }
+  $("csv-sheet").addEventListener("change", function () {
+    sheetAt = +this.value;
+    take(sheets[sheetAt].file, sheets[sheetAt].table);
+    done();
+  });
   function open(file) {
     say("");
-    if (/\.(xlsx?|xlsm|numbers|hwpx?|show|cell)$/i.test(file.name)) { say("이 파일은 CSV가 아니에요. 엑셀에서 [다른 이름으로 저장] → 파일 형식 'CSV'로 저장한 다음 올려 주세요."); return; }
     if (file.size > MAX_FILE) { say("파일이 너무 커요. 5MB보다 작은 파일을 올려 주세요."); return; }
     file.arrayBuffer().then(function (buf) {
+      var b = new Uint8Array(buf);
+      // 이름 대신 파일 앞부분을 보고 종류를 알아내요. PK = .xlsx, D0 CF = 옛날 .xls나 비밀번호가 걸린 엑셀
+      if (b[0] === 0x50 && b[1] === 0x4b) return readXlsx(buf).then(function (book) { openBook(file.name, book); });
+      if (b[0] === 0xd0 && b[1] === 0xcf) throw new Error("옛날 엑셀(.xls)이거나 비밀번호가 걸린 파일이에요. 엑셀에서 비밀번호를 풀고 [다른 이름으로 저장] → 'Excel 통합 문서(.xlsx)'로 저장한 다음 올려 주세요");
       take(file.name, parse(decode(buf)));
-      var ok = keep();
-      render();
-      toast(ok ? "그래프를 그렸어요 📈" : "그래프는 그렸지만 저장 공간이 모자라요. 바로 인쇄해 주세요!");
-    }).catch(function (e) {
+      sheets = [];
+    }).then(done).catch(function (e) {
       console.warn(e);
-      say("그래프를 그리지 못했어요. " + (/[가-힣]/.test(e.message) ? e.message + "." : "CSV 파일이 맞는지 확인해 주세요."));
+      say("그래프를 그리지 못했어요. " + (/[가-힣]/.test(e.message) ? e.message + "." : "엑셀(.xlsx)이나 CSV 파일이 맞는지 확인해 주세요."));
     });
   }
   $("csv-file").addEventListener("change", function () { var f = this.files[0]; if (f) open(f); this.value = ""; });
@@ -500,7 +538,7 @@
   }
   $("csv-move").addEventListener("click", function () {
     var t = tableRows(); if (!t) return;
-    if (resultsTable.used() && !confirm("② 결과 표에 이미 적은 내용이 있어요. CSV 내용으로 바꿀까요?\n(전에 적은 숫자는 지워져요)")) return;
+    if (resultsTable.used() && !confirm("② 결과 표에 이미 적은 내용이 있어요. 파일 내용으로 바꿀까요?\n(전에 적은 숫자는 지워져요)")) return;
     var x = cols[state.x], y = cols[state.ys[0]];
     var unit = function (n, u) { return n + (u ? "(" + u + ")" : ""); };
     resultsTable.fill(t.rows, t.trials, unit(x.base, x.unit), state.ys.length > 1 ? "" : unit(y.base, y.unit));

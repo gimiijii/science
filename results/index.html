@@ -77,7 +77,7 @@
   </div>
   <div class="row no-print">
     <button class="btn small" type="button" id="r-add">➕ 줄 추가</button>
-    <a class="btn ghost small" href="#csv" style="text-decoration:none">📂 CSV 파일이 있어요</a>
+    <a class="btn ghost small" href="#csv" style="text-decoration:none">📂 엑셀·CSV 파일이 있어요</a>
     <span class="tip">💡 같은 실험을 여러 번 하면 더 믿을 수 있어요. 평균은 저절로 계산돼요.</span>
   </div>
 </div>
@@ -97,17 +97,18 @@
 
 <!-- CSV 그래프 (csv.js) -->
 <div class="box no-print" id="csv-box">
-  <h2 id="csv">📂 CSV 파일로 그래프 그리기</h2>
+  <h2 id="csv">📂 엑셀·CSV 파일로 그래프 그리기</h2>
   <div class="no-print">
-    <input type="file" id="csv-file" class="sr-only" accept=".csv,.tsv,.txt,text/csv">
-    <label class="csv-drop" for="csv-file" id="csv-drop"><b>📂 <span id="csv-pick-text">CSV 파일 고르기</span></b>눌러서 고르거나 파일을 여기로 끌어다 놓아요</label>
+    <input type="file" id="csv-file" class="sr-only" accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt,text/csv">
+    <label class="csv-drop" for="csv-file" id="csv-drop"><b>📂 <span id="csv-pick-text">엑셀·CSV 파일 고르기</span></b>눌러서 고르거나 파일을 여기로 끌어다 놓아요</label>
     <p class="csv-err" id="csv-err" role="alert"></p>
     <p class="tip">💡 첫 줄은 칸 이름, 첫 칸은 <b>조건이나 시간</b>, 다음 칸부터는 <b>잰 값</b>으로 만들어요. 예) 시간(초), 온도(℃)</p>
   </div>
   <div id="csv-out" class="csv-out" hidden>
     <div class="csv-set no-print">
       <p class="csv-name" id="csv-name"></p>
-      <div><span class="k">그래프 모양</span><div class="chips" role="radiogroup" aria-label="CSV 그래프 모양">
+      <div id="csv-sheet-row" hidden><label class="k" for="csv-sheet">📑 엑셀 시트</label><select id="csv-sheet"></select></div>
+      <div><span class="k">그래프 모양</span><div class="chips" role="radiogroup" aria-label="파일 그래프 모양">
         <input type="radio" name="csv-type" id="csv-bar" value="bar"><label for="csv-bar">📊 막대</label>
         <input type="radio" name="csv-type" id="csv-line" value="line"><label for="csv-line">📉 꺾은선</label>
         <input type="radio" name="csv-type" id="csv-dot" value="dot"><label for="csv-dot">⚬ 점</label>
@@ -208,7 +209,8 @@
 <script src="../group/mode.js?v=2"></script>
 <script src="../assets/reports.js?v=1"></script>
 <script src="page.js?v=7"></script>
-<script src="csv.js?v=1"></script>
+<script src="xlsx.js?v=1"></script>
+<script src="csv.js?v=2"></script>
 <script src="../review/submit.js?v=4" data-page="results"></script>
 </body>
 </html>
