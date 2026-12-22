@@ -52,6 +52,7 @@
   var imp = document.getElementById("r-import");
   if (imp) imp.textContent = "📝 탐구 설계 No." + NO + "에서 불러오기";
   function draw() {
+    store.get("reports", []).forEach(add); // 이 기기의 다른 탭에서 만들거나 지운 번호
     readTitles(); store.set("reports", list);
     document.getElementById("rp-list").innerHTML = live().map(function (r) {
       return '<div class="rp-row"><a class="rp-item" href="?no=' + r.no + '" data-no="' + r.no + '"' + (r.no === NO ? ' aria-current="true"' : "") + "><b>No." + r.no + "</b><span>" + (esc(r.title) || "<i>아직 제목이 없어요</i>") + "</span></a>" +
@@ -79,15 +80,16 @@
   // ---------- 내 계정과 맞추기 ----------
   function cloud() { var c = window.scienceCloud; return c && c.user() ? c : null; }
   // 쓰기 전에 늘 계정의 목록을 먼저 읽고 합쳐요. 다른 기기에서 만든 번호가 빠지지 않게요.
+  function leaveIfGone() { // 열어 둔 보고서를 다른 탭이나 기기에서 지운 경우
+    if (!find(NO).gone || !live().length) return false;
+    leaving = true; if (window.reportSave) window.reportSave(true);
+    leaveGone(); return true;
+  }
   function pull(c) {
     return c.load("reports").then(function (v) {
       var before = JSON.stringify((v && v.list) || []);
       ((v && v.list) || []).forEach(add);
-      if (find(NO).gone && live().length) { // 다른 기기에서 지운 보고서를 열어 둔 경우
-        store.set("reports", list); leaving = true; if (window.reportSave) window.reportSave(true);
-        leaveGone(); throw new Error("지운 보고서");
-      }
-      draw();
+      draw(); if (leaveIfGone()) throw new Error("지운 보고서");
       return before;
     });
   }
@@ -156,6 +158,18 @@
   }
   window.siteAuth.ready.then(function () { setTimeout(sync, 0); }); // scienceCloud.user()는 ready 바로 다음에 채워져요
   document.addEventListener("report:saved", sync);
+  // 열어 둔 채로 있던 화면에도 지운 번호가 남지 않게: 다른 탭에서 바뀌면 바로, 다시 이 화면을 보면 계정과 맞춰요
+  function catchUp() { if (!leaving) { draw(); leaveIfGone(); } }
+  window.addEventListener("storage", function (e) { if (e.key && /:reports$/.test(e.key)) catchUp(); });
+  var synced = Date.now();
+  function comeBack() {
+    if (document.hidden) return;
+    catchUp();
+    if (!leaving && Date.now() - synced > 15000) { synced = Date.now(); sync(); } // 무료 읽기 한도를 아껴요
+  }
+  document.addEventListener("visibilitychange", comeBack);
+  window.addEventListener("focus", comeBack);
+  window.addEventListener("pageshow", function (e) { if (e.persisted) { leaving = false; synced = 0; comeBack(); } });
   var t;
   document.addEventListener("input", function () { clearTimeout(t); t = setTimeout(draw, 600); });
   draw();
