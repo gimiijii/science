@@ -10,7 +10,7 @@
 <!-- 공통 디자인 (전체 디자인 담당) -->
 <link rel="stylesheet" href="../assets/style.css?v=10">
 <!-- 이 카테고리만의 디자인 -->
-<link rel="stylesheet" href="page.css?v=25">
+<link rel="stylesheet" href="page.css?v=26">
 </head>
 <body>
 <header class="top">
@@ -35,6 +35,8 @@
     <p class="rc-edfb" id="rc-edfb" hidden></p>
     <label for="rc-title">무엇이 불편했나요?</label>
     <input type="text" id="rc-title" name="title" maxlength="100" required placeholder="예) 우산을 접으면 바닥에 물이 뚝뚝 떨어져요">
+    <label for="rc-who">누가, 언제 불편한가요?</label>
+    <input type="text" id="rc-who" name="who" maxlength="200" required placeholder="예) 비 오는 날 교실에 들어오는 친구들">
     <label>어디에서?</label>
     <div class="chips">
       <input type="radio" name="place" id="rc-p1" value="학교" checked><label for="rc-p1">🏫 학교</label>
@@ -49,8 +51,16 @@
       <input type="radio" name="level" id="rc-l2" value="2" checked><label for="rc-l2">😣 꽤</label>
       <input type="radio" name="level" id="rc-l3" value="3"><label for="rc-l3">😫 엄청</label>
     </div>
-    <label for="rc-why">왜 불편할까요?</label>
-    <textarea id="rc-why" name="why" maxlength="300" placeholder="예) 우산 천에 물방울이 많이 맺혀 있어서"></textarea>
+    <label for="rc-why">왜 그런 일이 생길까요?</label>
+    <textarea id="rc-why" name="why" maxlength="300" required rows="2" placeholder="예) 우산 천에 맺힌 물방울이 접을 때 한꺼번에 흘러내려서"></textarea>
+    <label for="rc-now">지금은 어떻게 하고 있나요? 그래도 아쉬운 점은?</label>
+    <textarea id="rc-now" name="now" maxlength="300" rows="2" placeholder="예) 우산 비닐을 씌우는데, 쓰레기가 많이 생겨요"></textarea>
+    <label for="rc-want">어떻게 되면 좋을까요?</label>
+    <input type="text" id="rc-want" name="want" maxlength="200" required placeholder="예) 물이 바닥에 안 떨어지면 좋겠어요">
+    <div class="rc-hmwbox">
+      <label for="rc-hmw">💡 해결 질문 <small>(위에 쓴 걸로 만들어 줘요. 자연스럽게 고쳐 보세요!)</small></label>
+      <textarea id="rc-hmw" name="hmw" maxlength="300" rows="2" placeholder="어떻게 하면 ○○이 ○○하게 할 수 있을까?"></textarea>
+    </div>
     <div class="row"><button class="btn" type="submit" id="rc-send">올리기 🐥</button><button class="btn ghost" type="button" id="rc-cancel" hidden>그만 고치기</button></div>
   </form>
   <div class="box">
@@ -62,7 +72,7 @@
       <li>쓰레기나 낭비가 많이 생기는 순간</li>
       <li>친구나 가족이 자주 하는 불평</li>
     </ul>
-    <div class="tip">친구 글에 <b>🙋 나도</b>를 눌러 공감해 주세요. 내 글은 <b>🗑️</b>(지우기)로 지울 수 있어요. 선생님이 되돌려 보낸 글은 피드백을 읽고 <b>✏️ 고치기</b>로 고쳐서 다시 올려요. 카드나 ⤢ 버튼을 누르면 글을 크게 볼 수 있어요. 마음에 드는 불편함은 <b>🔍 탐구</b>를 눌러 탐구 주제로 만들 수 있어요. (꼭 안 해도 돼요!)</div>
+    <div class="tip">친구 글에 <b>🙋 나도</b>를 눌러 공감해 주세요. 내 글은 <b>🗑️</b>(지우기)로 지울 수 있어요. 선생님이 되돌려 보낸 글은 피드백을 읽고 <b>✏️ 고치기</b>로 고쳐서 다시 올려요. 카드나 ⌄ 버튼을 누르면 그 자리에서 글이 펼쳐져요. 마음에 드는 불편함은 <b>🔍 탐구</b>를 눌러 탐구 주제로 만들 수 있어요. (꼭 안 해도 돼요!)</div>
   </div>
 </div>
 
@@ -106,13 +116,6 @@
   </form>
 </dialog>
 
-<dialog class="rc-dialog rc-view" id="rc-view" aria-label="불편함 크게 보기">
-  <form method="dialog">
-    <div id="rc-vbody"></div>
-    <div class="row"><button class="btn ghost" value="cancel">닫기</button></div>
-  </form>
-</dialog>
-
 <dialog class="rc-dialog" id="rc-fbdlg" aria-labelledby="rc-fbtitle">
   <form method="dialog">
     <h2 id="rc-fbtitle">💬 선생님 피드백</h2>
@@ -138,6 +141,6 @@
 </main>
 <footer class="foot">💛 이지쌤의 이지한 과학 💛 · 적은 내용은 이 기기의 브라우저에 저장돼요</footer>
 <script src="../assets/common.js?v=13"></script>
-<script src="page.js?v=18"></script>
+<script src="page.js?v=19"></script>
 </body>
 </html>

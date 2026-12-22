@@ -122,3 +122,23 @@
 .rc-board .rc-acts button.rc-open + .rc-del { margin-left: 0; }
 .rc-board .rc-acts button.rc-open svg { display: block; }
 @media print { .rc-open { display: none !important; } }
+/* 해결 질문 */
+.rc-hmwbox { background: var(--lemon); border: 1.5px dashed var(--sun-deep); border-radius: 12px; padding: 8px 10px; margin-top: 10px; }
+.rc-hmwbox label { margin-top: 0; }
+.rc-hmwbox textarea { background: #fff; }
+.rc-board .rc-hmw { color: var(--ink); }
+.rc-vlist { margin: 8px 0; }
+.rc-vlist dt { font-weight: 700; font-size: .85rem; color: var(--muted); margin-top: 6px; }
+.rc-vlist dd { margin: 2px 0 0; }
+.rc-vhmw { background: var(--lemon); border-radius: 10px; padding: 8px 10px; }
+/* 그 자리에서 펼치기: 펼친 카드는 한 줄을 다 쓰고, 다른 카드는 크기 그대로 */
+.rc-board .note.rc-expanded { grid-column: 1 / -1; height: auto; overflow: visible; border-color: var(--sun-deep); }
+.rc-board .note.rc-expanded .rc-body { overflow: visible; }
+.rc-board .note.rc-expanded h3 { display: block; -webkit-line-clamp: none; }
+.rc-board .note.rc-expanded .meta { white-space: normal; }
+.rc-board .note.rc-expanded .rc-fbbox { display: block; -webkit-line-clamp: none; }
+.rc-board .note.rc-expanded .rc-fbhow { display: block; }
+.rc-board .rc-acts button.rc-open[aria-expanded="true"] { background: var(--sun); }
+.rc-board .note.rc-expanded .rc-vlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px 16px; }
+.rc-vlist > div { min-width: 0; }
+.rc-board .note.rc-expanded { min-height: 188px; }
