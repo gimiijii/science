@@ -59,3 +59,35 @@
 .rc-quick button:hover { border-color: var(--sun-deep); }
 .rc-acts button.rc-fbbtn { border-color: var(--sun-deep); font-weight: 700; }
 @media print { .rc-fbbtn, .rc-fbbox .btn { display: none !important; } }
+/* 한 화면에 많이 보이는 촘촘한 카드 (2026-12-22) */
+.rc-board .notes { grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 10px; align-items: start; }
+.rc-board .note { padding: 10px 12px; border-radius: 12px; display: flex; flex-direction: column; }
+.rc-board .note h3 { font-size: 1rem; line-height: 1.35; margin: 0 0 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rc-board .note .meta { font-size: .78rem; margin: 0 0 2px; line-height: 1.6; }
+.rc-board .note .tag { font-size: .72rem; padding: 0 6px; margin-right: 2px; }
+.rc-board .note p { font-size: .88rem; margin: 2px 0; }
+.rc-why { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+.rc-why.open { display: block; }
+.rc-board .rc-fbbox { padding: 6px 10px; margin-top: 6px; font-size: .85rem; }
+.rc-board .rc-fbbox p { font-size: .85rem; }
+.rc-board .rc-fbhow { display: none; }
+.rc-board .rc-fbbox .btn { padding: 4px 12px; font-size: .82rem; }
+.rc-board .rc-acts { flex-wrap: nowrap; gap: 4px; margin-top: 8px; align-items: center; }
+.rc-board .rc-acts button { flex: none; font-size: .78rem; padding: 2px 8px; white-space: nowrap; }
+.rc-board .rc-acts button.rc-del { margin-left: auto; padding: 2px 6px; }
+.rc-board .note { padding: 10px; }
+.rc-board .rc-acts { gap: 3px; }
+.rc-board .rc-acts button { font-size: .76rem; padding: 2px 7px; border-width: 1px; }
+.rc-board .rc-acts button.rc-del { padding: 2px 5px; }
+.rc-board .rc-acts button { padding: 2px 6px; letter-spacing: -.02em; }
+.rc-board .rc-acts button.rc-fbbtn { font-weight: 600; }
+/* 카드 높이가 달라도 빈틈 없이 쌓기(벽돌 쌓기) */
+.rc-board .notes { display: block; columns: 220px; column-gap: 10px; }
+.rc-board .note { break-inside: avoid; margin: 0 0 10px; }
+.rc-board .notes > .empty { column-span: all; }
+.rc-board .rc-bar { gap: 8px; margin-bottom: 4px; }
+.rc-board .rc-bar h2 { margin: 0; }
+.rc-board .rc-tools { gap: 6px; }
+.rc-board .rc-tools select { width: auto; padding: 5px 8px; font-size: .85rem; border-radius: 10px; }
+.rc-board .rc-tools .btn.small { padding: 5px 10px; font-size: .85rem; }
+.rc-board .rc-status:empty { display: none; }

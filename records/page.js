@@ -96,7 +96,7 @@
       draw();
     }, function (err) { console.warn(err); });
   }
-  var fbLabel = { feedback: "↩️ 되돌려 보냄", resubmitted: "🔁 다시 올림 · 확인할 것", approved: "✅ 통과" };
+  var fbLabel = { feedback: "↩️ 되돌려 보냄", resubmitted: "🔁 다시 올림", approved: "✅ 통과" };
   function fbBox(d, f, mine) {
     var head = f.status === "approved" ? (mine ? "✅ 선생님이 통과시켰어요! 잘했어요" : "✅ 통과시켰어요")
       : f.status === "resubmitted" ? (mine ? "🔁 고쳐서 다시 올렸어요 · 선생님 확인 중" : "🔁 학생이 고쳐서 다시 올렸어요")
@@ -154,13 +154,13 @@
         (mine ? '<span class="tag rc-mine">내 글</span>' : "") +
         (admin && f ? '<span class="tag rc-st-' + esc(f.status) + '">' + (fbLabel[f.status] || "") + "</span>" : "") +
         '<span class="rc-who">' + esc((d.sid ? d.sid + " " : "") + (d.name || "")) + "</span> · " + when(d.time) + (d.edited ? " · 고침" : "") + "</p>" +
-        (d.why ? "<p><b>왜?</b> " + esc(d.why) + "</p>" : "") +
+        (d.why ? '<p class="rc-why" title="눌러서 다 보기"><b>왜?</b> ' + esc(d.why) + "</p>" : "") +
         (f && (mine || admin) ? fbBox(d, f, mine && !admin) : "") +
         '<div class="rc-acts">' +
-        '<button type="button" data-like="' + esc(d.id) + '" aria-pressed="' + (liked[d.id] ? "true" : "false") + '">🙋 나도! ' + (d.likes || 0) + "</button>" +
-        '<button type="button" data-explore="' + esc(d.id) + '">🔍 탐구해 볼래</button>' +
+        '<button type="button" data-like="' + esc(d.id) + '" aria-pressed="' + (liked[d.id] ? "true" : "false") + '" title="나도 불편해요!">🙋 나도 ' + (d.likes || 0) + "</button>" +
+        (admin ? "" : '<button type="button" data-explore="' + esc(d.id) + '" title="이 불편함으로 탐구 질문 만들기">🔍 탐구</button>') +
         (admin ? '<button type="button" class="rc-fbbtn" data-fb="' + esc(d.id) + '">💬 피드백</button>' : "") +
-        (mine || (me && me.admin) ? '<button type="button" class="rc-del" data-del="' + esc(d.id) + '">🗑️ 지우기</button>' : "") +
+        (mine || (me && me.admin) ? '<button type="button" class="rc-del" data-del="' + esc(d.id) + '" title="지우기" aria-label="지우기">🗑️</button>' : "") +
         "</div></article>";
     }).join("");
   }
@@ -275,6 +275,7 @@
 
   // ---------- 나도! / 탐구해 볼래 / 지우기 ----------
   list.addEventListener("click", function (e) {
+    var w = e.target.closest(".rc-why"); if (w) w.classList.toggle("open");
     var b = e.target.closest("button"); if (!b) return;
     if (b.dataset.like) like(b.dataset.like);
     if (b.dataset.explore) openExplore(b.dataset.explore);
