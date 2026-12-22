@@ -6,15 +6,15 @@
 .small-q { font-size: 1.3rem; min-height: 0; margin: 12px 0 0; }
 
 /* 상태 변화 실험실 */
-.lab-mission { font-family: var(--font); font-size: 1.25rem; background: var(--lemon); border-radius: 16px; padding: 8px 14px; display: inline-block; margin: 6px 0 14px; }
+.lab-mission { font-family: var(--font); font-weight: 700; font-size: 1.25rem; background: var(--lemon); border-radius: 16px; padding: 8px 14px; display: inline-block; margin: 6px 0 14px; }
 .lab { display: flex; gap: 16px; justify-content: center; align-items: stretch; flex-wrap: wrap; }
 .lab canvas { width: 100%; max-width: 480px; height: auto; border-radius: 20px; border: 3px solid var(--sun-deep); background: #e7f5ff; }
 .lab-side { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 120px; }
 .thermo { --lvl: 31%; width: 26px; height: 170px; border-radius: 999px; background: #fff; border: 3px solid var(--honey); position: relative; overflow: hidden; }
 .thermo i { position: absolute; left: 0; right: 0; bottom: 0; height: var(--lvl); background: linear-gradient(#ff6b6b, #ffa94d); transition: height .15s; }
-.lab-temp { font-family: var(--font); font-size: 2rem; margin: 8px 0 0; }
-.lab-state { font-family: var(--font); font-size: 1.2rem; margin: 0; }
-.lab-slider { max-width: 520px; margin: 16px auto 0; font-family: var(--font); font-weight: 400; font-size: 1.1rem; }
+.lab-temp { font-family: var(--font); font-weight: 700; font-size: 2rem; margin: 8px 0 0; }
+.lab-state { font-family: var(--font); font-weight: 700; font-size: 1.2rem; margin: 0; }
+.lab-slider { max-width: 520px; margin: 16px auto 0; font-family: var(--font); font-weight: 700; font-size: 1.1rem; }
 .lab-slider input { width: 100%; accent-color: var(--sun-deep); height: 30px; }
 
 /* 전기 회로 퍼즐 */
@@ -30,7 +30,7 @@
 .cell.lit .dev { filter: none; text-shadow: 0 0 18px #ffd43b, 0 0 30px #ffe066; }
 .cell.lit { background: #fff3bf; box-shadow: 0 0 18px #ffd43b; }
 .cell .dev.bat { filter: none; display: flex; align-items: center; justify-content: center; gap: 2px; font-size: clamp(1.1rem, 4.5vw, 1.7rem); }
-.cell .dev.bat b { font-family: var(--font); font-weight: 400; font-size: .7em; background: #fff; border-radius: 6px; padding: 0 3px; }
+.cell .dev.bat b { font-family: var(--font); font-weight: 700; font-size: .7em; background: #fff; border-radius: 6px; padding: 0 3px; }
 .cell .dev.bat b:first-child { color: #e03131; } .cell .dev.bat b:last-child { color: #1971c2; }
 .cell .dev.sw { filter: none; font-size: clamp(.9rem, 3.5vw, 1.3rem); place-items: start center; padding-top: 4px; }
 .cir-help { color: var(--muted); font-size: .92rem; margin-top: 10px; }
@@ -41,6 +41,21 @@
 .sp-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #ffa94d, var(--sun)); transition: width 1s linear; }
 .big-btn { font-size: 1.4rem; padding: 12px 32px; }
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; max-width: 620px; margin: 0 auto; }
-.choice { font-family: var(--font); font-size: 1.15rem; padding: 14px 12px; border-radius: 18px; border: 3px solid var(--line); background: #fff; cursor: pointer; box-shadow: 0 4px 0 var(--line); color: var(--ink); }
+.choice { font-family: var(--font); font-weight: 700; font-size: 1.15rem; padding: 14px 12px; border-radius: 18px; border: 3px solid var(--line); background: #fff; cursor: pointer; box-shadow: 0 4px 0 var(--line); color: var(--ink); }
 .choice:hover { background: #fff9db; border-color: var(--sun-deep); }
 .choice:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+
+/* 넓은 화면: 왼쪽에 게임 고르기, 오른쪽에 크게 게임 */
+@media (min-width: 1000px) {
+  .layout { --side: 240px; }
+  .game-menu { flex-direction: column; background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--round); padding: 12px; }
+  .game-menu .tab { text-align: left; border-color: transparent; }
+  .game-menu .tab:hover { background: #fffbe6; }
+  .game-menu .tab[aria-selected="true"] { background: var(--sun); }
+  .game { min-height: 560px; padding: 32px; }
+  .memory { grid-template-columns: repeat(8, 1fr); max-width: 1240px; }
+  .lab canvas { max-width: 680px; }
+  .lab-slider { max-width: 680px; }
+  .circuit { max-width: 540px; }
+  .choices, .sp-track { max-width: 860px; }
+}

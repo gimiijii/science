@@ -1,8 +1,15 @@
 /* 📮 제출·피드백 (제출과 피드백 쓰레드 담당) — 모든 규칙은 rv- 로 시작해요 */
-.rv-box { border-color: var(--sun-deep); background: #fffdf0; }
+.rv-box { background: #fffdf0; }
+@media (min-width: 1000px) {
+  .rv-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 14px 22px; }
+  .rv-box .rv-msg { flex: 1 1 320px; margin: 0; }
+  .rv-box .rv-fb { flex: 1 0 100%; order: 5; }
+  #rv-secs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  #rv-secs .rv-sec { margin: 0; }
+}
 .rv-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; }
 .rv-head h2 { margin: 0; }
-.rv-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-family: var(--font); font-size: .95rem; border: 2px solid var(--line); background: #fff; white-space: nowrap; }
+.rv-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-family: var(--font); font-weight: 700; font-size: .95rem; border: 2px solid var(--line); background: #fff; white-space: nowrap; }
 .rv-st-none { color: var(--muted); }
 .rv-st-sub { background: #e7f5ff; border-color: var(--sky); }
 .rv-st-re { background: #f3f0ff; border-color: #b197fc; }
@@ -14,8 +21,8 @@
 .rv-when { color: var(--muted); font-size: .9rem; }
 .rv-actions .btn.ghost.small { margin-left: auto; }
 .rv-fb { background: #fff; border: 3px dashed #8ce99a; border-radius: 18px; padding: 12px 16px; margin: 10px 0 14px; }
-.rv-fb h3 { margin: 0 0 6px; font-family: var(--font); font-weight: 400; font-size: 1.2rem; }
-.rv-fb h3 small { font-family: var(--body); font-size: .85rem; color: var(--muted); }
+.rv-fb h3 { margin: 0 0 6px; font-family: var(--font); font-weight: 700; font-size: 1.2rem; }
+.rv-fb h3 small { font-family: var(--body); font-weight: 400; font-size: .85rem; color: var(--muted); }
 .rv-overall { margin: 4px 0 10px; font-size: 1.05rem; line-height: 1.6; }
 .rv-notes { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
 .rv-notes li { display: grid; grid-template-columns: minmax(120px, 210px) 1fr auto; gap: 10px; align-items: center; background: #f4fce3; border-radius: 12px; padding: 8px 12px; }
@@ -36,7 +43,7 @@
 .rv-detail-head h2 { margin: 0; }
 .rv-sec { border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; background: #fff; }
 .rv-sec.rv-empty { opacity: .55; }
-.rv-sec h3 { margin: 0 0 6px; font-family: var(--font); font-weight: 400; font-size: 1.05rem; }
+.rv-sec h3 { margin: 0 0 6px; font-family: var(--font); font-weight: 700; font-size: 1.05rem; }
 .rv-sec .rv-content { line-height: 1.6; margin-bottom: 8px; }
 .rv-sec .rv-content ol { margin: 0; padding-left: 1.4em; }
 .rv-sec .rv-content small { color: var(--muted); }
@@ -47,6 +54,6 @@
 .rv-table { font-size: .95rem; }
 .rv-table td { text-align: center; padding: 6px; }
 .rv-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
-.rv-send-bar { position: sticky; bottom: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #fffdf0; border: 3px solid var(--sun-deep); border-radius: 999px; padding: 8px 14px; box-shadow: 0 6px 16px rgba(0,0,0,.08); }
+.rv-send-bar { position: sticky; bottom: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #fffdf0; border: 1.5px solid var(--sun-deep); border-radius: var(--round); padding: 10px 16px; box-shadow: 0 6px 16px rgba(0,0,0,.08); }
 #rv-app .table-scroll { overflow-x: auto; }
 #rv-app .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
