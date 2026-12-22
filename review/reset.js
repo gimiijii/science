@@ -27,31 +27,70 @@
     return F.fs.getDoc(F.fs.doc(F.db, "resets", key)).then(function (s) { return s.exists() ? s.data() : null; }, function () { return null; });
   }
 
-  // ---------- 학번으로 찾기 ----------
+  // ---------- 이름이나 학번으로 찾기 ----------
+  // 이름은 모든 학년도에서 찾아요. 여러 명이면 학년도·학번을 보고 고르게 해요.
+  var seq = 0;
+  function users(q) { return F.fs.getDocs(q).then(function (snap) { return snap.docs.map(function (d) { var o = d.data(); o.uid = d.id; return o; }); }); }
   $("rs-find").addEventListener("submit", function (e) {
     e.preventDefault();
-    var sid = $("rs-sid").value.replace(/\s/g, "").toLowerCase(), year = +$("rs-year").value;
-    found = null; $("rs-found").hidden = true; msg("");
-    if (!/^[0-9]{2,12}$/.test(sid)) return msg("학번을 숫자로 적어 주세요.", true);
-    F.fs.getDocs(F.fs.query(F.fs.collection(F.db, "users"), F.fs.where("sid", "==", sid))).then(function (snap) {
-      var list = snap.docs.map(function (d) { var o = d.data(); o.uid = d.id; return o; })
-        .filter(function (d) { return !d.year || d.year === year; });
-      if (!list.length) return msg(year + "학년도 " + sid + " 학생을 찾지 못했어요. 아직 가입하지 않았다면 초기화 없이 새로 가입하면 돼요.", true);
-      list.sort(function (a, b) { return (b.year || 0) - (a.year || 0); });
-      var d = list[0];
-      return resetDoc(keyOf(d)).then(function (r) {
-        if (r && list.some(function (x) { return x.uid === r.uid; })) d = list.filter(function (x) { return x.uid === r.uid; })[0];
-        found = d;
-        $("rs-who").textContent = (d.year ? d.year + "학년도 · " : "") + d.sid + " " + d.name + (r ? " (전에 초기화한 적 있어요)" : "");
-        // 학년도 바꾸기: 지금 학년도가 아닌 것만 보여 줘요
-        $("rs-move").hidden = !d.year;
-        $("rs-to").innerHTML = Array.prototype.map.call($("rs-year").options, function (o) { return +o.value; })
-          .filter(function (y) { return y !== d.year; })
-          .map(function (y) { return '<option value="' + y + '">' + y + "학년도</option>"; }).join("");
-        $("rs-found").hidden = false; $("rs-pw").focus();
-      });
-    }).catch(function (x) { console.warn(x); msg("찾지 못했어요 (" + (x.code || x.message) + ")", true); });
+    var word = $("rs-sid").value.replace(/\s/g, ""), year = +$("rs-year").value, col = F.fs.collection(F.db, "users"), my = ++seq;
+    found = null; $("rs-found").hidden = true; $("rs-pick").hidden = true; msg("");
+    if (!word) return msg("이름이나 학번을 적어 주세요.", true);
+    var isSid = /^[0-9]+$/.test(word);
+    msg("찾는 중이에요…");
+    (isSid ? users(F.fs.query(col, F.fs.where("sid", "==", word))) : users(col).then(function (all) {
+      // 숫자 학번인 학생만. 이름이 똑같은 학생이 없으면 그 글자가 들어간 이름을 보여 줘요.
+      all = all.filter(function (d) { return /^[0-9]+$/.test(d.sid || ""); });
+      function nm(d) { return String(d.name || "").replace(/\s/g, ""); }
+      var same = all.filter(function (d) { return nm(d) === word; });
+      return same.length ? same : all.filter(function (d) { return nm(d).indexOf(word) >= 0; });
+    })).then(function (list) {
+      if (my !== seq) return;
+      msg("");
+      if (isSid) {
+        var here = list.filter(function (d) { return !d.year || d.year === year; });
+        if (here.length) return choose(here, my);
+      }
+      if (!list.length) return msg((isSid ? "학번 " : "이름 ") + word + " 학생을 찾지 못했어요. 아직 가입하지 않았다면 초기화 없이 새로 가입하면 돼요.", true);
+      if (!isSid && list.length === 1) return choose(list, my);
+      drawPick(list, isSid ? year + "학년도에는 없고 다른 학년도에 있어요. 맞는 학생을 눌러 주세요." : list.length + "명을 찾았어요. 맞는 학생을 눌러 주세요.");
+    }).catch(function (x) { if (my !== seq) return; console.warn(x); msg("찾지 못했어요 (" + (x.code || x.message) + ")", true); });
   });
+
+  function label(d) { return (d.year ? d.year + "학년도 · " : "") + d.sid + " " + d.name; }
+  function drawPick(list, text) {
+    list.sort(function (a, b) { return (b.year || 0) - (a.year || 0) || String(a.sid).localeCompare(String(b.sid), "ko", { numeric: true }); });
+    $("rs-pick-text").textContent = text;
+    var box = $("rs-pick-list"); box.textContent = "";
+    list.forEach(function (d) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "btn ghost small"; b.textContent = label(d);
+      b.addEventListener("click", function () {
+        $("rs-pick").hidden = true;
+        choose([d], ++seq).catch(function (x) { console.warn(x); msg("찾지 못했어요 (" + (x.code || x.message) + ")", true); });
+      });
+      box.appendChild(b);
+    });
+    $("rs-pick").hidden = false;
+  }
+
+  // 고른 학생 보여 주기. 같은 학번의 옛 계정(학년도 없음)이 같이 있으면 지금 쓰는 계정을 골라요.
+  function choose(list, my) {
+    list.sort(function (a, b) { return (b.year || 0) - (a.year || 0); });
+    var d = list[0];
+    return resetDoc(keyOf(d)).then(function (r) {
+      if (my !== seq) return;
+      if (r && list.some(function (x) { return x.uid === r.uid; })) d = list.filter(function (x) { return x.uid === r.uid; })[0];
+      found = d;
+      $("rs-who").textContent = label(d) + (r ? " (전에 초기화한 적 있어요)" : "");
+      // 학년도 바꾸기: 지금 학년도가 아닌 것만 보여 줘요
+      $("rs-move").hidden = !d.year;
+      $("rs-to").innerHTML = Array.prototype.map.call($("rs-year").options, function (o) { return +o.value; })
+        .filter(function (y) { return y !== d.year; })
+        .map(function (y) { return '<option value="' + y + '">' + y + "학년도</option>"; }).join("");
+      $("rs-found").hidden = false; $("rs-pw").focus();
+    });
+  }
 
   // ---------- 초기화 ----------
   $("rs-go").addEventListener("click", function () { run(0); });

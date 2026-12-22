@@ -53,12 +53,16 @@
 
   <details class="box rs-box" id="rs-box" hidden>
     <summary><h2>🔑 학생 비밀번호 초기화 · 학년도 바꾸기</h2></summary>
-    <p class="tip">비밀번호를 잊은 학생을 학번으로 찾아 초기화해요. 학생은 임시 비밀번호로 들어오면 바로 새 비밀번호를 정해요. 저장한 탐구 설계·결과 정리, 제출과 피드백, 조별 탐구, 불편함 기록소 글은 그대로 이어져요.</p>
+    <p class="tip">비밀번호를 잊은 학생을 이름이나 학번으로 찾아 초기화해요. 학생은 임시 비밀번호로 들어오면 바로 새 비밀번호를 정해요. 저장한 탐구 설계·결과 정리, 제출과 피드백, 조별 탐구, 불편함 기록소 글은 그대로 이어져요.</p>
     <form id="rs-find" class="rs-row" novalidate>
       <label for="rs-year" class="sr-only">학년도</label><select id="rs-year"></select>
-      <label for="rs-sid" class="sr-only">학번</label><input type="text" id="rs-sid" inputmode="numeric" placeholder="학번 예) 30105" autocomplete="off">
+      <label for="rs-sid" class="sr-only">이름이나 학번</label><input type="text" id="rs-sid" placeholder="이름 또는 학번" autocomplete="off">
       <button class="btn small" type="submit">🔍 찾기</button>
     </form>
+    <div id="rs-pick" class="rs-found" hidden>
+      <p id="rs-pick-text"></p>
+      <div class="rs-row" id="rs-pick-list"></div>
+    </div>
     <div id="rs-found" class="rs-found" hidden>
       <p><b id="rs-who"></b></p>
       <div class="rs-row">
@@ -81,6 +85,6 @@
 <script src="../assets/common.js?v=11"></script>
 <script src="common-review.js?v=3"></script>
 <script src="teacher.js?v=3"></script>
-<script src="reset.js?v=4"></script>
+<script src="reset.js?v=5"></script>
 </body>
 </html>
