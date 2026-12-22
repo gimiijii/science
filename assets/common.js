@@ -60,7 +60,11 @@
         try { localStorage.setItem(key(k), JSON.stringify(v)); }
         catch (e) { console.warn(e); if (window.toast) toast("⚠️ 이 기기의 저장 공간이 꽉 찼어요. 💾 임시저장을 눌러 주세요"); }
       },
-      of: storeOf
+      of: storeOf,
+      wipe: function () { // 이 번호의 보고서 내용만 이 기기에서 지워요 (다른 번호와 "나도!" 같은 기록은 그대로)
+        var start = key("rows").slice(0, -4);
+        Object.keys(localStorage).forEach(function (k) { if (k.indexOf(start) === 0 && PER_REPORT.test(k.slice(start.length))) localStorage.removeItem(k); });
+      }
     };
   }
   var REPORT_MAX = 30; // Firestore 규칙(submissions)의 번호 범위와 같아야 해요

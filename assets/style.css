@@ -204,7 +204,9 @@ html.need-login main, html.need-login .foot, html.need-login .menu, html.need-lo
 .rp-bar h2 { margin: 0 0 8px; }
 .rp-bar .ex { margin: 8px 0 0; }
 .rp-list { display: flex; flex-direction: column; gap: 6px; max-height: 232px; overflow-y: auto; margin-bottom: 10px; } /* 한 줄에 하나씩, 다섯 줄이 넘으면 스크롤 */
-.rp-item { display: flex; align-items: baseline; gap: 12px; flex: none; padding: 5px 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); text-decoration: none; }
+.rp-item { display: flex; align-items: baseline; gap: 12px; flex: 1; min-width: 0; padding: 5px 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); text-decoration: none; }
+.rp-row { display: flex; align-items: center; gap: 8px; flex: none; }
+.rp-del { flex: none; }
 .rp-item b { white-space: nowrap; min-width: 3em; }
 .rp-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rp-item i { color: var(--muted); font-style: normal; }

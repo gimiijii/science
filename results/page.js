@@ -332,8 +332,9 @@
   // 다른 번호의 보고서로 넘어갈 때(assets/reports.js): 고친 내용이 있으면 계정에도 저장해요.
   // 계정에 있던 내용을 아직 확인하지 못했거나 불러올지 묻는 중이면 덮어쓰지 않아요. (이 기기에는 이미 저장돼 있어요)
   var asLoaded = state(), checked = false;
-  window.reportSave = function () {
-    return checked && $("r-cloud").hidden && state() !== asLoaded ? save() : Promise.resolve();
+  // discard = true: 보고서를 지우는 중이라 저장하지 않고 나가요.
+  window.reportSave = function (discard) {
+    return !discard && checked && $("r-cloud").hidden && state() !== asLoaded ? save() : Promise.resolve();
   };
   $("r-save").addEventListener("click", save);
   $("r-save-fab").addEventListener("click", save);
