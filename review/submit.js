@@ -7,10 +7,10 @@
   if (!page) return;
   var base = new URL("./", me.src).href;
   var css = document.createElement("link");
-  css.rel = "stylesheet"; css.href = base + "review.css?v=1";
+  css.rel = "stylesheet"; css.href = base + "review.css?v=4";
   document.head.appendChild(css);
   var lib = document.createElement("script");
-  lib.src = base + "common-review.js?v=1";
+  lib.src = base + "common-review.js?v=2";
   lib.onload = start;
   document.head.appendChild(lib);
 
@@ -47,14 +47,16 @@
     function draw(err) {
       var st = sub ? sub.status : "none", S = R.STATUS[st] || R.STATUS.none;
       var badge = $("rv-badge");
-      badge.className = "rv-badge " + S[0] + (st === "feedback" && !sub.seen ? " rv-new" : "");
-      badge.textContent = st === "feedback" && !sub.seen ? "🔔 새 피드백이 왔어요!" : S[1];
+      var fresh = (st === "feedback" || st === "approved") && !sub.seen;
+      badge.className = "rv-badge " + S[0] + (fresh ? " rv-new" : "");
+      badge.textContent = fresh ? (st === "approved" ? "🎉 통과했어요!" : "🔔 선생님이 되돌려 보냈어요!") : S[1];
       $("rv-send").disabled = !F;
       $("rv-send").textContent = sub ? "🔁 고친 내용 다시 제출하기" : "📮 선생님께 제출하기";
       $("rv-when").textContent = sub ? "마지막 제출: " + R.when(sub.submittedAt) + (sub.count > 1 ? " (" + sub.count + "번째)" : "") : "";
       var msg = err || (
         !sub ? "다 쓰면 선생님께 제출해요. 제출한 뒤에도 내 글은 그대로 있어서 계속 고칠 수 있어요." :
-        st === "feedback" ? "선생님 피드백을 읽고 글을 고친 다음, 아래 버튼으로 다시 제출해 주세요." :
+        st === "feedback" ? "↩️ 선생님이 고쳐 오라고 되돌려 보냈어요. 피드백을 읽고 글을 고친 다음, 아래 버튼으로 다시 제출해 주세요." :
+        st === "approved" ? "✅ 선생님이 통과시켰어요! 더 고치고 싶으면 고친 다음 다시 제출해도 돼요." :
         "선생님이 읽고 피드백을 보내 주실 거예요. 그동안에도 계속 고칠 수 있어요.");
       if (sub && !err && changedSinceSubmit()) msg += " ✏️ 제출한 뒤에 고친 내용이 있어요.";
       $("rv-msg").textContent = msg;
@@ -67,7 +69,9 @@
       var fb = sub && sub.feedback, box = $("rv-fb");
       document.querySelectorAll(".rv-flag").forEach(function (el) { el.classList.remove("rv-flag"); el.removeAttribute("data-rv-note"); });
       fbList = [];
-      if (!fb || (!String(fb.overall || "").trim() && !Object.keys(fb.fields || {}).length)) { box.hidden = true; return; }
+      var ok = sub && sub.status === "approved";
+      if (!ok && (!fb || (!String(fb.overall || "").trim() && !Object.keys(fb.fields || {}).length))) { box.hidden = true; return; }
+      fb = fb || {};
       var secs = R.sections(page, {});
       var byKey = {}; secs.forEach(function (s) { byKey[s.fkey] = s; });
       Object.keys(fb.fields || {}).forEach(function (k) {
@@ -75,7 +79,7 @@
         if (note && byKey[k]) fbList.push({ s: byKey[k], note: note });
       });
       fbList.sort(function (a, b) { return secs.indexOf(a.s) - secs.indexOf(b.s); });
-      var h = '<h3>💬 선생님 피드백 <small>' + esc(R.when(sub.feedbackAt)) + "</small></h3>";
+      var h = '<h3>' + (ok ? "🎉 통과했어요!" : sub.status === "feedback" ? "↩️ 고쳐 오도록 되돌아왔어요" : "💬 선생님 피드백") + ' <small>' + esc(R.when(sub.feedbackAt)) + "</small></h3>";
       if (String(fb.overall || "").trim()) h += '<p class="rv-overall">' + esc(fb.overall).replace(/\n/g, "<br>") + "</p>";
       if (fbList.length) {
         h += '<ul class="rv-notes">' + fbList.map(function (f, i) {
@@ -83,7 +87,7 @@
             '<span>' + esc(f.note).replace(/\n/g, "<br>") + '</span><button type="button" class="btn ghost small" data-go="' + i + '">👉 이 칸 보기</button></li>';
         }).join("") + "</ul>";
       }
-      if (sub.status === "feedback" && !sub.seen) h += '<button type="button" class="btn small" id="rv-seen">✅ 피드백 읽었어요</button>';
+      if ((sub.status === "feedback" || sub.status === "approved") && !sub.seen) h += '<button type="button" class="btn small" id="rv-seen">✅ ' + (ok ? "확인했어요" : "피드백 읽었어요") + '</button>';
       box.innerHTML = h; box.hidden = false;
       flagFields();
     }
