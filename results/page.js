@@ -120,6 +120,19 @@
   }
   info.addEventListener("input", function () { drawChart(); head.rows[0].cells[0].textContent = info.xname.value || "조건"; check(); });
 
+  // ── CSV 그래프(csv.js)가 이 표를 채울 때 써요
+  window.resultsTable = {
+    used: function () { return rows.some(function (r) { return r.join("").trim(); }); },
+    fill: function (list, n, xname, yname) {
+      rows = list.map(fit); trials = n;
+      saveRows(); store.set("trials", trials); $("t" + n).checked = true;
+      if (!info.xname.value) info.xname.value = xname;
+      if (!info.yname.value) info.yname.value = yname;
+      info.dispatchEvent(new Event("input"));
+      drawTable(); drawChart(); check();
+    }
+  };
+
   // ── 탐구 설계 불러오기 (최종안 우선, 없으면 초안)
   function designConds(d) {
     var unit = String(d.ivUnit || "").trim();
@@ -253,7 +266,7 @@
   var cloud = null; // { fs, ref }
   function snapshot() {
     // Firestore는 배열 안의 배열을 못 담아서 줄마다 {v: [...]}로 감싸요
-    var data = { rows: rows.map(function (r) { return { v: r }; }), trials: trials, gtype: gtype, match: match };
+    var data = { rows: rows.map(function (r) { return { v: r }; }), trials: trials, gtype: gtype, match: match, csv: JSON.stringify(store.get("csv", null)) };
     FORMS.forEach(function (k) { data["form_" + k.replace("-", "_")] = store.get("form:" + k, {}); });
     return data;
   }
@@ -264,6 +277,7 @@
     if (data.trials) store.set("trials", data.trials);
     if (data.gtype) store.set("gtype", data.gtype);
     store.set("match", data.match || "");
+    if (data.csv) store.set("csv", JSON.parse(data.csv));
     location.reload();
   }
   function when(ms) {
