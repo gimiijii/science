@@ -576,7 +576,7 @@
     };
     var some = { st0: val("date") || val("topic"), st1: val("question") || pain, st2: body.st2, st3: cvs.length, st4: body.st4 };
     var h = '<p class="print-only ov-title">' + esc(document.getElementById("print-title").textContent) + "</p>";
-    h += '<p class="ov-help no-print">👆 카드를 누르면 그 단계를 쓸 수 있어요.' + (ver === "final" ? ' <span class="chg">빨간 글씨</span>는 초안에서 바뀐 곳이에요.' : "") + "</p>";
+    h += '<p class="ov-help no-print">👆 쓰고 싶은 줄을 누르세요.' + (ver === "final" ? ' <span class="chg">빨간 글씨</span>는 초안에서 바뀐 곳이에요.' : "") + "</p>";
     h += '<div class="ov-grid">' + SECS.map(function (sc) {
       var sec = document.getElementById(sc.id);
       var nCh = sec ? sec.querySelectorAll(".changed").length : 0;
