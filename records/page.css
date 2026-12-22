@@ -153,3 +153,4 @@
 .rc-board .note { height: 204px; } .rc-board .note.rc-expanded { min-height: 204px; height: auto; }
 .rc-board .note:not(.rc-expanded) .rc-why:has(~ .rc-fbbox) { -webkit-line-clamp: 1; }
 .rc-board .note:not(.rc-expanded) .rc-fbbox { -webkit-line-clamp: 1; }
+.rc-board .note:not(.rc-expanded) .rc-fbbox { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
