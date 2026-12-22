@@ -27,7 +27,7 @@
     docs = []; drawList();
     var q = F.fs.query(F.fs.collection(F.db, "submissions"), F.fs.where("page", "==", p));
     unsub = F.fs.onSnapshot(q, function (snap) {
-      docs = snap.docs.map(function (d) { var o = d.data(); o.id = d.id; return o; });
+      docs = snap.docs.map(function (d) { var o = d.data(); o.id = d.id; o.no = R.noOf(d.id); return o; });
       drawYears(); drawList(); checkOpen();
     }, function (e) {
       console.warn(e);
@@ -60,23 +60,23 @@
       if (f === "approved") return d.status === "approved";
       return true;
     }).sort(function (a, b) {
-      return (todo(b) - todo(a)) || String(a.sid).localeCompare(String(b.sid), "ko", { numeric: true });
+      return (todo(b) - todo(a)) || String(a.sid).localeCompare(String(b.sid), "ko", { numeric: true }) || (a.year || 0) - (b.year || 0) || a.no - b.no;
     });
   }
   function drawList() {
     var list = shown(), n = docs.filter(todo).length;
-    $("rv-count").textContent = "전체 " + docs.length + "명 · 확인할 것 " + n + "개";
+    $("rv-count").textContent = "전체 " + docs.length + "개 · 확인할 것 " + n + "개";
     $("rv-none").hidden = list.length > 0;
     $("rv-list").innerHTML = list.map(function (d) {
       var S = R.STATUS[d.status] || R.STATUS.none;
       var label = d.status === "feedback" ? "↩️ 되돌려 보냄" + (d.seen ? " · 학생이 읽음" : "") : d.status === "approved" ? "✅ 통과" + (d.seen ? " · 학생이 읽음" : "") : S[1].replace(" · 선생님 확인 중", "");
-      return '<tr class="' + (todo(d) ? "rv-todo" : "") + '"><td>' + esc(d.sid) + "</td><td>" + esc(d.name) + '</td><td><span class="rv-badge ' + S[0] + '">' + label + "</span></td><td>" +
+      return '<tr class="' + (todo(d) ? "rv-todo" : "") + '"><td>' + esc(d.sid) + "</td><td>" + esc(d.name) + "</td><td>No." + d.no + '</td><td><span class="rv-badge ' + S[0] + '">' + label + "</span></td><td>" +
         esc(R.when(d.submittedAt)) + "</td><td>" + (d.count || 1) + '</td><td><button class="btn small" type="button" data-open="' + esc(d.id) + '">' + (todo(d) ? "읽고 피드백 ✍️" : "보기") + "</button></td></tr>";
     }).join("");
   }
   $("rv-list").addEventListener("click", function (e) {
     var b = e.target.closest("[data-open]"); if (!b) return;
-    if (dirty && !confirm("보내지 않은 피드백이 있어요. 그래도 다른 학생을 볼까요?")) return;
+    if (dirty && !confirm("보내지 않은 피드백이 있어요. 그래도 다른 보고서를 볼까요?")) return;
     openDetail(b.dataset.open);
   });
 
@@ -93,7 +93,7 @@
     var fb = d.feedback || {}, ff = fb.fields || {};
     // 학생이 고쳐서 다시 냈으면 피드백 칸은 비워 두고, 지난번 피드백은 작게 보여 줘요
     var fresh = d.status === "resubmitted";
-    var h = '<div class="box"><div class="rv-detail-head"><h2>' + esc(d.sid) + " " + esc(d.name) + "</h2>" +
+    var h = '<div class="box"><div class="rv-detail-head"><h2>' + esc(d.sid) + " " + esc(d.name) + " · No." + d.no + "</h2>" +
       '<span class="rv-badge ' + (R.STATUS[d.status] || R.STATUS.none)[0] + '">' + (R.STATUS[d.status] || R.STATUS.none)[1] + "</span>" +
       '<span class="rv-when">' + esc(R.when(d.submittedAt)) + " 제출 · " + (d.count || 1) + "번째</span>" +
       '<button class="btn ghost small" type="button" id="rv-close" style="margin-left:auto">✖ 목록으로</button></div>' +
@@ -123,7 +123,7 @@
     h += '<div class="rv-send-bar"><button class="btn" type="button" id="rv-sendfb" data-st="feedback">↩️ 고쳐 오도록 되돌려 보내기</button>' +
       '<button class="btn rv-ok" type="button" id="rv-approve" data-st="approved">✅ 통과시키기</button>' +
       '<span class="rv-when" id="rv-sendmsg">' + (d.feedbackAt ? "지난 피드백: " + esc(R.when(d.feedbackAt)) + (d.seen ? " · 학생이 읽음 ✅" : "") : "") + "</span>" +
-      '<button class="btn ghost small" type="button" id="rv-next" style="margin-left:auto">다음 학생 →</button></div>';
+      '<button class="btn ghost small" type="button" id="rv-next" style="margin-left:auto">다음 보고서 →</button></div>';
     var box = $("rv-detail");
     box.innerHTML = h; box.hidden = false; $("rv-listbox").hidden = true;
     if (page === "design") showVer(hasFinal ? "final" : "draft");
@@ -156,10 +156,10 @@
       var o = $("rv-overall"); o.value = (o.value.trim() ? o.value.trim() + "\n" : "") + t.dataset.quick; grow(o); dirty = true; o.focus(); return;
     }
     if (t.id === "rv-next") {
-      if (dirty && !confirm("보내지 않은 피드백이 있어요. 그래도 다음 학생으로 갈까요?")) return;
+      if (dirty && !confirm("보내지 않은 피드백이 있어요. 그래도 다음 보고서로 갈까요?")) return;
       var list = shown(), i = list.map(function (x) { return x.id; }).indexOf(open.id);
       var nx = list.filter(function (x, j) { return j > i && x.id !== open.id; })[0] || list.filter(function (x) { return x.id !== open.id; })[0];
-      if (nx) openDetail(nx.id); else { toast("다음 학생이 없어요"); closeDetail(); }
+      if (nx) openDetail(nx.id); else { toast("다음 보고서가 없어요"); closeDetail(); }
       return;
     }
     if (t.id === "rv-sendfb" || t.id === "rv-approve") sendFeedback(t, t.dataset.st);

@@ -2,7 +2,7 @@
 // 탐구 설계(design)와 결과 정리(results)에서 "선생님께 제출"한 내용을 어떻게 모으고 보여 줄지 정해요.
 // 학생 화면(review/submit.js)과 선생님 화면(review/teacher.js)이 같이 써요.
 //
-// Firestore 문서: submissions/{uid}_{page}
+// Firestore 문서: submissions/{uid}_{page} (No.1), submissions/{uid}_{page}_{번호} (No.2부터)
 //   { uid, sid, name, year, page, json(제출본), prevJson(바로 전 제출본), count(제출 횟수),
 //     status: "submitted" | "resubmitted" | "feedback", submittedAt,
 //     feedback: { overall: "전체 피드백", fields: { 칸 이름: "칸별 피드백" } }, feedbackAt, seen(학생이 피드백 확인함) }
@@ -107,7 +107,7 @@
     return RESULTS.map(function (f) { return { fkey: f.key, label: f.label, html: f.show(data), go: f.go }; });
   }
   function hasContent(page, data) {
-    return sections(page, data).some(function (s) { return String(s.html).replace(/<[^>]*>/g, "").trim(); });
+    return sections(page, data).some(function (s) { return String(s.html).replace(/<[^>]*>/g, "").trim().replace(/^No\. \d+$/, ""); }); // 번호만 있으면 빈 보고서예요
   }
 
   var STATUS = {
@@ -149,6 +149,7 @@
   window.scienceReview = {
     collect: function (page) { return COLLECT[page](); },
     sections: sections, hasContent: hasContent, STATUS: STATUS, PAGE_NAME: PAGE_NAME, when: when, ready: ready,
-    docId: function (uid, page) { return uid + "_" + page; }
+    docId: function (uid, page, no) { return uid + "_" + page + (no > 1 ? "_" + no : ""); },
+    noOf: function (id) { var m = String(id).match(/_(\d+)$/); return m ? +m[1] : 1; }
   };
 })();

@@ -314,14 +314,21 @@
     var at = Date.now(), data = snapshot();
     store.set("results:saved", { at: at, data: data });
     store.set("results:savedAt", at); store.set("results:savedWhere", "local");
-    if (!cloud) { showSaved(); toast("이 기기에 임시저장했어요 💾"); return; }
+    if (!cloud) { showSaved(); toast("이 기기에 임시저장했어요 💾"); return Promise.resolve(); }
     $("r-save").disabled = $("r-save-fab").disabled = true;
-    cloud.save({ at: at, data: JSON.parse(JSON.stringify(data)) }).then(function () {
-      store.set("results:savedWhere", "cloud"); showSaved(); toast("내 계정에 임시저장했어요 ☁️");
+    return cloud.save({ at: at, data: JSON.parse(JSON.stringify(data)) }).then(function () {
+      store.set("results:savedWhere", "cloud"); asLoaded = JSON.stringify(data); showSaved(); toast("내 계정에 임시저장했어요 ☁️");
+      document.dispatchEvent(new Event("report:saved"));
     }).catch(function (e) {
       console.warn(e); showSaved(); toast("계정 저장은 실패했지만 이 기기에는 저장했어요");
     }).then(function () { $("r-save").disabled = $("r-save-fab").disabled = false; });
   }
+  // 다른 번호의 보고서로 넘어갈 때(assets/reports.js): 고친 내용이 있으면 계정에도 저장해요.
+  // 계정에 있던 내용을 아직 확인하지 못했거나 불러올지 묻는 중이면 덮어쓰지 않아요. (이 기기에는 이미 저장돼 있어요)
+  var asLoaded = JSON.stringify(snapshot()), checked = false;
+  window.reportSave = function () {
+    return checked && $("r-cloud").hidden && JSON.stringify(snapshot()) !== asLoaded ? save() : Promise.resolve();
+  };
   $("r-save").addEventListener("click", save);
   $("r-save-fab").addEventListener("click", save);
   document.addEventListener("keydown", function (e) {
@@ -341,18 +348,19 @@
   }
   function ready(c) {
     cloud = c; showSaved();
-    if (c) c.load().then(offer).catch(function (e) { console.warn(e); });
+    if (c) c.load().then(function (v) { offer(v); checked = true; }).catch(function (e) { console.warn(e); });
     else $("r-cloud").hidden = true;
   }
   function viaScienceCloud() {
     var sc = window.scienceCloud;
     if (!sc || !sc.user) return false;
-    ready(sc.user() ? { save: function (o) { return sc.save("results", o); }, load: function () { return sc.load("results"); } } : null);
+    ready(sc.user() ? { save: function (o) { return sc.save(window.reportKey("results"), o); }, load: function () { return sc.load(window.reportKey("results")); } } : null);
     return true;
   }
   function viaSiteAuth(a) {
     if (viaScienceCloud()) return;
-    if (!a || !a.app || !a.user) { ready(null); return; }
+    if (!a || !a.app || !a.user || window.REPORT_NO > 1) { // 이 예전 자리에는 No.1만 있어요
+      ready(null); return; }
     import(SDK + "firebase-firestore.js").then(function (fs) {
       var ref = fs.doc(fs.getFirestore(a.app), "saves", a.user.uid, "pages", "results");
       ready({

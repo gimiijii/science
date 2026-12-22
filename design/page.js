@@ -83,6 +83,10 @@
     });
     drawJosa();
     if (!f.reps.value) f.reps.value = "3";
+    if (!window.GROUP_CODE) { // 탐구 No.는 고른 보고서 번호로 저절로 적어요 (예전에 다르게 적은 번호는 그대로 둬요)
+      if (!f.no.value.trim()) f.no.value = window.REPORT_NO;
+      f.no.readOnly = f.no.value === String(window.REPORT_NO);
+    }
     proc.innerHTML = "";
     var steps = d.steps && d.steps.length ? d.steps : ["", "", ""];
     steps.forEach(function (s) { addStep(s); });
@@ -91,7 +95,7 @@
   function hasContent(d) {
     if (!d) return false;
     return Object.keys(d).some(function (k) {
-      if (k === "reps") return false;
+      if (k === "reps" || k === "no") return false;
       var v = d[k];
       return Array.isArray(v) ? v.some(function (x) { return String(x).trim(); }) : String(v || "").trim();
     });
@@ -416,6 +420,7 @@
     function check(el, before) {
       var now = String(el.value || "").trim(), was = String(before == null ? "" : before).trim();
       if (el.name === "reps" && !before) was = "3";
+      if (el.name === "no" && !was) was = now; // 저절로 적힌 번호는 고친 것이 아니에요
       var ch = on && now !== was && (now || was);
       el.classList.toggle("changed", !!ch);
       if (ch) count++;
@@ -569,7 +574,7 @@
       st0: !!val("topic"), st1: !!val("question"), st2: !!(val("ivTerm") && val("dvTerm")),
       st3: cvs.length >= 3, st4: !!(val("materials") && steps.filter(Boolean).length)
     };
-    var some = { st0: val("no") || val("date") || val("topic"), st1: val("question") || pain, st2: body.st2, st3: cvs.length, st4: body.st4 };
+    var some = { st0: val("date") || val("topic"), st1: val("question") || pain, st2: body.st2, st3: cvs.length, st4: body.st4 };
     var h = '<p class="print-only ov-title">' + esc(document.getElementById("print-title").textContent) + "</p>";
     h += '<p class="ov-help no-print">👆 카드를 누르면 그 단계를 쓸 수 있어요.' + (ver === "final" ? ' <span class="chg">빨간 글씨</span>는 초안에서 바뀐 곳이에요.' : "") + "</p>";
     h += '<div class="ov-grid">' + SECS.map(function (sc) {
@@ -602,11 +607,11 @@
     var picked = store.get("records:topic", null); // 게시판에서 고른 불편함도 같이 보여 줘요
     if (!pain && picked && picked.title && picked.question === fromQ) { pain = { id: picked.id || "", title: picked.title, why: "", place: "" }; drawPain(); save(); }
     if (!f.topic.value.trim()) { f.topic.value = fromQ; save(); toast("불편함 기록을 탐구 주제로 가져왔어요 🐥"); }
-    history.replaceState(null, "", location.pathname);
+    history.replaceState(null, "", location.pathname + "?no=" + window.REPORT_NO);
   }
 
   // ---------- 임시저장 ----------
-  // 로그인했으면 내 계정(window.scienceCloud, key "design")에, 아니면 이 기기에 저장해요.
+  // 로그인했으면 내 계정(window.scienceCloud, key "design", No.2부터 "design_2")에, 아니면 이 기기에 저장해요.
   // 학생용 삭제 기능은 없어요(지우기는 선생님만).
   var cloud = null; // window.scienceCloud (로그인했을 때만)
   var st = document.getElementById("save-st");
@@ -629,19 +634,28 @@
     var s = snapshot();
     function ok(where) { store.set("design:savedAt", s.time); dirty = false; showSaved(); toast("💾 " + where + " 임시저장했어요!"); }
     if (!cloud) { ok("이 기기에"); return; }
-    cloud.save("design", s).then(function () { ok("내 계정에"); }, function (e) {
+    cloud.save(window.reportKey("design"), s).then(function () { ok("내 계정에"); document.dispatchEvent(new Event("report:saved")); }, function (e) {
       console.warn(e); store.set("design:savedAt", s.time); dirty = false; showSaved();
       toast("인터넷 연결이 안 돼서 이 기기에만 저장했어요");
     });
   }
-  var pulled = null;
+  // 다른 번호의 보고서로 넘어갈 때(assets/reports.js): 고친 내용이 있으면 계정에도 저장해요.
+  // 계정에 있던 내용을 아직 확인하지 못했으면 덮어쓰지 않아요. (이 기기에는 이미 저장돼 있어요)
+  window.reportSave = function () {
+    if (!dirty || !cloud || !checked) { dirty = false; return Promise.resolve(); }
+    save(); dirty = false;
+    var s = snapshot();
+    return cloud.save(window.reportKey("design"), s).then(function () { store.set("design:savedAt", s.time); });
+  };
+  var pulled = null, checked = false;
   function connect() {
     var c = window.scienceCloud, u = c && c.user && c.user();
     if (!u) { cloud = null; showSaved(); return; }
     cloud = c; showSaved();
     if (pulled === u.uid) return;
     pulled = u.uid;
-    c.load("design").then(function (d) {
+    c.load(window.reportKey("design")).then(function (d) {
+      checked = true;
       if (!d) return;
       var t = +d.time || 0;
       if (t <= store.get("design:savedAt", 0)) return;

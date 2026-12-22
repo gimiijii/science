@@ -194,3 +194,14 @@ html.need-login main, html.need-login .foot, html.need-login .menu, html.need-lo
 .login-err { color: #c92a2a; min-height: 1.4em; margin: 8px 0 0; font-size: .95rem; }
 .login-help { color: var(--muted); font-size: .85rem; margin: 12px 0 0; }
 @media print { .user-chip, .login-screen { display: none !important; } }
+
+/* 📚 내 탐구 보고서 번호 고르기 (assets/reports.js) */
+.rp-bar h2 { margin: 0 0 8px; }
+.rp-bar .ex { margin: 8px 0 0; }
+.rp-list { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rp-item { display: flex; align-items: baseline; gap: 8px; max-width: 260px; padding: 8px 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); text-decoration: none; }
+.rp-item b { white-space: nowrap; }
+.rp-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-item i { color: var(--muted); font-style: normal; }
+.rp-item:hover { border-color: var(--sun-deep); }
+.rp-item[aria-current] { background: var(--lemon); border-color: var(--sun-deep); }

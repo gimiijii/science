@@ -107,14 +107,13 @@
         });
       }));
     }).then(function () {
-      return Promise.all(["design", "results"].map(function (pg) {
-        var oldRef = fs.doc(db, "submissions", oldUid + "_" + pg);
-        return fs.getDoc(oldRef).then(function (s) {
-          if (!s.exists()) return;
+      // 보고서를 번호별로 여러 개 냈을 수 있어서 이 학생의 제출을 모두 찾아 옮겨요 (id = uid_페이지 또는 uid_페이지_번호)
+      return fs.getDocs(fs.query(fs.collection(db, "submissions"), fs.where("uid", "==", oldUid))).then(function (snap) {
+        return Promise.all(snap.docs.map(function (s) {
           var o = moved(s.data()); o.uid = newUid;
-          return fs.setDoc(fs.doc(db, "submissions", newUid + "_" + pg), o).then(function () { return fs.deleteDoc(oldRef); });
-        });
-      }));
+          return fs.setDoc(fs.doc(db, "submissions", newUid + s.id.slice(oldUid.length)), o).then(function () { return fs.deleteDoc(s.ref); });
+        }));
+      });
     })
     // 조별 탐구: 조원 목록(uids, members, here)의 예전 uid를 새 uid로 바꿔요.
     .then(function () {

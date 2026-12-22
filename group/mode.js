@@ -138,7 +138,7 @@
   bar.className = "box gm-bar";
   bar.innerHTML = '<div class="gm-top"><h2 id="gm-title">🤝 우리 조를 여는 중이에요…</h2><span class="gm-save" id="gm-save" role="status"></span></div>' +
     '<ul class="gm-people" id="gm-people"></ul><div class="gm-links no-print"><button class="btn small" type="button" data-gsave>💾 임시저장</button><a class="btn ghost small" href="../group/index.html?g=' + code + '">📄 조 보고서 보기</a>' +
-    '<button class="btn ghost small" type="button" id="gm-import">📥 혼자 쓴 ' + (page === "design" ? "설계" : "결과") + ' 불러오기</button>' +
+    '<button class="btn ghost small" type="button" id="gm-import">📥 혼자 쓴 ' + (page === "design" ? "설계" : "결과") + " No." + window.REPORT_NO + ' 불러오기</button>' +
     '<a class="btn ghost small" href="' + location.pathname + '">혼자 쓰기로 돌아가기</a></div>' +
     (page === "results" ? '<p class="tip no-print">사진과 CSV 파일은 조원에게 보이지 않아요. CSV는 "② 결과 표로 옮기기"를 누르면 함께 볼 수 있어요.</p>' : "");
   head.insertAdjacentElement("afterend", bar);
@@ -252,7 +252,7 @@
       return { rows: (d.rows || []).map(function (r) { return r && r.v ? r.v : r; }), trials: d.trials || 3, match: d.match || "", "form:results": d.form_results || {}, "form:results-obs": d.form_results_obs || {}, "form:results-text": d.form_results_text || {} };
     });
   }
-  function cloud(k) { return myCloud ? myCloud.load(k) : Promise.resolve(null); }
+  function cloud(k) { return myCloud ? myCloud.load(window.reportKey(k)) : Promise.resolve(null); }
   function used(rows) { return (rows || []).some(function (r) { return r.join("").trim(); }); }
   function blanks(now, from) { // now의 빈칸만 from으로 채운 새 묶음
     var o = Object.assign({}, now), n = 0;
