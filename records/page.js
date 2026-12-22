@@ -160,9 +160,10 @@
         (f && (mine || admin) ? fbBox(d, f, mine && !admin) : "") + "</div>" +
         '<div class="rc-acts">' +
         '<button type="button" data-like="' + esc(d.id) + '" aria-pressed="' + (liked[d.id] ? "true" : "false") + '" title="나도 불편해요!">🙋 나도 ' + (d.likes || 0) + "</button>" +
-        (admin ? "" : '<button type="button" data-explore="' + esc(d.id) + '" title="이 불편함으로 탐구 질문 만들기">🔍 탐구</button>') +
+        (admin || (mine && f && f.status === "feedback") ? "" : '<button type="button" data-explore="' + esc(d.id) + '" title="이 불편함으로 탐구 질문 만들기">🔍 탐구</button>') +
         (admin ? '<button type="button" class="rc-fbbtn" data-fb="' + esc(d.id) + '">💬 피드백</button>' : "") +
         (mine && !admin && f && f.status === "feedback" ? '<button type="button" class="rc-editbtn" data-edit="' + esc(d.id) + '" title="피드백을 읽고 고쳐서 다시 올리기">✏️ 고치기</button>' : "") +
+        '<button type="button" class="rc-open" data-open="' + esc(d.id) + '" title="펼쳐서 크게 보기" aria-label="펼쳐서 크게 보기"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>' +
         (mine || (me && me.admin) ? '<button type="button" class="rc-del" data-del="' + esc(d.id) + '" title="지우기" aria-label="지우기">🗑️</button>' : "") +
         "</div></article>";
     }).join("");
@@ -348,6 +349,7 @@
     if (b.dataset.del) del(b.dataset.del);
     if (b.dataset.fb) openFb(b.dataset.fb);
     if (b.dataset.edit) startEdit(b.dataset.edit);
+    if (b.dataset.open) openView(b.dataset.open);
   });
   function like(id) {
     if (liked[id]) { toast("이미 공감했어요 🙋"); return; }

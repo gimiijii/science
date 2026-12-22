@@ -116,3 +116,9 @@
 .rc-pick ~ .rc-body h3 { padding-right: 24px; }
 .rc-board .note.rc-picked { border-color: #f59f00; box-shadow: 0 0 0 2px #ffd43b inset; background: #fff3bf; }
 @media print { .rc-bulk, .rc-pick { display: none !important; } }
+/* 펼치기 아이콘 버튼 */
+.rc-board .rc-acts button.rc-open { margin-left: auto; padding: 2px 5px; display: inline-flex; align-items: center; justify-content: center; color: #b07d00; background: #fff8db; border-color: var(--sun-deep); }
+.rc-board .rc-acts button.rc-open:hover { background: var(--sun); color: var(--ink); }
+.rc-board .rc-acts button.rc-open + .rc-del { margin-left: 0; }
+.rc-board .rc-acts button.rc-open svg { display: block; }
+@media print { .rc-open { display: none !important; } }
