@@ -139,9 +139,12 @@
     return firestore().then(function (F) { return F.fs.getDoc(F.fs.doc(F.db, "resets", key)); })
       .then(function (s) { var d = s.exists() ? s.data() : null; return d && d.uid && d.suffix ? d : null; }, function () { return null; });
   }
+  // 임시 비밀번호는 학번(5자리)처럼 짧아도 돼요. Firebase는 6자 이상만 받아서, 짧으면 안에서 앞에 글자를 붙여요.
+  // 선생님 화면(review/reset.js)도 이 함수를 써요. 초기화한 계정에만 쓰니 다른 학생 로그인은 그대로예요.
+  A.tempPw = function (pw) { return pw.length < 6 ? "temp-" + pw : pw; };
   function signInKey(key, pw) {
     return resetOf(key).then(function (r) {
-      return au.signInWithEmailAndPassword(auth, (r ? key + "." + r.suffix : key) + DOMAIN, pw);
+      return au.signInWithEmailAndPassword(auth, (r ? key + "." + r.suffix : key) + DOMAIN, r ? A.tempPw(pw) : pw);
     });
   }
 
@@ -183,7 +186,7 @@
     var d = document.createElement("div");
     d.className = "login-screen";
     d.innerHTML = '<form class="login-card" novalidate><div class="login-chick" aria-hidden="true">🔑</div><h2>새 비밀번호를 정해 주세요</h2>' +
-      '<p class="login-sub">선생님이 비밀번호를 초기화했어요.<br>나만 아는 새 비밀번호로 바꿔 주세요.</p>' +
+      '<p class="login-sub">나만 아는 비밀번호로 바꿔 주세요.<br>전에 쓰던 비밀번호를 그대로 써도 돼요.</p>' +
       '<label for="np-1">새 비밀번호 <small>(6자 이상)</small></label><input type="password" id="np-1" autocomplete="new-password">' +
       '<label for="np-2">새 비밀번호 한 번 더</label><input type="password" id="np-2" autocomplete="new-password">' +
       '<p class="login-err" role="alert"></p><button class="btn" type="submit">비밀번호 바꾸기 🐥</button></form>';

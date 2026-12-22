@@ -9,7 +9,6 @@
   var R = window.scienceReview, A = window.siteAuth;
   var $ = function (id) { return document.getElementById(id); };
   var F = null, found = null;
-  var PW_KEY = "science:resetPw";
 
   R.ready().then(function (x) {
     if (!x.admin) return;
@@ -18,7 +17,6 @@
     var now = new Date(), cur = now.getFullYear() - (now.getMonth() < 2 ? 1 : 0), h = "";
     for (var y = 2026; y <= Math.max(2030, cur + 1); y++) h += '<option value="' + y + '"' + (y === cur ? " selected" : "") + ">" + y + "학년도</option>";
     $("rs-year").innerHTML = h;
-    $("rs-pw").value = localStorage.getItem(PW_KEY) || "science";
   });
 
   function msg(t, bad) { var m = $("rs-msg"); m.textContent = t || ""; m.className = "rs-msg" + (bad ? " bad" : ""); }
@@ -88,6 +86,8 @@
       $("rs-to").innerHTML = Array.prototype.map.call($("rs-year").options, function (o) { return +o.value; })
         .filter(function (y) { return y !== d.year; })
         .map(function (y) { return '<option value="' + y + '">' + y + "학년도</option>"; }).join("");
+      // 임시 비밀번호는 학생 자기 학번. 바꿔 적어도 돼요.
+      $("rs-pw").value = d.sid;
       $("rs-found").hidden = false; $("rs-pw").focus();
     });
   }
@@ -114,12 +114,11 @@
   // 옮길 때는 예전 users 문서를 남겨 둬요(잘 옮겨졌는지 본 뒤 선생님이 정리).
   function run(to) {
     if (!found) return;
-    var pw = $("rs-pw").value;
-    if (pw.length < 6) return msg("임시 비밀번호는 6자 이상이어야 해요 (Firebase 규칙).", true);
+    var pw = $("rs-pw").value.trim();
+    if (pw.length < 4) return msg("임시 비밀번호는 4자 이상 적어 주세요.", true);
     var d = found;
     if (!confirm(to ? d.sid + " " + d.name + " 학생을 " + d.year + "학년도에서 " + to + "학년도로 옮길까요?\n임시 비밀번호는 \"" + pw + "\"예요. 계정에 저장한 글과 제출·피드백도 같이 옮겨요."
       : d.sid + " " + d.name + " 학생의 비밀번호를 \"" + pw + "\"(으)로 초기화할까요?\n저장한 글과 제출·피드백은 그대로 이어져요.")) return;
-    localStorage.setItem(PW_KEY, pw);
     var btn = $("rs-go"), what = to ? "옮기" : "초기화하"; btn.disabled = $("rs-year-go").disabled = true; msg(what + "는 중이에요… 창을 닫지 말아 주세요.");
     var key = to ? to + "-" + d.sid : keyOf(d), suffix = rand6(), oldUid = d.uid, newUid, fs = F.fs, db = F.db;
     function moved(o) { if (to) o.year = to; return o; }
@@ -129,7 +128,7 @@
     Promise.all([import(A.sdkBase + "firebase-app.js"), import(A.sdkBase + "firebase-auth.js")]).then(function (m) {
       var app2 = m[0].initializeApp(A.config, "reset-" + Date.now());
       var auth2 = m[1].initializeAuth(app2, { persistence: m[1].inMemoryPersistence });
-      return m[1].createUserWithEmailAndPassword(auth2, key + "." + suffix + A.domain, pw).then(function (c) {
+      return m[1].createUserWithEmailAndPassword(auth2, key + "." + suffix + A.domain, A.tempPw(pw)).then(function (c) {
         newUid = c.user.uid;
         return m[1].updateProfile(c.user, { displayName: d.name }).catch(function () {});
       }).then(function () { return m[1].signOut(auth2); }).then(function () { return m[0].deleteApp(app2); });
