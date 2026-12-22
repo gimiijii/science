@@ -5,6 +5,8 @@
   var me = document.currentScript;
   var page = me && me.dataset.page;
   if (!page) return;
+  // 탐구 고급(pro/)처럼 한 화면에 설계와 결과가 같이 있으면 data-into="#자리"를 적어요. 그 자리에 작은 상자로 들어가요.
+  var into = me.dataset.into;
   if (window.GROUP_CODE) return; // 조 모드에서는 조 글이 내 이름으로 제출되지 않게 상자를 띄우지 않아요
   var base = new URL("./", me.src).href;
   var css = document.createElement("link");
@@ -19,18 +21,19 @@
     var R = window.scienceReview, NO = window.REPORT_NO || 1;
     var box = document.createElement("section");
     box.className = "box rv-box no-print";
-    box.id = "rv-box";
+    box.id = into ? "rv-box-" + page : "rv-box";
     box.setAttribute("aria-live", "polite");
     box.innerHTML =
-      '<div class="rv-head"><h2>📮 선생님께 제출하기 <small>No.' + NO + '</small></h2><span class="rv-badge rv-st-none" id="rv-badge">불러오는 중…</span></div>' +
-      '<p class="rv-msg" id="rv-msg">다 쓰면 선생님께 제출해요. 제출한 뒤에도 내 글은 그대로 있어서 계속 고칠 수 있어요.</p>' +
-      '<div class="rv-fb" id="rv-fb" hidden></div>' +
-      '<div class="rv-actions"><button class="btn" type="button" id="rv-send" disabled>📮 선생님께 제출하기</button>' +
-      '<span class="rv-when" id="rv-when"></span>' +
-      '<a class="btn ghost small" id="rv-teacher" href="' + base + 'index.html?page=' + page + '" hidden style="text-decoration:none">🧑‍🏫 선생님 화면 (제출 모아 보기)</a></div>';
+      '<div class="rv-head"><h2>' + (into ? (page === "design" ? "📮 설계 제출" : "📮 결과 제출") : '📮 선생님께 제출하기 <small>No.' + NO + '</small>') + '</h2><span class="rv-badge rv-st-none" data-rv="rv-badge">불러오는 중…</span></div>' +
+      '<p class="rv-msg" data-rv="rv-msg">다 쓰면 선생님께 제출해요. 제출한 뒤에도 내 글은 그대로 있어서 계속 고칠 수 있어요.</p>' +
+      '<div class="rv-fb" data-rv="rv-fb" hidden></div>' +
+      '<div class="rv-actions"><button class="btn" type="button" data-rv="rv-send" disabled>📮 선생님께 제출하기</button>' +
+      '<span class="rv-when" data-rv="rv-when"></span>' +
+      '<a class="btn ghost small" data-rv="rv-teacher" href="' + base + 'index.html?page=' + page + '" hidden style="text-decoration:none">🧑‍🏫 선생님 화면 (제출 모아 보기)</a></div>';
     var head = document.getElementById("rp-bar") || document.querySelector("main .page-head");
-    if (head) head.insertAdjacentElement("afterend", box); else document.querySelector("main").prepend(box);
-    var $ = function (id) { return document.getElementById(id); };
+    if (into) document.querySelector(into).appendChild(box);
+    else if (head) head.insertAdjacentElement("afterend", box); else document.querySelector("main").prepend(box);
+    var $ = function (id) { return box.querySelector('[data-rv="' + id + '"]'); };
 
     var F = null, sub = null, ref = null;
     R.ready().then(function (x) {
@@ -59,16 +62,18 @@
         st === "feedback" ? "↩️ 선생님이 고쳐 오라고 되돌려 보냈어요. 피드백을 읽고 글을 고친 다음, 아래 버튼으로 다시 제출해 주세요." :
         st === "approved" ? "✅ 선생님이 통과시켰어요! 더 고치고 싶으면 고친 다음 다시 제출해도 돼요." :
         "선생님이 읽고 피드백을 보내 주실 거예요. 그동안에도 계속 고칠 수 있어요.");
+      if (into && !err) msg = ""; // 탐구 고급에서는 안내 글을 빼요
       if (sub && !err && changedSinceSubmit()) msg += " ✏️ 제출한 뒤에 고친 내용이 있어요.";
       $("rv-msg").textContent = msg;
       drawFeedback();
     }
 
     // ---------- 피드백 보여 주기 ----------
-    var fbList = [];
+    var fbList = [], flagged = [];
+    function clearFlags() { flagged.forEach(function (el) { el.classList.remove("rv-flag"); el.removeAttribute("title"); }); flagged = []; }
     function drawFeedback() {
       var fb = sub && sub.feedback, box = $("rv-fb");
-      document.querySelectorAll(".rv-flag").forEach(function (el) { el.classList.remove("rv-flag"); el.removeAttribute("data-rv-note"); });
+      clearFlags();
       fbList = [];
       var ok = sub && sub.status === "approved";
       if (!ok && (!fb || (!String(fb.overall || "").trim() && !Object.keys(fb.fields || {}).length))) { box.hidden = true; return; }
@@ -88,7 +93,7 @@
             '<span>' + esc(f.note).replace(/\n/g, "<br>") + '</span><button type="button" class="btn ghost small" data-go="' + i + '">👉 이 칸 보기</button></li>';
         }).join("") + "</ul>";
       }
-      if ((sub.status === "feedback" || sub.status === "approved") && !sub.seen) h += '<button type="button" class="btn small" id="rv-seen">✅ ' + (ok ? "확인했어요" : "피드백 읽었어요") + '</button>';
+      if ((sub.status === "feedback" || sub.status === "approved") && !sub.seen) h += '<button type="button" class="btn small" data-rv="rv-seen">✅ ' + (ok ? "확인했어요" : "피드백 읽었어요") + '</button>';
       box.innerHTML = h; box.hidden = false;
       flagFields();
     }
@@ -98,16 +103,16 @@
     }
     // 피드백 받은 칸에 노란 테두리 표시 (탐구 설계는 지금 보고 있는 탭만)
     function flagFields() {
-      document.querySelectorAll(".rv-flag").forEach(function (el) { el.classList.remove("rv-flag"); el.removeAttribute("data-rv-note"); });
+      clearFlags();
       var v = curVer();
       fbList.forEach(function (f) {
         if (f.s.ver && f.s.ver !== v) return;
         var el = document.querySelector(f.s.go);
-        if (el) { el.classList.add("rv-flag"); el.title = "선생님: " + f.note; }
+        if (el) { flagged.push(el); el.classList.add("rv-flag"); el.title = "선생님: " + f.note; }
       });
     }
     $("rv-fb").addEventListener("click", function (e) {
-      if (e.target.id === "rv-seen") {
+      if (e.target.dataset.rv === "rv-seen") {
         F.fs.updateDoc(ref, { seen: true }).then(function () { toast("피드백을 읽었다고 표시했어요 🐥"); }, function (x) { console.warn(x); toast("표시하지 못했어요. 다시 눌러 주세요"); });
         return;
       }

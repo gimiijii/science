@@ -42,6 +42,10 @@ h1, h2, h3, .brand, .btn, .tab { font-family: var(--font); font-weight: 700; let
 .menu a[aria-current="page"] { background: var(--sun); }
 /* 메뉴가 여섯 개라 노트북 화면에서 두 줄이 되지 않게 조금 좁혀요 */
 @media (min-width: 641px) and (max-width: 1560px) { .menu { gap: 2px; } .menu a { font-size: .95rem; padding: 6px 8px; } }
+@media (min-width: 1200px) and (max-width: 1430px) { /* 메뉴 일곱 개를 한 줄에 */
+  .top-inner { gap: 10px; } .brand { font-size: 1.2rem; gap: 5px; } .brand .chick { font-size: 1.5rem; }
+  .menu { gap: 0; } .menu a { font-size: .88rem; padding: 6px 6px; } .user-chip { font-size: .85rem; gap: 5px; }
+}
 @media (max-width: 640px) {
   .top-inner { gap: 6px 10px; }
   .brand { font-size: 1.2rem; }
@@ -71,6 +75,7 @@ h1, h2, h3, .brand, .btn, .tab { font-family: var(--font); font-weight: 700; let
 
 /* 카테고리 카드 */
 .cards { list-style: none; padding: 0; margin: 20px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
+@media (min-width: 900px) and (max-width: 1569px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } } /* 카드 여섯 장: 세 장씩 두 줄 */
 .cards a { display: block; height: 100%; text-decoration: none; background: var(--paper); border: 1.5px solid var(--line); border-radius: 20px; padding: 26px 24px; transition: transform .15s, box-shadow .15s, border-color .15s; }
 .cards a:hover { transform: translateY(-3px); border-color: var(--sun-deep); box-shadow: 0 10px 24px rgba(168,111,0,.14); }
 .cards .emoji { font-size: 3rem; display: block; }

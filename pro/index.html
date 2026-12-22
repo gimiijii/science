@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>탐구 고급 · 💛 이지쌤의 이지한 과학 💛</title>
+<meta name="claude:search" content="노란색 병아리 테마의 귀여운 과학 수업 웹사이트. 불편함 기록소, 탐구 설계, 탐구 결과 정리, 과학 게임 네 카테고리로 학생이 직접 기록하고 게임을 해요.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐥</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<!-- 공통 디자인 (전체 디자인 담당) -->
+<link rel="stylesheet" href="../assets/style.css?v=10">
+<!-- 이 카테고리만의 디자인 -->
+<link rel="stylesheet" href="../results/page.css?v=6">
+<link rel="stylesheet" href="page.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html"><span class="chick" aria-hidden="true">🐥</span> 💛 이지쌤의 이지한 과학 💛</a>
+    <nav class="menu" aria-label="카테고리"></nav>
+  </div>
+</header>
+<main class="wrap">
+<!-- ===== 여기부터 이 페이지 내용 ===== -->
+<!-- 칸 이름(name)과 id는 탐구 설계(design/)·결과 정리(results/)와 같아요. 저장·제출·그래프가 그 이름으로 찾아요. -->
+<div class="res pro">
+<div class="layout">
+<aside class="side stick no-print">
+  <div class="page-head"><span class="icon" aria-hidden="true">🚀</span><div><h1>탐구 고급</h1></div></div>
+  <div class="box pro-save">
+    <button class="btn" type="button" id="r-save">💾 임시저장</button>
+    <button class="btn ghost" type="button" id="r-print">🖨️ 인쇄</button>
+    <p class="save-status" id="r-save-status" role="status"></p>
+  </div>
+  <div id="send-design"></div>
+  <div id="send-results"></div>
+</aside>
+
+<div class="content">
+<div class="cloud-banner no-print" id="r-cloud" hidden>
+  <span id="r-cloud-msg"></span>
+  <button class="btn small" type="button" id="r-cloud-load">☁️ 불러오기</button>
+  <button class="btn ghost small" type="button" id="r-cloud-skip">지금 것 쓰기</button>
+</div>
+<div class="who-chip" id="r-who"></div>
+
+<div class="pro-cols">
+<!-- 설계 -->
+<form class="pro-col" id="design" onsubmit="return false" autocomplete="off">
+  <div class="tabs no-print" id="p-ver" role="tablist" aria-label="초안과 최종안" hidden>
+    <button class="tab" type="button" role="tab" data-ver="draft">✏️ 초안</button>
+    <button class="tab" type="button" role="tab" data-ver="final">🤝 최종안</button>
+  </div>
+  <section class="box">
+    <h2>❓ 탐구 질문</h2>
+    <div class="f-topic">
+      <div><label for="p-topic">탐구 주제</label><input type="text" id="p-topic" name="topic"></div>
+      <div><label for="p-date">날짜</label><input type="date" id="p-date" name="date"></div>
+    </div>
+    <label for="p-q">탐구 질문</label>
+    <textarea class="low" id="p-q" name="question"></textarea>
+    <label for="r-hypo">가설</label>
+    <textarea class="low" id="r-hypo" name="hypothesis" form="results"></textarea>
+  </section>
+
+  <section class="box">
+    <h2>🔧 변인</h2>
+    <div class="vbox iv">
+      <h3>조작 변인</h3>
+      <div class="trio">
+        <div><label for="p-ivt">과학 용어</label><input type="text" id="p-ivt" name="ivTerm"></div>
+        <div><label for="p-ivo">도구</label><input type="text" id="p-ivo" name="ivTool"></div>
+        <div><label for="p-ivu">단위</label><input type="text" id="p-ivu" name="ivUnit"></div>
+      </div>
+      <div class="duo">
+        <div><label for="p-iv1">무엇을 어떻게</label><input type="text" id="p-iv1" name="iv1"></div>
+        <div><label for="p-iv2">조건 <small>쉼표로 구분</small></label><input type="text" id="p-iv2" name="iv2"></div>
+      </div>
+      <label for="p-iv3">바꾸는 방법</label>
+      <textarea class="low" id="p-iv3" name="iv3"></textarea>
+    </div>
+    <div class="vbox dv">
+      <h3>종속 변인</h3>
+      <div class="trio">
+        <div><label for="p-dvt">과학 용어</label><input type="text" id="p-dvt" name="dvTerm"></div>
+        <div><label for="p-dvo">도구</label><input type="text" id="p-dvo" name="dvTool"></div>
+        <div><label for="p-dvu">단위</label><input type="text" id="p-dvu" name="dvUnit"></div>
+      </div>
+      <label for="p-dvh">재는 방법</label>
+      <input type="text" id="p-dvh" name="dvHow">
+    </div>
+    <div class="vbox cv">
+      <h3>통제 변인</h3>
+      <div class="cvs"><div class="n"><b>1</b><input type="text" name="cv1" aria-label="통제 변인 1"></div><div class="n"><b>2</b><input type="text" name="cv2" aria-label="통제 변인 2"></div><div class="n"><b>3</b><input type="text" name="cv3" aria-label="통제 변인 3"></div><div class="n"><b>4</b><input type="text" name="cv4" aria-label="통제 변인 4"></div><div class="n"><b>5</b><input type="text" name="cv5" aria-label="통제 변인 5"></div><div class="n"><b>6</b><input type="text" name="cv6" aria-label="통제 변인 6"></div></div>
+    </div>
+  </section>
+
+  <section class="box">
+    <h2>🧪 실험</h2>
+    <label for="p-mat">준비물</label>
+    <textarea class="low" id="p-mat" name="materials"></textarea>
+    <div id="proc"><label for="p-steps">실험 과정 <small>한 줄에 하나씩</small></label>
+    <textarea id="p-steps" rows="6"></textarea></div>
+    <span class="label">안전</span>
+    <div class="chips"><input type="checkbox" id="s1" name="safe" value="s1"><label for="s1">🥽 보안경</label><input type="checkbox" id="s2" name="safe" value="s2"><label for="s2">🧤 장갑</label><input type="checkbox" id="s3" name="safe" value="s3"><label for="s3">🔥 불·뜨거운 것</label><input type="checkbox" id="s4" name="safe" value="s4"><label for="s4">⚡ 전선 합선</label><input type="checkbox" id="s5" name="safe" value="s5"><label for="s5">🧪 약품</label><input type="checkbox" id="s6" name="safe" value="s6"><label for="s6">🧹 정리하기</label></div>
+    <input type="text" class="etc" name="safetyEtc" aria-label="그 밖에 조심할 점" placeholder="그 밖에">
+  </section>
+</form>
+
+<!-- 결과 -->
+<div class="pro-col">
+  <!-- 설계에서 저절로 따라오는 칸. 결과 정리에서 다르게 적어 둔 칸만 보여요 -->
+  <form class="box" id="results" data-autosave="results" onsubmit="return false" hidden>
+    <h2>🧾 결과에 따로 적은 내용</h2>
+    <div class="linked" hidden><label for="r-title">탐구 질문 (제목)</label><input type="text" id="r-title" name="title"></div>
+    <div class="linked" hidden><label for="r-date">실험한 날</label><input type="date" id="r-date" name="date"></div>
+    <div class="linked" hidden><label for="r-x">다르게 한 것 (가로축)</label><input type="text" id="r-x" name="xname"></div>
+    <div class="linked" hidden><label for="r-y">잰 것과 단위 (세로축)</label><input type="text" id="r-y" name="yname"></div>
+    <div class="linked" hidden><label for="r-cv">같게 한 것</label><input type="text" id="r-cv" name="cv"></div>
+  </form>
+
+  <div class="box">
+    <div class="box-head"><h2>🧮 측정 결과</h2>
+      <div class="chips no-print" id="r-trials" role="radiogroup" aria-label="측정 횟수"></div></div>
+    <div class="table-scroll"><table class="data"><thead id="r-head"></thead><tbody id="r-body"></tbody></table></div>
+    <div class="row no-print"><button class="btn small" type="button" id="r-add">➕ 줄 추가</button></div>
+  </div>
+
+  <div class="box">
+    <div class="box-head"><h2>📈 그래프</h2>
+      <div class="chips no-print" role="radiogroup" aria-label="그래프 모양">
+        <input type="radio" name="gtype" id="g-bar" value="bar"><label for="g-bar">📊 막대</label>
+        <input type="radio" name="gtype" id="g-line" value="line"><label for="g-line">📉 꺾은선</label>
+      </div></div>
+    <svg class="chart" id="r-chart" viewBox="0 0 640 320" role="img" aria-label="조건별 평균 그래프"></svg>
+  </div>
+
+<!-- CSV 그래프 (csv.js) -->
+<div class="box no-print" id="csv-box">
+  <h2 id="csv">📂 엑셀·CSV 그래프</h2>
+  <div class="no-print">
+    <input type="file" id="csv-file" class="sr-only" accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt,text/csv">
+    <label class="csv-drop" for="csv-file" id="csv-drop"><b>📂 <span id="csv-pick-text">엑셀·CSV 파일 고르기</span></b></label>
+    <p class="csv-err" id="csv-err" role="alert"></p>
+  </div>
+  <div id="csv-out" class="csv-out" hidden>
+    <div class="csv-set no-print">
+      <p class="csv-name" id="csv-name"></p>
+      <div id="csv-sheet-row" hidden><label class="k" for="csv-sheet">📑 엑셀 시트</label><select id="csv-sheet"></select></div>
+      <div><span class="k">그래프 모양</span><div class="chips" role="radiogroup" aria-label="파일 그래프 모양">
+        <input type="radio" name="csv-type" id="csv-bar" value="bar"><label for="csv-bar">📊 막대</label>
+        <input type="radio" name="csv-type" id="csv-line" value="line"><label for="csv-line">📉 꺾은선</label>
+        <input type="radio" name="csv-type" id="csv-dot" value="dot"><label for="csv-dot">⚬ 점</label>
+      </div></div>
+      <div><label class="k" for="csv-x">↔️ 가로축</label><select id="csv-x"></select></div>
+      <div><span class="k">↕️ 세로축</span><div class="chips" id="csv-ys" role="group" aria-label="세로축에 그릴 값"></div></div>
+      <div id="csv-avg-row"><span class="k">🧮 평균</span><div class="chips"><input type="checkbox" id="csv-avg"><label for="csv-avg">고른 칸을 평균 내서 그리기</label></div></div>
+      <div>
+        <button class="btn small" type="button" id="csv-move" hidden>🧮 결과 표로 옮기기</button>
+        <button class="btn ghost small" type="button" id="csv-flip">🔄 가로세로 바꾸기</button>
+      </div>
+    </div>
+    <div class="csv-main">
+    <div id="csv-charts"></div>
+    <ul class="csv-notes" id="csv-notes"></ul>
+    <details class="csv-raw no-print"><summary>파일 내용 표로 보기</summary><div class="table-scroll"><table class="data" id="csv-data"></table></div><p id="csv-more"></p></details>
+    </div>
+  </div>
+</div>
+
+  <form class="box" data-autosave="results-obs" onsubmit="return false">
+    <h2>👀 관찰</h2>
+    <div class="duo obs">
+      <div>
+        <label for="r-obs">관찰한 것</label>
+        <textarea id="r-obs" name="observe"></textarea>
+        <label for="r-odd">예상과 다르게 일어난 일</label>
+        <textarea class="low" id="r-odd" name="odd"></textarea>
+      </div>
+      <div>
+        <span class="label">사진</span>
+        <label class="photo" for="r-photo">
+          <img id="r-photo-img" alt="실험 사진" hidden>
+          <span id="r-photo-empty"><span class="e">📷</span>사진 붙이기</span>
+        </label>
+        <input type="file" id="r-photo" accept="image/*" class="sr-only">
+        <div class="row no-print"><button class="btn ghost small" type="button" id="r-photo-del" hidden>🗑️ 사진 빼기</button></div>
+        <label for="r-cap">사진 설명</label>
+        <input type="text" id="r-cap" name="caption">
+      </div>
+    </div>
+  </form>
+
+  <!-- 해석 -->
+  <form class="box" id="results-text" data-autosave="results-text" onsubmit="return false">
+    <div class="box-head"><h2>🔎 해석과 결론</h2>
+      <div class="chips" role="radiogroup" aria-label="가설과 비교">
+        <input type="radio" name="match" id="m1" value="맞았다"><label for="m1">⭕ 가설이 맞음</label>
+        <input type="radio" name="match" id="m2" value="일부 맞았다"><label for="m2">🔺 일부 맞음</label>
+        <input type="radio" name="match" id="m3" value="틀렸다"><label for="m3">❌ 다름</label>
+      </div></div>
+    <div class="duo">
+      <div><label for="r-what">결과에서 알게 된 것</label><textarea id="r-what" name="found"></textarea></div>
+      <div><label for="r-con">결론</label><textarea id="r-con" name="conclusion"></textarea></div>
+    </div>
+    <div class="trio wide">
+      <div><label for="r-err">아쉬운 점</label><textarea class="low" id="r-err" name="improve"></textarea></div>
+      <div><label for="r-next">더 궁금해진 것</label><textarea class="low" id="r-next" name="next"></textarea></div>
+      <div><label for="r-feel">느낀 점</label><textarea class="low" id="r-feel" name="feeling"></textarea></div>
+    </div>
+  </form>
+</div>
+</div>
+</div>
+</div>
+
+<!-- results/page.js가 찾는 안내 칸: 이 화면에서는 보여 주지 않아요 -->
+<div hidden><button type="button" id="r-import"></button><p id="r-match-tip"></p><i id="r-meter"></i><i id="r-chick"></i><ul id="r-check"></ul><p id="r-cheer"></p></div>
+<button class="btn save-fab no-print" type="button" id="r-save-fab" aria-label="임시저장">💾 임시저장</button>
+</div>
+<!-- ===== 여기까지 이 페이지 내용 ===== -->
+</main>
+<footer class="foot">💛 이지쌤의 이지한 과학 💛 · 적은 내용은 이 기기의 브라우저에 저장돼요</footer>
+<script src="../assets/common.js?v=13"></script>
+<script src="../assets/reports.js?v=2"></script>
+<script src="page.js?v=1"></script>
+<script src="../results/page.js?v=8"></script>
+<script src="../results/xlsx.js?v=1"></script>
+<script src="../results/csv.js?v=2"></script>
+<script src="../review/submit.js?v=5" data-page="design" data-into="#send-design"></script>
+<script src="../review/submit.js?v=5" data-page="results" data-into="#send-results"></script>
+</body>
+</html>
