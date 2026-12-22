@@ -641,8 +641,9 @@
   }
   // 다른 번호의 보고서로 넘어갈 때(assets/reports.js): 고친 내용이 있으면 계정에도 저장해요.
   // 계정에 있던 내용을 아직 확인하지 못했으면 덮어쓰지 않아요. (이 기기에는 이미 저장돼 있어요)
-  window.reportSave = function () {
-    if (!dirty || !cloud || !checked) { dirty = false; return Promise.resolve(); }
+  // discard = true: 보고서를 지우는 중이라 저장하지 않고 나가요.
+  window.reportSave = function (discard) {
+    if (discard || !dirty || !cloud || !checked) { dirty = false; return Promise.resolve(); }
     save(); dirty = false;
     var s = snapshot();
     return cloud.save(window.reportKey("design"), s).then(function () { store.set("design:savedAt", s.time); });
