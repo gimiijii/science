@@ -98,13 +98,11 @@
   }
   var fbLabel = { feedback: "↩️ 되돌려 보냄", resubmitted: "🔁 다시 올림", approved: "✅ 통과" };
   function fbBox(d, f, mine) {
-    var head = f.status === "approved" ? (mine ? "✅ 선생님이 통과시켰어요! 잘했어요" : "✅ 통과시켰어요")
-      : f.status === "resubmitted" ? (mine ? "🔁 고쳐서 다시 올렸어요 · 선생님 확인 중" : "🔁 학생이 고쳐서 다시 올렸어요")
-      : (mine ? "↩️ 선생님이 고쳐 오라고 되돌려 보냈어요" : "↩️ 고쳐 오도록 되돌려 보냈어요");
+    var head = f.status === "approved" ? (mine ? "✅ 통과! 잘했어요" : "✅ 통과")
+      : f.status === "resubmitted" ? (mine ? "🔁 다시 올림 · 선생님 확인 중" : "🔁 학생이 고쳐서 다시 올림")
+      : (mine ? "↩️ 선생님이 되돌려 보냈어요" : "↩️ 되돌려 보냄");
     return '<div class="rc-fbbox rc-fb-' + esc(f.status) + '"><b>' + head + "</b>" +
-      (f.text ? '<p>💬 ' + esc(f.text) + "</p>" : "") +
-      (mine && f.status === "feedback" ? '<p class="rc-fbhow">피드백을 읽고 글을 고친 다음 다시 올려 주세요.</p><button class="btn small" type="button" data-edit="' + esc(d.id) + '">✏️ 고쳐서 다시 올리기</button>' : "") +
-      "</div>";
+      (f.text ? ' <span>💬 ' + esc(f.text) + "</span>" : "") + "</div>";
   }
 
   // ---------- 그리기 ----------
@@ -148,18 +146,19 @@
     list.innerHTML = shown.map(function (d) {
       var mine = isMine(d), f = fbs[d.id], admin = !!(me && me.admin && db);
       return '<article class="note' + (editing === d.id ? " rc-editing" : "") + '">' +
+        '<div class="rc-body" data-view="' + esc(d.id) + '" title="눌러서 크게 보기">' +
         "<h3>" + (faces[d.level] || "😣") + " " + esc(d.title) + "</h3>" +
         '<p class="meta"><span class="tag">' + esc(d.place) + "</span>" +
         (d.year ? '<span class="tag">' + d.year + "</span>" : "") +
         (mine ? '<span class="tag rc-mine">내 글</span>' : "") +
-        (admin && f ? '<span class="tag rc-st-' + esc(f.status) + '">' + (fbLabel[f.status] || "") + "</span>" : "") +
         '<span class="rc-who">' + esc((d.sid ? d.sid + " " : "") + (d.name || "")) + "</span> · " + when(d.time) + (d.edited ? " · 고침" : "") + "</p>" +
-        (d.why ? '<p class="rc-why" title="눌러서 다 보기"><b>왜?</b> ' + esc(d.why) + "</p>" : "") +
-        (f && (mine || admin) ? fbBox(d, f, mine && !admin) : "") +
+        (d.why ? '<p class="rc-why"><b>왜?</b> ' + esc(d.why) + "</p>" : "") +
+        (f && (mine || admin) ? fbBox(d, f, mine && !admin) : "") + "</div>" +
         '<div class="rc-acts">' +
         '<button type="button" data-like="' + esc(d.id) + '" aria-pressed="' + (liked[d.id] ? "true" : "false") + '" title="나도 불편해요!">🙋 나도 ' + (d.likes || 0) + "</button>" +
         (admin ? "" : '<button type="button" data-explore="' + esc(d.id) + '" title="이 불편함으로 탐구 질문 만들기">🔍 탐구</button>') +
         (admin ? '<button type="button" class="rc-fbbtn" data-fb="' + esc(d.id) + '">💬 피드백</button>' : "") +
+        (mine && !admin && f && f.status === "feedback" ? '<button type="button" class="rc-editbtn" data-edit="' + esc(d.id) + '" title="피드백을 읽고 고쳐서 다시 올리기">✏️ 고치기</button>' : "") +
         (mine || (me && me.admin) ? '<button type="button" class="rc-del" data-del="' + esc(d.id) + '" title="지우기" aria-label="지우기">🗑️</button>' : "") +
         "</div></article>";
     }).join("");
@@ -241,6 +240,20 @@
     });
   }
 
+  // ---------- 글 크게 보기 (카드는 모두 같은 크기라 긴 글은 여기서 다 봐요) ----------
+  var viewDlg = $("rc-view");
+  function openView(id) {
+    var d = items.filter(function (x) { return x.id === id; })[0]; if (!d) return;
+    var f = fbs[id], mine = isMine(d), admin = !!(me && me.admin && db);
+    $("rc-vbody").innerHTML = "<h2>" + (faces[d.level] || "😣") + " " + esc(d.title) + "</h2>" +
+      '<p class="meta"><span class="tag">' + esc(d.place) + "</span>" + (d.year ? '<span class="tag">' + d.year + "</span>" : "") +
+      " <b>" + esc((d.sid ? d.sid + " " : "") + (d.name || "")) + "</b> · " + when(d.time) + (d.edited ? " · 고침" : "") + " · 🙋 나도 " + (d.likes || 0) + "</p>" +
+      (d.why ? "<p><b>왜?</b> " + esc(d.why) + "</p>" : "") +
+      (f && (mine || admin) ? fbBox(d, f, mine && !admin) : "") +
+      (mine && !admin && f && f.status === "feedback" ? '<p class="rc-fbhow">피드백을 읽고 ✏️ 고치기를 눌러 글을 고친 다음 다시 올려 주세요.</p>' : "");
+    if (viewDlg.showModal) viewDlg.showModal(); else viewDlg.setAttribute("open", "");
+  }
+
   // ---------- 선생님: 피드백 보내기 ----------
   var fbDlg = $("rc-fbdlg"), fbText = $("rc-fbtext"), fbCur = null;
   function openFb(id) {
@@ -275,8 +288,8 @@
 
   // ---------- 나도! / 탐구해 볼래 / 지우기 ----------
   list.addEventListener("click", function (e) {
-    var w = e.target.closest(".rc-why"); if (w) w.classList.toggle("open");
-    var b = e.target.closest("button"); if (!b) return;
+    var b = e.target.closest("button");
+    if (!b) { var v = e.target.closest("[data-view]"); if (v) openView(v.dataset.view); return; }
     if (b.dataset.like) like(b.dataset.like);
     if (b.dataset.explore) openExplore(b.dataset.explore);
     if (b.dataset.del) del(b.dataset.del);
