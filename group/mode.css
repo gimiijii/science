@@ -22,3 +22,4 @@
 .group-design .ver .tab, .group-design #g-copy, .group-design #ver-tip, .group-design #pain, .group-mode .save-st,
 .group-results #r-cloud, .group-results #r-save-status, .group-results #r-who { display: none !important; }
 @media print { .gm-on { box-shadow: none; } .gm-save { display: none; } }
+.group-results #results .grid2 > div:has(#r-who) { display: none; }
