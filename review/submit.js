@@ -156,6 +156,9 @@
       var sendPhoto = page !== "results" ? Promise.resolve()
         : photo ? F.fs.setDoc(pref, { uid: F.user.uid, photo: photo, at: F.fs.serverTimestamp() })
         : hadPhoto ? F.fs.deleteDoc(pref) : Promise.resolve();
+      var photoFailed = false;
+      // 사진만 못 보내도(예: 새 보안 규칙 게시 전) 글은 제출되게 해요
+      sendPhoto = sendPhoto.catch(function (x) { console.warn("사진 보내기 실패", x); photoFailed = !!photo; });
       if (first) {
         // 학번·이름·학년도는 내 users 문서와 똑같이 적어야 해요 (보안 규칙이 확인해요)
         job = sendPhoto.then(function () { return F.fs.getDoc(F.fs.doc(F.db, "users", F.user.uid)); }).then(function (u) {
@@ -170,7 +173,7 @@
         });
       }
       job.then(function () {
-        toast(!first ? "다시 제출했어요! 🐥" : "선생님께 제출했어요! 📮");
+        toast(photoFailed ? "글은 제출했지만 사진은 못 보냈어요. 선생님께 알려 주세요" : !first ? "다시 제출했어요! 🐥" : "선생님께 제출했어요! 📮");
         // 임시저장도 같이 해 두면 다른 기기에서도 똑같이 이어 써요
         var save = document.querySelector("[data-save]") || document.getElementById("r-save");
         if (save) setTimeout(function () { save.click(); }, 1900);
