@@ -2,7 +2,7 @@
 // - 로그인은 사이트 공통 ../assets/auth.js 가 해요. 여기서는 window.siteAuth.ready 로
 //   { app, user, profile: { sid, name } } 를 받아서 Firestore(같은 Firebase 앱)를 써요.
 // - 글은 Cloud Firestore "discomforts" {sid, name, title, place, level, why, who, now, want, hmw, likes, time}.
-//   who 누가·언제, now 지금은 어떻게(선택), want 어떻게 되면 좋을까, hmw 해결 질문(자동 초안 → 학생이 고침). 예전 글엔 없어요.
+//   who 누가·언제, now(지금은 어떻게, 사용자 요청으로 칸은 뺐지만 예전 값은 그대로 둠), want 어떻게 되면 좋을까, hmw 해결 질문(자동 초안 → 학생이 고침). 예전 글엔 없어요.
 // - 글은 학번에 묶여 있어서, 계정을 지우고 같은 학번으로 다시 가입해도 예전 글을 지울 수 있어요.
 // - 선생님(관리자, Firestore admins/{uid} 문서가 있는 계정)은 모든 글을 지울 수 있어요.
 // - 선생님 피드백은 "discomfortFeedback/{글 id}" {sid, name, year, title, text, status, at, reAt}.
@@ -181,7 +181,6 @@
       level: Number(fd.get("level")) || 2,
       why: String(fd.get("why") || "").trim().slice(0, 300),
       who: String(fd.get("who") || "").trim().slice(0, 200),
-      now: String(fd.get("now") || "").trim().slice(0, 300),
       want: String(fd.get("want") || "").trim().slice(0, 200),
       hmw: String(fd.get("hmw") || "").trim().slice(0, 300),
       likes: 0
@@ -215,7 +214,7 @@
     var d = items.filter(function (x) { return x.id === id; })[0]; if (!d) return;
     editing = id;
     form.title.value = d.title; form.why.value = d.why;
-    form.who.value = d.who; form.now.value = d.now; form.want.value = d.want; form.hmw.value = d.hmw;
+    form.who.value = d.who; form.want.value = d.want; form.hmw.value = d.hmw;
     hmwEdited = !!d.hmw && d.hmw !== makeHmw();
     var p = form.querySelector('input[name=place][value="' + d.place + '"]'); if (p) p.checked = true;
     var l = form.querySelector('input[name=level][value="' + d.level + '"]'); if (l) l.checked = true;
@@ -240,11 +239,11 @@
   $("rc-cancel").addEventListener("click", stopEdit);
   function resubmit(id, d, btn) {
     var old = items.filter(function (x) { return x.id === id; })[0];
-    if (old && ["title", "why", "who", "now", "want", "hmw", "place"].every(function (k) { return old[k] === d[k]; }) && Number(old.level) === d.level) {
+    if (old && ["title", "why", "who", "want", "hmw", "place"].every(function (k) { return old[k] === d[k]; }) && Number(old.level) === d.level) {
       btn.disabled = false; toast("고친 곳이 없어요. 피드백을 보고 고친 다음 올려 주세요 ✏️"); return;
     }
     var b = fs.writeBatch(db);
-    b.update(fs.doc(db, "discomforts", id), { title: d.title, place: d.place, level: d.level, why: d.why, who: d.who, now: d.now, want: d.want, hmw: d.hmw, editedAt: fs.serverTimestamp() });
+    b.update(fs.doc(db, "discomforts", id), { title: d.title, place: d.place, level: d.level, why: d.why, who: d.who, want: d.want, hmw: d.hmw, editedAt: fs.serverTimestamp() });
     b.update(fs.doc(db, "discomfortFeedback", id), { status: "resubmitted", reAt: fs.serverTimestamp() });
     b.commit().then(function () { btn.disabled = false; stopEdit(); toast("고쳐서 다시 올렸어요! 🐥"); }).catch(function (err) {
       console.warn(err); btn.disabled = false; toast("😢 다시 올리지 못했어요. 새로고침하고 다시 해 볼까요?");
@@ -317,7 +316,6 @@
     return head + '<dl class="rc-vlist">' +
       (d.who ? "<div><dt>누가, 언제?</dt><dd>" + esc(d.who) + "</dd></div>" : "") +
       (d.why ? "<div><dt>왜 그런 일이 생길까?</dt><dd>" + esc(d.why) + "</dd></div>" : "") +
-      (d.now ? "<div><dt>지금은 어떻게? 아쉬운 점은?</dt><dd>" + esc(d.now) + "</dd></div>" : "") +
       (d.want ? "<div><dt>어떻게 되면 좋을까?</dt><dd>" + esc(d.want) + "</dd></div>" : "") + "</dl>" +
       (d.hmw ? '<p class="rc-vhmw">💡 <b>' + esc(d.hmw) + "</b></p>" : "") +
       fb + (mine && !admin && f && f.status === "feedback" ? '<p class="rc-fbhow">피드백을 읽고 ✏️ 고치기를 눌러 글을 고친 다음 다시 올려 주세요.</p>' : "") + "</div>";
@@ -381,7 +379,7 @@
   form.want.addEventListener("input", autoHmw);
   form.hmw.addEventListener("input", function () { hmwEdited = form.hmw.value.trim() !== "" && form.hmw.value !== makeHmw(); });
   function clearForm() {
-    ["title", "who", "why", "now", "want", "hmw"].forEach(function (k) { form[k].value = ""; });
+    ["title", "who", "why", "want", "hmw"].forEach(function (k) { form[k].value = ""; });
     hmwEdited = false;
   }
 
@@ -425,9 +423,9 @@
     var lv = { 1: "조금", 2: "꽤", 3: "엄청" };
     function cell(v) { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
     function day(t) { var d = new Date(t); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2) + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
-    var lines = [["학년도", "학번", "이름", "무엇이 불편했나요", "어디에서", "얼마나 불편해요", "누가 언제", "왜 그런 일이 생길까", "지금은 어떻게·아쉬운 점", "어떻게 되면 좋을까", "해결 질문", "나도! 수", "쓴 날짜", "피드백 상태", "선생님 피드백"].map(cell).join(",")];
+    var lines = [["학년도", "학번", "이름", "무엇이 불편했나요", "어디에서", "얼마나 불편해요", "누가 언제", "왜 그런 일이 생길까", "어떻게 되면 좋을까", "해결 질문", "나도! 수", "쓴 날짜", "피드백 상태", "선생님 피드백"].map(cell).join(",")];
     rows.forEach(function (d) {
-      lines.push([d.year || "", d.sid, d.name, d.title, d.place, lv[d.level] || d.level, d.who, d.why, d.now, d.want, d.hmw, d.likes || 0, day(d.time), fbs[d.id] ? (fbLabel[fbs[d.id].status] || "").replace(/^\S+ /, "") : "", fbs[d.id] ? fbs[d.id].text : ""].map(cell).join(","));
+      lines.push([d.year || "", d.sid, d.name, d.title, d.place, lv[d.level] || d.level, d.who, d.why, d.want, d.hmw, d.likes || 0, day(d.time), fbs[d.id] ? (fbLabel[fbs[d.id].status] || "").replace(/^\S+ /, "") : "", fbs[d.id] ? fbs[d.id].text : ""].map(cell).join(","));
     });
     var blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
     var a = document.createElement("a");
