@@ -117,3 +117,9 @@
   .gp-on input, .gp-on textarea, input.gp-on { box-shadow: none; }
 }
 @media print { #gp-report ::placeholder { color: transparent; } }
+/* 왼쪽 칸은 좁게, 보고서 쓰는 칸은 넓게 */
+@media screen and (min-width: 1000px) {
+  #gp-room { --side: 220px; }
+  #gp-side .box { padding: 14px; }
+  #gp-side .gp-codeview { font-size: 1.35rem; letter-spacing: .06em; }
+}

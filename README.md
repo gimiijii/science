@@ -19,7 +19,7 @@
 ## 카테고리 페이지 규칙
 - `index.html`의 `<header>`와 `<footer>`, `../assets/…` 줄은 그대로 두고, `여기부터 이 페이지 내용` ~ `여기까지` 사이만 바꿔요.
 - 링크는 `../records/index.html`처럼 `index.html`까지 적어요(미리보기에서도 열리게).
-- 넓은 배치: `<div class="layout">` 안에 `<div class="side">`(왼쪽 좁은 칸, 폭은 `--side`)와 `<div class="content">`(오른쪽 넓은 칸)를 넣어요. 1000px보다 좁으면 저절로 위아래로 쌓여요. 전체 폭은 `--page`(1600px)예요.
+- 넓은 배치: `<div class="layout">` 안에 `<div class="side">`(왼쪽 좁은 칸, 폭은 `--side`, 기본 200px. 글 쓰는 칸이 넓어야 하니 좁게 둬요)와 `<div class="content">`(오른쪽 넓은 칸)를 넣어요. 1000px보다 좁으면 저절로 위아래로 쌓여요. 전체 폭은 `--page`(1800px)예요.
 - 테두리는 얇게(1.5px), 상자 모서리는 `--round`, 두꺼운 그림자는 쓰지 않아요.
 - 공통 클래스: `.page-head`, `.box`, `.grid2`, `.btn`(`.ghost`, `.small`), `.chips`, `.tip`, `.notes/.note`, `.empty`, `.tabs/.tab`, `.step`(번호 동그라미), `table.data`.
 - 공통 JS: `store.get(키, 기본값)` / `store.set(키, 값)` (localStorage, 앞에 `science:` 붙음), `toast("메시지")`, `esc(문자열)`, `<form data-autosave="키">` 글 칸 자동 저장.
