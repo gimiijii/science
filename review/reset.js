@@ -2,7 +2,7 @@
 // 무료(Spark) Firebase는 다른 사람 비밀번호를 바꿀 수 없어서, 이렇게 해요.
 //  1) 선생님 화면에서 같은 학번의 새 계정 "학년도-학번.6글자@science-class.local"을 임시 비밀번호로 만들어요.
 //  2) 예전 계정의 임시저장(users/{uid}/saves, saves/{uid}/pages), 제출·피드백(submissions)을 새 계정으로 옮겨요.
-//     불편함 기록소 글은 학번·학년도로 묶여 있어서 그대로 이어져요.
+//     조별 탐구(groups)의 조원 uid도 바꿔요. 불편함 기록소 글은 학번·학년도로 묶여 있어서 그대로 이어져요.
 //  3) resets/{학년도-학번} = { suffix, uid(새 계정), temp:true } 를 적으면, 로그인 화면이 새 계정으로 들어가게 해요.
 //     예전 계정은 더 이상 못 들어오고, 예전 users 문서는 지워요(예전 임시저장은 백업으로 남아요).
 (function () {
@@ -89,6 +89,19 @@
           return fs.setDoc(fs.doc(db, "submissions", newUid + "_" + pg), o).then(function () { return fs.deleteDoc(oldRef); });
         });
       }));
+    })
+    // 조별 탐구: 조원 목록(uids, members, here)의 예전 uid를 새 uid로 바꿔요.
+    .then(function () {
+      return fs.getDocs(fs.query(fs.collection(db, "groups"), fs.where("uids", "array-contains", oldUid))).then(function (snap) {
+        return Promise.all(snap.docs.map(function (s) {
+          var g = s.data();
+          var uids = (g.uids || []).map(function (u) { return u === oldUid ? newUid : u; });
+          var members = Object.assign({}, g.members || {}), here = Object.assign({}, g.here || {});
+          if (members[oldUid]) { members[newUid] = members[oldUid]; delete members[oldUid]; }
+          if (here[oldUid]) { here[newUid] = here[oldUid]; delete here[oldUid]; }
+          return fs.updateDoc(s.ref, { uids: uids, members: members, here: here });
+        }));
+      });
     })
     // 3) 새 계정 프로필, 초기화 표시(이때부터 새 계정으로 들어가요), 예전 프로필 지우기
     .then(function () { return fs.setDoc(fs.doc(db, "users", newUid), profile); })

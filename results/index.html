@@ -6,12 +6,11 @@
 <title>탐구 결과 정리 · 💛 이지쌤의 이지한 과학 💛</title>
 <meta name="claude:search" content="노란색 병아리 테마의 귀여운 과학 수업 웹사이트. 불편함 기록소, 탐구 설계, 탐구 결과 정리, 과학 게임 네 카테고리로 학생이 직접 기록하고 게임을 해요.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐥</text></svg>">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <!-- 공통 디자인 (전체 디자인 담당) -->
-<link rel="stylesheet" href="../assets/style.css?v=3">
+<link rel="stylesheet" href="../assets/style.css?v=7">
 <!-- 이 카테고리만의 디자인 -->
-<link rel="stylesheet" href="page.css?v=4">
+<link rel="stylesheet" href="page.css?v=6">
 </head>
 <body>
 <header class="top">
@@ -78,6 +77,7 @@
   </div>
   <div class="row no-print">
     <button class="btn small" type="button" id="r-add">➕ 줄 추가</button>
+    <a class="btn ghost small" href="#csv" style="text-decoration:none">📂 CSV 파일이 있어요</a>
     <span class="tip">💡 같은 실험을 여러 번 하면 더 믿을 수 있어요. 평균은 저절로 계산돼요.</span>
   </div>
 </div>
@@ -93,6 +93,39 @@
   </div>
   <svg class="chart" id="r-chart" viewBox="0 0 640 320" role="img" aria-label="조건별 평균 그래프"></svg>
   <p class="tip no-print">💡 종류를 비교할 땐 <b>막대그래프</b>, 양이 늘어날 때 어떻게 변하는지 볼 땐 <b>꺾은선그래프</b>가 좋아요.</p>
+</div>
+
+<!-- CSV 그래프 (csv.js) -->
+<div class="box no-print" id="csv-box">
+  <h2 id="csv">📂 CSV 파일로 그래프 그리기</h2>
+  <div class="no-print">
+    <input type="file" id="csv-file" class="sr-only" accept=".csv,.tsv,.txt,text/csv">
+    <label class="csv-drop" for="csv-file" id="csv-drop"><b>📂 <span id="csv-pick-text">CSV 파일 고르기</span></b>눌러서 고르거나 파일을 여기로 끌어다 놓아요</label>
+    <p class="csv-err" id="csv-err" role="alert"></p>
+    <p class="tip">💡 첫 줄은 칸 이름, 첫 칸은 <b>조건이나 시간</b>, 다음 칸부터는 <b>잰 값</b>으로 만들어요. 예) 시간(초), 온도(℃)</p>
+  </div>
+  <div id="csv-out" class="csv-out" hidden>
+    <div class="csv-set no-print">
+      <p class="csv-name" id="csv-name"></p>
+      <div><span class="k">그래프 모양</span><div class="chips" role="radiogroup" aria-label="CSV 그래프 모양">
+        <input type="radio" name="csv-type" id="csv-bar" value="bar"><label for="csv-bar">📊 막대</label>
+        <input type="radio" name="csv-type" id="csv-line" value="line"><label for="csv-line">📉 꺾은선</label>
+        <input type="radio" name="csv-type" id="csv-dot" value="dot"><label for="csv-dot">⚬ 점</label>
+      </div></div>
+      <div><label class="k" for="csv-x">↔️ 가로축</label><select id="csv-x"></select></div>
+      <div><span class="k">↕️ 세로축</span><div class="chips" id="csv-ys" role="group" aria-label="세로축에 그릴 값"></div></div>
+      <div id="csv-avg-row"><span class="k">🧮 평균</span><div class="chips"><input type="checkbox" id="csv-avg"><label for="csv-avg">고른 칸을 평균 내서 그리기</label></div></div>
+      <div>
+        <button class="btn small" type="button" id="csv-move" hidden>🧮 ② 결과 표로 옮기기</button>
+        <button class="btn ghost small" type="button" id="csv-flip">🔄 가로세로 바꾸기</button>
+      </div>
+    </div>
+    <div class="csv-main">
+    <div id="csv-charts"></div>
+    <ul class="csv-notes" id="csv-notes"></ul>
+    <details class="csv-raw no-print"><summary>파일 내용 표로 보기</summary><div class="table-scroll"><table class="data" id="csv-data"></table></div><p id="csv-more"></p></details>
+    </div>
+  </div>
 </div>
 
 <!-- ④ 관찰 기록 -->
@@ -170,8 +203,9 @@
 <!-- ===== 여기까지 이 페이지 내용 ===== -->
 </main>
 <footer class="foot">💛 이지쌤의 이지한 과학 💛 · 적은 내용은 이 기기의 브라우저에 저장돼요</footer>
-<script src="../assets/common.js?v=6"></script>
-<script src="page.js?v=4"></script>
+<script src="../assets/common.js?v=7"></script>
+<script src="page.js?v=5"></script>
+<script src="csv.js?v=1"></script>
 <script src="../review/submit.js?v=1" data-page="results"></script>
 </body>
 </html>

@@ -1,4 +1,7 @@
 /* 이 카테고리만의 디자인. 공통 디자인은 ../assets/style.css */
+.layout { --side: 380px; }
+.side .rc-hints { padding-left: 20px; margin: 0 0 12px; }
+.rc-board { min-height: 420px; }
 .rc-bar { margin-top: 0; justify-content: space-between; }
 .rc-bar h2 { margin: 0; }
 .rc-tools { margin-top: 0; }
@@ -9,10 +12,10 @@
 .note .rc-who { font-weight: 700; }
 .note .rc-mine { background: var(--sun); }
 .rc-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.rc-acts button { font: inherit; font-size: .85rem; border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.rc-acts button { font: inherit; font-size: .85rem; border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
 .rc-acts button:hover { border-color: var(--sun-deep); }
 .rc-acts button[aria-pressed="true"] { background: var(--sun); border-color: var(--sun-deep); }
-.rc-dialog { border: 3px solid var(--sun-deep); border-radius: 24px; padding: 22px; width: min(520px, 92vw); background: var(--paper); color: var(--ink); box-shadow: 0 7px 0 var(--sun-deep); }
+.rc-dialog { border: 1.5px solid var(--line); border-radius: 20px; padding: 24px; width: min(520px, 92vw); background: var(--paper); color: var(--ink); box-shadow: 0 16px 40px rgba(168,111,0,.18); }
 .rc-dialog::backdrop { background: rgba(58, 46, 5, .35); }
 .rc-dialog h2 { margin: 0 0 6px; }
 .rc-src { background: var(--lemon); border-radius: 12px; padding: 8px 12px; margin: 0; }

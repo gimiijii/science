@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>조별 탐구 · 💛 이지쌤의 이지한 과학 💛</title>
+<meta name="claude:search" content="노란색 병아리 테마의 귀여운 과학 수업 웹사이트. 불편함 기록소, 탐구 설계, 탐구 결과 정리, 과학 게임 네 카테고리로 학생이 직접 기록하고 게임을 해요.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐥</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<!-- 공통 디자인 (전체 디자인 담당) -->
+<link rel="stylesheet" href="../assets/style.css?v=7">
+<!-- 이 카테고리만의 디자인 -->
+<link rel="stylesheet" href="page.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../index.html"><span class="chick" aria-hidden="true">🐥</span> 💛 이지쌤의 이지한 과학 💛</a>
+    <nav class="menu" aria-label="카테고리"></nav>
+  </div>
+</header>
+<main class="wrap">
+<!-- ===== 여기부터 이 페이지 내용 ===== -->
+<div class="page-head no-print"><span class="icon" aria-hidden="true">🤝</span><div><h1>조별 탐구</h1><p>공유코드로 우리 조에 들어가서, 실험 보고서 하나를 다 같이 써요.</p></div></div>
+<p class="gp-msg" id="gp-msg" role="status">불러오는 중이에요…</p>
+
+<!-- 처음 화면: 학생은 코드 넣기, 선생님은 조 만들기 -->
+<div id="gp-home" hidden>
+  <form class="box gp-join" id="gp-join" onsubmit="return false" hidden>
+    <h2>🔑 공유코드로 들어가기</h2>
+    <label for="gp-code">선생님이 알려 준 코드 6글자</label>
+    <div class="gp-join-row">
+      <input type="text" id="gp-code" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234">
+      <button class="btn" type="submit">들어가기 🐥</button>
+    </div>
+    <p class="gp-err" id="gp-join-err" role="alert"></p>
+  </form>
+  <form class="box" id="gp-make" onsubmit="return false" hidden>
+    <h2>🧑‍🏫 조 만들기</h2>
+    <div class="gp-make-row">
+      <div><label for="gp-cls">반 이름</label><input type="text" id="gp-cls" maxlength="20" placeholder="예) 3학년 1반"></div>
+      <div><label for="gp-n">조 개수</label><input type="number" id="gp-n" min="1" max="12" value="6"></div>
+      <button class="btn" type="submit">공유코드 만들기</button>
+    </div>
+    <p class="tip">조마다 코드가 하나씩 생겨요. 학생은 로그인한 뒤 자기 조 코드를 넣으면 들어와요.</p>
+    <p class="gp-err" id="gp-make-err" role="alert"></p>
+  </form>
+  <div id="gp-list"></div>
+</div>
+
+<!-- 보고서 화면 -->
+<div id="gp-room" class="layout" hidden>
+  <aside class="side stick no-print" id="gp-side"></aside>
+  <div class="content" id="gp-report"></div>
+</div>
+<!-- ===== 여기까지 이 페이지 내용 ===== -->
+</main>
+<footer class="foot">💛 이지쌤의 이지한 과학 💛 · 조별 보고서는 저절로 저장되고 조원 모두에게 보여요</footer>
+<script src="../assets/common.js?v=7"></script>
+<script src="page.js?v=1"></script>
+</body>
+</html>

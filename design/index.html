@@ -6,12 +6,11 @@
 <title>탐구 설계 · 💛 이지쌤의 이지한 과학 💛</title>
 <meta name="claude:search" content="노란색 병아리 테마의 귀여운 과학 수업 웹사이트. 불편함 기록소, 탐구 설계, 탐구 결과 정리, 과학 게임 네 카테고리로 학생이 직접 기록하고 게임을 해요.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐥</text></svg>">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <!-- 공통 디자인 (전체 디자인 담당) -->
-<link rel="stylesheet" href="../assets/style.css?v=3">
+<link rel="stylesheet" href="../assets/style.css?v=7">
 <!-- 이 카테고리만의 디자인 -->
-<link rel="stylesheet" href="page.css?v=7">
+<link rel="stylesheet" href="page.css?v=8">
 </head>
 <body>
 <header class="top">
@@ -24,7 +23,9 @@
 <!-- ===== 여기부터 이 페이지 내용 ===== -->
 <div class="page-head"><span class="icon" aria-hidden="true">📝</span><div><h1>탐구 설계</h1><p>카드를 눌러서 한 단계씩 채우고, ✅ 완료를 누르면 내 탐구 계획이 한눈에 보여요.</p></div></div>
 
-<div class="box no-print">
+<div class="layout">
+<aside class="side stick no-print">
+<div class="box">
   <div class="ver" role="tablist" aria-label="초안과 최종안">
     <button class="tab" type="button" role="tab" data-ver="draft">✏️ 초안 <small>혼자 먼저 써 보기</small></button>
     <button class="tab" type="button" role="tab" data-ver="final">🤝 최종안 <small>탐구버디와 함께 고치기</small></button>
@@ -34,11 +35,14 @@
   <div class="tip" id="ver-tip"></div>
 </div>
 
-<div class="progress no-print">
+<div class="progress box">
   <div class="bar"><i id="p-bar"></i></div>
   <div class="lbl"><span class="jump" id="p-jump"></span><span id="p-text"></span></div>
 </div>
 
+</aside>
+
+<div class="content">
 <div id="overview" class="overview" aria-live="polite"></div>
 
 <form class="steps" id="design" onsubmit="return false" autocomplete="off">
@@ -55,6 +59,7 @@
   <section class="box step" id="st1">
     <h2>탐구 질문 만들기</h2>
     <p class="ask">무엇을 어떻게 바꾸면 무엇이 어떻게 될까?</p>
+    <div class="two">
     <div class="builder no-print">
       <b>🧩 빈칸을 채우면 질문이 만들어져요</b>
       <div class="sent">
@@ -71,8 +76,9 @@
         <input type="text" name="qResult" aria-label="달라지는 것" placeholder="달라지는 것 (예: 전류의 세기)">
         <span>은/는 어떻게 될까?</span>
       </div>
-      <div class="row" style="margin-top:10px"><button class="btn small" type="button" id="q-make">⬇️ 아래 칸에 넣기</button><span class="ex inline">넣은 뒤에 자연스럽게 다듬어도 돼요.</span></div>
+      <div class="row" style="margin-top:10px"><button class="btn small" type="button" id="q-make">✏️ 탐구 질문 칸에 넣기</button><span class="ex inline">넣은 뒤에 자연스럽게 다듬어도 돼요.</span></div>
     </div>
+    <div>
     <label for="g-q">탐구 질문</label>
     <textarea id="g-q" name="question" placeholder="예) 광원과 검정말 사이의 거리를 늘리면 1분 동안 나오는 기포 수는 어떻게 될까?"></textarea>
     <ul class="check no-print" id="q-check">
@@ -86,6 +92,8 @@
       ③ "①을 늘리면/줄이면 ②는 어떻게 될까?"로 이어 붙여요.<br>
       예) 물의 온도를 높이면 설탕이 다 녹는 데 걸리는 시간은 어떻게 될까?
     </div></details>
+    </div>
+    </div>
   </section>
 
   <!-- 2. 변인 정하기 -->
@@ -93,6 +101,7 @@
     <h2>변인 정하기</h2>
     <p class="ask">무엇을 바꾸고, 무엇을 측정할까?</p>
 
+    <div class="two">
     <div class="vcard iv">
       <h3>🔧 변인1. 조작 변인 <small>내가 바꾸는 것</small></h3>
       <div class="trio">
@@ -113,6 +122,7 @@
       </div>
     </div>
 
+    <div>
     <div class="vcard dv">
       <h3>📏 변인2. 종속 변인 <small>그 결과로 달라지는 것</small></h3>
       <div class="trio">
@@ -129,6 +139,8 @@
       밝기 → 스마트폰 조도 앱 (lx) · 개수 → 직접 세기 (개)
     </div></details>
     <div class="tip">조작 변인은 <b>딱 한 가지</b>! 종속 변인은 <b>숫자로 잴 수 있게</b> 정하면 결과 정리가 쉬워요.</div>
+    </div>
+    </div>
   </section>
 
   <!-- 3. 통제 변인 -->
@@ -161,6 +173,8 @@
   <!-- 4. 실험 설계 -->
   <section class="box step" id="st4">
     <h2>실험 설계</h2>
+    <div class="two">
+    <div>
     <label for="g-mat">준비물 <small>실험에 필요한 재료와 도구를 모두 적어 볼까?</small></label>
     <textarea id="g-mat" name="materials" placeholder="예) 검정말, 비커, 스탠드, 스마트폰(조도 측정), 줄자"></textarea>
     <div class="row no-print" style="margin-top:6px"><button class="btn ghost small" type="button" id="mat-fill">🧰 변인에 적은 도구 가져오기</button></div>
@@ -174,6 +188,8 @@
       · 조작 변인을 바꾸는 순서도 써요. (예: ③ 거리를 20, 30 cm로 바꿔 반복한다.)
     </div></details>
 
+    </div>
+    <div>
     <label for="g-reps">반복 횟수</label>
     <div class="row" style="margin-top:0">
       <span>조건마다</span>
@@ -197,10 +213,12 @@
       <input type="checkbox" id="s6" name="safe" value="s6"><label for="s6">🧹 끝나면 정리하기</label>
     </div>
     <input type="text" name="safetyEtc" aria-label="그 밖에 조심할 점" placeholder="그 밖에 조심할 점" style="margin-top:8px">
+    </div>
+    </div>
   </section>
 
   <section class="box" id="self">
-    <h2>🔍 스스로 점검 <small style="font-family:var(--body);font-size:.9rem;color:var(--muted)">다 채웠으면 탐구버디와 같이 확인해요</small></h2>
+    <h2>🔍 스스로 점검 <small style="font-family:var(--body);font-weight:400;font-size:.9rem;color:var(--muted)">다 채웠으면 탐구버디와 같이 확인해요</small></h2>
     <ul class="selfcheck" id="selfcheck"></ul>
   </section>
 
@@ -211,10 +229,12 @@
     <a class="btn ghost" href="../results/index.html" style="text-decoration:none">결과 정리하러 가기 →</a>
   </div>
 </form>
+</div>
+</div>
 <!-- ===== 여기까지 이 페이지 내용 ===== -->
 </main>
 <footer class="foot">💛 이지쌤의 이지한 과학 💛 · 적은 내용은 이 기기의 브라우저에 저장돼요</footer>
-<script src="../assets/common.js?v=6"></script>
+<script src="../assets/common.js?v=7"></script>
 <script src="page.js?v=5"></script>
 <script src="../review/submit.js?v=2" data-page="design"></script>
 </body>

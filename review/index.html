@@ -6,12 +6,11 @@
 <title>제출 모아 보기 (선생님) · 💛 이지쌤의 이지한 과학 💛</title>
 <meta name="claude:search" content="노란색 병아리 테마의 귀여운 과학 수업 웹사이트. 불편함 기록소, 탐구 설계, 탐구 결과 정리, 과학 게임 네 카테고리로 학생이 직접 기록하고 게임을 해요.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐥</text></svg>">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <!-- 공통 디자인 (전체 디자인 담당) -->
-<link rel="stylesheet" href="../assets/style.css?v=3">
+<link rel="stylesheet" href="../assets/style.css?v=7">
 <!-- 이 카테고리만의 디자인 -->
-<link rel="stylesheet" href="review.css?v=2">
+<link rel="stylesheet" href="review.css?v=5">
 <meta name="robots" content="noindex">
 </head>
 <body>
@@ -38,7 +37,8 @@
       <select id="rv-filter" aria-label="보기">
         <option value="todo">확인할 것만 (제출함·다시 제출함)</option>
         <option value="all">모두</option>
-        <option value="feedback">피드백 보낸 것</option>
+        <option value="feedback">되돌려 보낸 것</option>
+        <option value="approved">통과한 것</option>
       </select>
       <span class="rv-count" id="rv-count"></span>
     </div>
@@ -53,7 +53,7 @@
 
   <details class="box rs-box" id="rs-box" hidden>
     <summary><h2>🔑 학생 비밀번호 초기화</h2></summary>
-    <p class="tip">비밀번호를 잊은 학생을 학번으로 찾아 초기화해요. 학생은 임시 비밀번호로 들어오면 바로 새 비밀번호를 정해요. 저장한 탐구 설계·결과 정리, 제출과 피드백, 불편함 기록소 글은 그대로 이어져요.</p>
+    <p class="tip">비밀번호를 잊은 학생을 학번으로 찾아 초기화해요. 학생은 임시 비밀번호로 들어오면 바로 새 비밀번호를 정해요. 저장한 탐구 설계·결과 정리, 제출과 피드백, 조별 탐구, 불편함 기록소 글은 그대로 이어져요.</p>
     <form id="rs-find" class="rs-row" novalidate>
       <label for="rs-year" class="sr-only">학년도</label><select id="rs-year"></select>
       <label for="rs-sid" class="sr-only">학번</label><input type="text" id="rs-sid" inputmode="numeric" placeholder="학번 예) 30105" autocomplete="off">
@@ -73,9 +73,9 @@
 <!-- ===== 여기까지 이 페이지 내용 ===== -->
 </main>
 <footer class="foot">💛 이지쌤의 이지한 과학 💛 · 선생님 전용 화면</footer>
-<script src="../assets/common.js?v=6"></script>
-<script src="common-review.js?v=1"></script>
-<script src="teacher.js?v=1"></script>
-<script src="reset.js?v=1"></script>
+<script src="../assets/common.js?v=7"></script>
+<script src="common-review.js?v=2"></script>
+<script src="teacher.js?v=2"></script>
+<script src="reset.js?v=2"></script>
 </body>
 </html>

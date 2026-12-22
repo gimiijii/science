@@ -114,7 +114,8 @@
     none: ["rv-st-none", "✏️ 아직 제출 전"],
     submitted: ["rv-st-sub", "📮 제출함 · 선생님 확인 중"],
     resubmitted: ["rv-st-re", "🔁 다시 제출함 · 선생님 확인 중"],
-    feedback: ["rv-st-fb", "💬 피드백 왔어요"]
+    feedback: ["rv-st-back", "↩️ 되돌아왔어요 · 고쳐서 다시 내요"],
+    approved: ["rv-st-ok", "✅ 통과! 잘했어요"]
   };
   var PAGE_NAME = { design: "📝 탐구 설계", results: "📊 탐구 결과 정리" };
 
