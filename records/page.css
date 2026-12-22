@@ -104,3 +104,15 @@
 .rc-board .note:hover { border-color: var(--sun-deep); }
 .rc-view h2 { margin: 0 0 6px; font-size: 1.2rem; }
 .rc-view .rc-fbbox span { display: block; margin-top: 4px; }
+/* 선생님: 체크해서 한 번에 통과 */
+.rc-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #fffdf0; border: 1.5px dashed var(--line); border-radius: 12px; padding: 6px 10px; margin: 6px 0 10px; }
+.rc-bulk[hidden] { display: none; }
+.rc-allbox { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 700; font-size: .9rem; cursor: pointer; }
+.rc-allbox input, .rc-pick { width: 18px; height: 18px; accent-color: #f59f00; cursor: pointer; margin: 0; }
+.rc-pcount { color: var(--muted); font-size: .85rem; }
+.rc-bulk .btn:disabled { opacity: .45; cursor: default; }
+.rc-board .note { position: relative; }
+.rc-pick { position: absolute; top: 10px; right: 10px; }
+.rc-pick ~ .rc-body h3 { padding-right: 24px; }
+.rc-board .note.rc-picked { border-color: #f59f00; box-shadow: 0 0 0 2px #ffd43b inset; background: #fff3bf; }
+@media print { .rc-bulk, .rc-pick { display: none !important; } }

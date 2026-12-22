@@ -10,7 +10,7 @@
 <!-- 공통 디자인 (전체 디자인 담당) -->
 <link rel="stylesheet" href="../assets/style.css?v=9">
 <!-- 이 카테고리만의 디자인 -->
-<link rel="stylesheet" href="page.css?v=23">
+<link rel="stylesheet" href="page.css?v=24">
 </head>
 <body>
 <header class="top">
@@ -79,6 +79,12 @@
     </div>
   </div>
   <p class="rc-status" id="rc-status"></p>
+  <div class="rc-bulk" id="rc-bulk" hidden>
+    <label class="rc-allbox"><input type="checkbox" id="rc-all"> 보이는 글 전체 선택</label>
+    <span class="rc-pcount" id="rc-pcount"></span>
+    <button class="btn small rc-ok" type="button" id="rc-bulkok" disabled>✅ 고른 글 한 번에 통과</button>
+    <button class="btn ghost small" type="button" id="rc-unpick" hidden>선택 풀기</button>
+  </div>
   <div class="notes" id="rc-list"></div>
 </div>
 </div>
@@ -132,6 +138,6 @@
 </main>
 <footer class="foot">💛 이지쌤의 이지한 과학 💛 · 적은 내용은 이 기기의 브라우저에 저장돼요</footer>
 <script src="../assets/common.js?v=12"></script>
-<script src="page.js?v=16"></script>
+<script src="page.js?v=17"></script>
 </body>
 </html>
