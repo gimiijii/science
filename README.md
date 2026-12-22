@@ -6,7 +6,7 @@
 ## 폴더와 담당
 | 폴더 | 내용 | 담당 |
 |---|---|---|
-| `index.html`, `assets/style.css`, `assets/common.js` | 홈, 공통 디자인, 윗줄 메뉴 | 전체 디자인 쓰레드 |
+| `index.html`, `assets/style.css`, `assets/common.js` | 홈, 공통 디자인, 왼쪽 세로 메뉴(1200px보다 좁으면 윗줄 "☰ 메뉴") | 전체 디자인 쓰레드 |
 | `records/` | 😣 불편함 기록소 | 불편함 기록소 쓰레드 |
 | `design/` | 📝 탐구 설계 | 탐구 설계 쓰레드 |
 | `results/` | 📊 탐구 결과 정리 | 탐구 결과 정리 쓰레드 |

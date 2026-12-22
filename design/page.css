@@ -179,7 +179,7 @@ details.hint div { background: #fffdf0; border: 2px solid var(--line); border-ra
   .progress .jump { flex-direction: column; }
   .progress .jump a { padding: 7px 12px; border-width: 1.5px; border-radius: 10px; color: var(--ink); }
 }
-@media screen and (min-width: 1200px) {
+@media screen and (min-width: 1440px) { /* 왼쪽 메뉴 자리를 빼고도 두 줄이 넉넉할 때 */
   .selfcheck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
   .two > .vcard, .two > div > .vcard:first-child { margin-top: 0; }

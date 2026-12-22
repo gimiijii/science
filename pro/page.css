@@ -52,6 +52,14 @@
   .pro .save-fab { display: none; }
   .pro-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; align-items: start; }
 }
+/* 왼쪽 메뉴가 있는 노트북 화면: 저장·제출 상자를 위에 가로로 놓아서 쓰는 칸을 넓게 */
+@media screen and (min-width: 1200px) and (max-width: 1559px) {
+  .pro .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .pro .side.stick { position: static; max-height: none; overflow: visible; display: grid; grid-template-columns: 1.7fr 1fr 1fr 1fr; gap: 0 14px; align-items: start; }
+  .pro .side .page-head { grid-column: 1 / -1; }
+  .pro .side .btn { padding-left: 10px; padding-right: 10px; white-space: nowrap; }
+  .pro .save-fab { display: block; }
+}
 @media (max-width: 560px) {
   .pro .duo, .pro .trio.wide { grid-template-columns: minmax(0, 1fr); }
   .pro .trio:not(.wide) { grid-template-columns: 1.4fr 1.2fr .8fr; gap: 0 6px; }

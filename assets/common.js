@@ -1,16 +1,17 @@
-// 모든 페이지 공통: 윗줄 메뉴, 저장 도우미, 알림. (전체 디자인 담당 쓰레드만 고쳐요)
+// 모든 페이지 공통: 왼쪽 메뉴, 저장 도우미, 알림. (전체 디자인 담당 쓰레드만 고쳐요)
 (function () {
   var me = document.currentScript && document.currentScript.src;
   var base = me ? new URL("../", me).href : "./";   // 사이트 맨 위 주소 (…/science/)
   window.SITE_BASE = base;
   var pages = [
-    ["index.html", "🏠 처음"],
-    ["records/index.html", "😣 불편함 기록소"],
-    ["design/index.html", "📝 탐구 설계"],
-    ["results/index.html", "📊 탐구 결과 정리"],
-    ["pro/index.html", "🚀 탐구 고급"],
-    ["group/index.html", "🤝 조별 탐구"],
-    ["games/index.html", "🎮 과학 게임"]
+    ["index.html", "처음"],
+    ["records/index.html", "불편함 기록소"],
+    ["design/index.html", "탐구 설계"],
+    ["results/index.html", "탐구 결과 정리"],
+    ["pro/index.html", "탐구 고급"],
+    ["group/index.html", "조별 탐구"],
+    null,   // 얇은 구분선
+    ["games/index.html", "과학 게임"]
   ];
   var here = location.href.split(/[?#]/)[0].replace(/index\.html$/, "");
   var brand = document.querySelector(".brand");
@@ -18,10 +19,21 @@
   var nav = document.querySelector(".menu");
   if (nav) {
     nav.innerHTML = pages.map(function (p) {
+      if (!p) return "<hr>";
       var url = base + p[0];
       var cur = here === url.replace(/index\.html$/, "");
       return '<a href="' + url + '"' + (cur ? ' aria-current="page"' : "") + ">" + p[1] + "</a>";
     }).join("");
+    // 좁은 화면: "☰ 메뉴"를 누르면 목록이 펼쳐져요 (넓은 화면에서는 단추가 숨어요)
+    var topBar = document.querySelector(".top"), btn = document.createElement("button");
+    btn.type = "button"; btn.className = "menu-btn"; btn.textContent = "☰ 메뉴";
+    nav.id = "site-menu"; btn.setAttribute("aria-controls", "site-menu");
+    var openMenu = function (on) { topBar.classList.toggle("menu-open", on); btn.setAttribute("aria-expanded", on); };
+    openMenu(false);
+    btn.onclick = function () { openMenu(!topBar.classList.contains("menu-open")); };
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && topBar.classList.contains("menu-open")) { openMenu(false); btn.focus(); } });
+    document.addEventListener("click", function (e) { if (!topBar.contains(e.target)) openMenu(false); });
+    nav.parentNode.insertBefore(btn, nav);
   }
   // ---------- 로그인 ----------
   // 로그인한 학생 정보는 "science:who"에 기억해요. 저장 공간도 학생마다 따로 써요.

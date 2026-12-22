@@ -31,27 +31,36 @@ body {
 a { color: inherit; }
 h1, h2, h3, .brand, .btn, .tab { font-family: var(--font); font-weight: 700; letter-spacing: -.01em; }
 
-/* 윗줄 */
-.top { background: #fff; border-bottom: 3px solid var(--sun); position: sticky; top: 0; z-index: 5; }
-.top-inner { max-width: var(--page); margin: 0 auto; padding: 8px clamp(16px, 2.5vw, 40px); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
-.brand { font-size: 1.5rem; text-decoration: none; display: flex; align-items: center; gap: 8px; }
-.brand .chick { font-size: 1.8rem; display: inline-block; animation: bob 2.4s ease-in-out infinite; }
-.menu { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
-.menu a { font-family: var(--font); font-weight: 700; text-decoration: none; padding: 6px 14px; border-radius: 10px; }
-.menu a:hover { background: #fff8d6; }
-.menu a[aria-current="page"] { background: var(--sun); }
-/* 메뉴가 여섯 개라 노트북 화면에서 두 줄이 되지 않게 조금 좁혀요 */
-@media (min-width: 641px) and (max-width: 1560px) { .menu { gap: 2px; } .menu a { font-size: .95rem; padding: 6px 8px; } }
-@media (min-width: 1200px) and (max-width: 1430px) { /* 메뉴 일곱 개를 한 줄에 */
-  .top-inner { gap: 10px; } .brand { font-size: 1.2rem; gap: 5px; } .brand .chick { font-size: 1.5rem; }
-  .menu { gap: 0; } .menu a { font-size: .88rem; padding: 6px 6px; } .user-chip { font-size: .85rem; gap: 5px; }
-}
+/* 메뉴: 넓은 화면(1200px~)은 왼쪽 세로 목록, 좁은 화면은 윗줄 + "☰ 메뉴"를 누르면 같은 목록이 펼쳐져요.
+   글씨 크기는 px로 적어서 어느 페이지에서나(선생님 화면도) 똑같아요. */
+.top { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+.top-inner { padding: 10px clamp(16px, 2.5vw, 40px); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.brand { font-size: 18px; text-decoration: none; white-space: nowrap; margin-right: auto; }
+.brand .chick { display: none; }
+.menu-btn { font: 600 15px/1.4 var(--font); color: var(--ink); background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 12px; cursor: pointer; order: 1; }
+.menu { display: none; order: 2; flex: 1 0 100%; flex-direction: column; gap: 2px; padding: 4px 0 8px; }
+.menu-open .menu { display: flex; }
+.menu a { position: relative; display: block; font: 500 16px/1.5 var(--font); letter-spacing: -.01em; color: #655a3c; text-decoration: none; padding: 7px 12px 7px 30px; border-radius: 9px; }
+.menu a:hover { background: #fffbe6; color: var(--ink); }
+.menu a:focus-visible, .menu-btn:focus-visible, .brand:focus-visible { outline: 2px solid var(--honey); outline-offset: -2px; }
+.menu a[aria-current="page"] { background: #fff1b3; color: var(--ink); font-weight: 700; }
+.menu a[aria-current="page"]::before { content: "💛" / ""; position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 10px; line-height: 1; }
+.menu hr { width: calc(100% - 24px); margin: 8px 12px; border: 0; border-top: 1.5px solid #eee0c0; }
 @media (max-width: 640px) {
-  .top-inner { gap: 6px 10px; }
-  .brand { font-size: 1.2rem; }
-  .menu { margin-left: -6px; gap: 2px; }
-  .menu a { font-size: .88rem; padding: 4px 7px; }
-  .user-chip { font-size: .88rem; }
+  .top .user-chip { display: none; }
+  .top.menu-open .user-chip { display: flex; order: 3; }
+}
+@media (max-width: 1199px) { .top.menu-open { max-height: 100vh; overflow-y: auto; } }
+@media screen and (min-width: 1200px) {
+  :root { --nav: 244px; }
+  body { padding-left: var(--nav); }
+  .top { position: fixed; left: 0; top: 0; bottom: 0; width: var(--nav); border: 0; border-right: 1px solid var(--line); overflow-y: auto; }
+  .top-inner { min-height: 100%; padding: 24px 14px 18px; flex-flow: column nowrap; align-items: stretch; gap: 0; }
+  .brand { margin: 0 0 20px; padding: 0 6px; }
+  .menu-btn { display: none; }
+  .menu { display: flex; flex: none; padding: 0; }
+  .top .user-chip { order: 3; margin-top: auto; font-size: 13.5px; flex-wrap: wrap; justify-content: space-between; border-radius: 12px; padding: 8px 8px 8px 12px; }
+  .toast { margin-left: calc(var(--nav) / 2); }
 }
 
 .wrap { max-width: var(--page); margin: 0 auto; padding: 24px clamp(16px, 2.5vw, 40px) 60px; }
@@ -62,6 +71,7 @@ h1, h2, h3, .brand, .btn, .tab { font-family: var(--font); font-weight: 700; let
   .layout { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: 20px; align-items: start; }
   .side.stick { position: sticky; top: 76px; }
 }
+@media screen and (min-width: 1200px) { .side.stick { top: 20px; } } /* 윗줄이 왼쪽으로 가서 더 위에 붙어요 */
 
 .hero { display: flex; align-items: center; justify-content: space-between; gap: 24px; background: #fff8d6; border: 1.5px solid var(--line); border-radius: 20px; padding: clamp(16px, 2vw, 28px) clamp(20px, 2.5vw, 36px); }
 .hero h1 { font-size: clamp(1.2rem, 1.8vw, 1.5rem); line-height: 1.3; margin: 0 0 4px; }
@@ -75,7 +85,7 @@ h1, h2, h3, .brand, .btn, .tab { font-family: var(--font); font-weight: 700; let
 
 /* 카테고리 카드 */
 .cards { list-style: none; padding: 0; margin: 20px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
-@media (min-width: 900px) and (max-width: 1569px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } } /* 카드 여섯 장: 세 장씩 두 줄 */
+@media (min-width: 900px) and (max-width: 1819px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } } /* 카드 여섯 장: 세 장씩 두 줄 */
 .cards a { display: block; height: 100%; text-decoration: none; background: var(--paper); border: 1.5px solid var(--line); border-radius: 20px; padding: 26px 24px; transition: transform .15s, box-shadow .15s, border-color .15s; }
 .cards a:hover { transform: translateY(-3px); border-color: var(--sun-deep); box-shadow: 0 10px 24px rgba(168,111,0,.14); }
 .cards .emoji { font-size: 3rem; display: block; }
@@ -184,7 +194,7 @@ table.data td input { padding: 6px 8px; }
 /* 로그인 */
 .user-chip { display: flex; align-items: center; gap: 8px; font-family: var(--font); font-weight: 700; background: #fff8d6; padding: 4px 6px 4px 12px; border-radius: 999px; }
 .user-chip .btn { box-shadow: none; padding: 3px 10px; }
-html.need-login main, html.need-login .foot, html.need-login .menu, html.need-login .user-chip { visibility: hidden; }
+html.need-login main, html.need-login .foot, html.need-login .menu, html.need-login .menu-btn, html.need-login .user-chip { visibility: hidden; }
 .login-screen { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; overflow-y: auto;
   background: var(--bg); background-image: radial-gradient(#ffeea0 1px, transparent 1.3px); background-size: 26px 26px; }
 .login-card { width: min(420px, 100%); background: #fff; border: 1.5px solid var(--line); border-radius: 24px; box-shadow: 0 16px 40px rgba(168,111,0,.14); padding: 24px 26px 20px; text-align: center; }
