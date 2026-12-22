@@ -24,6 +24,7 @@
   var fbs = {};     // 글 id → 선생님 피드백
   var editing = null; // 고치고 있는 글 id
   var fbFilter = $("rc-fbf");
+  var picked = {};    // 선생님이 체크한 글 id
 
   function setStatus(msg, warn) { status.textContent = msg; status.classList.toggle("warn", !!warn); }
 
@@ -60,7 +61,7 @@
         }
       }).catch(function () {});
       var pAdmin = fs.getDoc(fs.doc(db, "admins", a.user.uid)).then(function (snap) {
-        if (snap.exists()) { me.admin = true; $("rc-excel").hidden = false; fbFilter.hidden = false; $("rc-me").innerHTML += " <span class=\"tag rc-mine\">선생님</span>"; draw(); }
+        if (snap.exists()) { me.admin = true; $("rc-excel").hidden = false; fbFilter.hidden = false; $("rc-bulk").hidden = false; $("rc-me").innerHTML += " <span class=\"tag rc-mine\">선생님</span>"; draw(); }
       }).catch(function () {});
       Promise.all([pUser, pAdmin]).then(listenFeedback);
       var q = fs.query(fs.collection(db, "discomforts"), fs.orderBy("time", "desc"), fs.limit(300));
@@ -139,13 +140,16 @@
     var shown = visible();
     if (sort.value === "like") shown = shown.slice().sort(function (a, b) { return b.likes - a.likes || b.time - a.time; });
     $("rc-count").textContent = "(" + shown.length + "개)";
+    lastShown = shown;
+    drawBulk();
     if (!shown.length) {
       list.innerHTML = '<p class="empty"><span class="e">🐣</span>아직 글이 없어요. 첫 불편함을 올려 보세요!</p>';
       return;
     }
     list.innerHTML = shown.map(function (d) {
       var mine = isMine(d), f = fbs[d.id], admin = !!(me && me.admin && db);
-      return '<article class="note' + (editing === d.id ? " rc-editing" : "") + '">' +
+      return '<article class="note' + (editing === d.id ? " rc-editing" : "") + (picked[d.id] ? " rc-picked" : "") + '">' +
+        (admin ? '<input type="checkbox" class="rc-pick" data-pick="' + esc(d.id) + '" aria-label="이 글 고르기"' + (picked[d.id] ? " checked" : "") + ">" : "") +
         '<div class="rc-body" data-view="' + esc(d.id) + '" title="눌러서 크게 보기">' +
         "<h3>" + (faces[d.level] || "😣") + " " + esc(d.title) + "</h3>" +
         '<p class="meta"><span class="tag">' + esc(d.place) + "</span>" +
@@ -156,9 +160,10 @@
         (f && (mine || admin) ? fbBox(d, f, mine && !admin) : "") + "</div>" +
         '<div class="rc-acts">' +
         '<button type="button" data-like="' + esc(d.id) + '" aria-pressed="' + (liked[d.id] ? "true" : "false") + '" title="나도 불편해요!">🙋 나도 ' + (d.likes || 0) + "</button>" +
-        (admin ? "" : '<button type="button" data-explore="' + esc(d.id) + '" title="이 불편함으로 탐구 질문 만들기">🔍 탐구</button>') +
+        (admin || (mine && f && f.status === "feedback") ? "" : '<button type="button" data-explore="' + esc(d.id) + '" title="이 불편함으로 탐구 질문 만들기">🔍 탐구</button>') +
         (admin ? '<button type="button" class="rc-fbbtn" data-fb="' + esc(d.id) + '">💬 피드백</button>' : "") +
         (mine && !admin && f && f.status === "feedback" ? '<button type="button" class="rc-editbtn" data-edit="' + esc(d.id) + '" title="피드백을 읽고 고쳐서 다시 올리기">✏️ 고치기</button>' : "") +
+        '<button type="button" class="rc-open" data-open="' + esc(d.id) + '" title="펼쳐서 크게 보기" aria-label="펼쳐서 크게 보기"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>' +
         (mine || (me && me.admin) ? '<button type="button" class="rc-del" data-del="' + esc(d.id) + '" title="지우기" aria-label="지우기">🗑️</button>' : "") +
         "</div></article>";
     }).join("");
@@ -240,6 +245,55 @@
     });
   }
 
+  // ---------- 선생님: 체크해서 한 번에 통과 ----------
+  var lastShown = [];
+  function drawBulk() {
+    if (!me || !me.admin) return;
+    var ids = Object.keys(picked).filter(function (id) { return picked[id]; });
+    var vis = lastShown.map(function (d) { return d.id; });
+    var all = $("rc-all");
+    var on = vis.filter(function (id) { return picked[id]; }).length;
+    all.checked = vis.length > 0 && on === vis.length;
+    all.indeterminate = on > 0 && on < vis.length;
+    $("rc-pcount").textContent = ids.length ? ids.length + "개 골랐어요" : "통과시킬 글을 체크해 주세요";
+    $("rc-bulkok").disabled = !ids.length;
+    $("rc-unpick").hidden = !ids.length;
+  }
+  list.addEventListener("change", function (e) {
+    var c = e.target.closest("[data-pick]"); if (!c) return;
+    if (c.checked) picked[c.dataset.pick] = 1; else delete picked[c.dataset.pick];
+    c.closest(".note").classList.toggle("rc-picked", c.checked);
+    drawBulk();
+  });
+  $("rc-all").addEventListener("change", function () {
+    var on = this.checked;
+    lastShown.forEach(function (d) { if (on) picked[d.id] = 1; else delete picked[d.id]; });
+    draw();
+  });
+  $("rc-unpick").addEventListener("click", function () { picked = {}; draw(); });
+  $("rc-bulkok").addEventListener("click", function () {
+    var list2 = items.filter(function (d) { return picked[d.id]; });
+    var todo = list2.filter(function (d) { return !fbs[d.id] || fbs[d.id].status !== "approved"; });
+    var skip = list2.length - todo.length;
+    if (!todo.length) { toast("고른 글은 이미 모두 통과했어요 ✅"); picked = {}; draw(); return; }
+    var back = todo.filter(function (d) { return fbs[d.id] && fbs[d.id].status === "feedback"; }).length;
+    var msg = todo.length + "개 글을 통과시킬까요?" + (skip ? "\n(이미 통과한 " + skip + "개는 빼요)" : "") +
+      (back ? "\n\n⚠️ 이 중 " + back + "개는 고쳐 오라고 되돌려 보낸 뒤 학생이 아직 안 고친 글이에요. 같이 통과시켜요. 적어 둔 피드백 글은 그대로 남아요." : "");
+    if (!confirm(msg)) return;
+    var btn = $("rc-bulkok"); btn.disabled = true;
+    Promise.all(todo.map(function (d) {
+      var old = fbs[d.id];
+      return fs.setDoc(fs.doc(db, "discomfortFeedback", d.id), {
+        sid: d.sid, name: d.name, year: d.year || 0, title: d.title, text: old && old.text ? old.text : "", status: "approved", at: fs.serverTimestamp()
+      }).then(function () { delete picked[d.id]; return true; }, function (err) { console.warn(err); return false; });
+    })).then(function (r) {
+      var ok = r.filter(Boolean).length;
+      if (ok === r.length) picked = {};
+      btn.disabled = false; draw();
+      toast(ok === r.length ? ok + "개를 통과시켰어요! 🎉" : "😢 " + (r.length - ok) + "개는 통과시키지 못했어요. 다시 해 볼까요?");
+    });
+  });
+
   // ---------- 글 크게 보기 (카드는 모두 같은 크기라 긴 글은 여기서 다 봐요) ----------
   var viewDlg = $("rc-view");
   function openView(id) {
@@ -295,6 +349,7 @@
     if (b.dataset.del) del(b.dataset.del);
     if (b.dataset.fb) openFb(b.dataset.fb);
     if (b.dataset.edit) startEdit(b.dataset.edit);
+    if (b.dataset.open) openView(b.dataset.open);
   });
   function like(id) {
     if (liked[id]) { toast("이미 공감했어요 🙋"); return; }
