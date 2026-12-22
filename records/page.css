@@ -132,7 +132,7 @@
 .rc-vlist dd { margin: 2px 0 0; }
 .rc-vhmw { background: var(--lemon); border-radius: 10px; padding: 8px 10px; }
 /* 그 자리에서 펼치기: 펼친 카드는 한 줄을 다 쓰고, 다른 카드는 크기 그대로 */
-.rc-board .note.rc-expanded { grid-column: 1 / -1; height: auto; overflow: visible; border-color: var(--sun-deep); }
+.rc-board .note.rc-expanded { height: auto; overflow: visible; border-color: var(--sun-deep); }
 .rc-board .note.rc-expanded .rc-body { overflow: visible; }
 .rc-board .note.rc-expanded h3 { display: block; -webkit-line-clamp: none; }
 .rc-board .note.rc-expanded .meta { white-space: normal; }
@@ -142,3 +142,6 @@
 .rc-board .note.rc-expanded .rc-vlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px 16px; }
 .rc-vlist > div { min-width: 0; }
 .rc-board .note.rc-expanded { min-height: 188px; }
+/* 펼친 카드는 자리·너비 그대로 아래로만 길어져요. 같은 줄 다른 카드는 크기 그대로 */
+.rc-board .notes { align-items: start; }
+.rc-board .note.rc-expanded .rc-vlist { display: block; }
