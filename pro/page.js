@@ -109,7 +109,7 @@
     showLinked();
   }
   function table(rows, trials) {
-    window.resultsTable.sync({ rows: rows, trials: trials, gtype: store.get("gtype", "bar"), match: store.get("match", "") });
+    window.resultsTable.sync({ rows: rows, trials: trials, gtype: store.get("gtype", "bar"), match: store.get("match", ""), graphs: store.get("graphs", []) });
   }
   function showLinked(keep) {
     var any = false;
@@ -131,7 +131,7 @@
     return measured(rows) || (names(rows).length > 0 && !same(names(rows), last.conds)) ||
       Object.keys(r).some(function (k) { return text(r[k]) && r[k] !== last[k]; }) ||
       ["form:results-obs", "form:results-text"].some(function (k) { return hasContent(store.get(k, {})); }) ||
-      !!(store.get("match", "") || store.get("photo", "") || store.get("csv", null));
+      !!(store.get("match", "") || store.get("photo", "") || store.get("csv", null) || store.get("graphs", []).length > 1);
   }
   function hhmm(ms) { return new Date(ms).toLocaleString("ko-KR", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }); }
   window.withDesign = {

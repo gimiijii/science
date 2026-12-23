@@ -11,7 +11,8 @@
   var TRIAL = /^((제\s*)?\d+\s*(회|차|번|번째|회차|차시)(\s*측정)?|(측정|실험|시도|반복|trial|test|run)\s*[_#-]?\s*\d+(\s*(회|차|번))?)$/i;
   var INDEX = /^(번호|순번|순서|연번|no\.?|#|index|id)$/i;
   var SUMMARY = /^(평균|평균값|합계|총합|표준\s*편차|average|avg|mean|sum|total|sd|stdev)/i;
-  var state = null;
+  var state = null, G = window.scienceGraph;
+  function raw() { return /^(dot|fit|inverse)$/.test(state.type); } // 평균 대신 잰 값을 모두 점으로 그리는 모양
 
   // ───── 파일 읽기 ─────
   // 엑셀에서 저장한 CSV는 한글이 EUC-KR인 때가 많아서, UTF-8로 안 읽히면 EUC-KR로 읽어요.
@@ -246,7 +247,7 @@
     if (state.avg && ys.length > 1) {
       var units = ys.map(function (c) { return c.unit; });
       panels.push({ title: units[0] ? "평균 (" + units[0] + ")" : "평균", series: [series("평균", ys, COLORS[0])] });
-      if (state.type === "dot") panels[0].title = units[0] ? "잰 값 (" + units[0] + ")" : "잰 값";
+      if (raw()) panels[0].title = units[0] ? "잰 값 (" + units[0] + ")" : "잰 값";
     } else {
       // 단위가 다르면 세로축을 같이 쓸 수 없어서 그래프를 나눠요
       var size = ys.map(function (c) { return c.vals.reduce(function (m, v) { return v == null ? m : Math.max(m, Math.abs(v)); }, 0); });
@@ -288,7 +289,19 @@
   function drawPanel(host, d, p) {
     var W = Math.max(280, Math.round(host.clientWidth || 640)), H = Math.max(320, Math.min(480, Math.round(W * 0.45))), T = 26, B = 56, R = 18;
     var all = [];
-    p.series.forEach(function (s) { (state.type === "dot" ? [].concat.apply([], s.raw) : s.v).forEach(function (v) { if (v != null) all.push(v); }); });
+    p.series.forEach(function (s) { (raw() ? [].concat.apply([], s.raw) : s.v).forEach(function (v) { if (v != null) all.push(v); }); });
+    // 추세선·반비례 곡선: 점들에 가장 가까운 선. 세로 눈금에 곡선 끝도 들어가게 먼저 계산해요
+    var fits = [], notes = [];
+    if (/^(fit|inverse)$/.test(state.type)) p.series.forEach(function (s, j) {
+      if (d.x.kind === "text") return;
+      var pts = [], t0 = d.x.kind === "time" ? d.keys[0] : 0;
+      s.raw.forEach(function (a, i) { a.forEach(function (v) { pts.push([d.keys[i] - t0, v]); }); });
+      var f = pts.length && (state.type === "fit" ? G.fitLine : G.fitInverse)(pts);
+      if (!f) return;
+      var a = pts[0][0], b = pts[pts.length - 1][0];
+      fits[j] = []; for (var i = 0; i <= 60; i++) { var v = a + (b - a) * i / 60; fits[j].push([v + t0, f.f(v)]); all.push(f.f(v)); }
+      if (d.x.kind === "num") notes.push((p.series.length > 1 ? s.name + ": " : "") + f.eq + (f.far ? " (점들이 곡선에서 멀어요. 반비례가 아닐 수도 있어요)" : ""));
+    });
     if (!all.length) { host.innerHTML = '<p class="empty">그릴 숫자가 없어요</p>'; return; }
     var lo = all.reduce(function (a, b) { return Math.min(a, b); }), hi = all.reduce(function (a, b) { return Math.max(a, b); });
     if (state.type === "bar") { lo = Math.min(0, lo); hi = Math.max(0, hi); }
@@ -304,6 +317,7 @@
       if (d.cat || x0 === x1) return +(L + band * (i + 0.5)).toFixed(1);
       return +(L + 10 + (W - L - R - 20) * (d.keys[i] - x0) / (x1 - x0)).toFixed(1);
     };
+    var XV = function (v) { return +(L + 10 + (W - L - R - 20) * (v - x0) / (x1 - x0)).toFixed(1); };
     var s = "";
     yt.at.forEach(function (v, i) {
       s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#f5e08a"/>' + txt(L - 8, y(v) + 4, ylab[i], { a: "end", s: 12 });
@@ -332,15 +346,16 @@
             : "M" + left + " " + top + "v" + (h - r) + "q0 " + r + " " + r + " " + r + "h" + (w - 2 * r) + "q" + r + " 0 " + r + " " + -r + "v" + (r - h) + "z") + '"/>';
           if (n * k <= 16 && fmt(v).length * 8 <= w + 14) s += txt(left + w / 2, up ? top - 6 : top + h + 16, fmt(v), { f: INK, b: 1 });
         });
-      } else if (state.type === "dot") {
+      } else if (raw()) {
         // 점이 많아도 빠르게: 길이 0인 둥근 선 = 점
         var dots = "";
         se.raw.forEach(function (a, i) { a.forEach(function (v) { dots += "M" + X(i) + " " + y(v) + "h0"; }); });
         s += '<path d="' + dots + '" fill="none" stroke="' + se.color + '" stroke-opacity=".75" stroke-width="' + (all.length > 400 ? 5 : 9) + '" stroke-linecap="round"/>';
+        if (fits[j]) s += '<path d="M' + fits[j].map(function (q) { return XV(q[0]) + " " + y(q[1]); }).join("L") + '" fill="none" stroke="' + se.color + '" stroke-width="2.5" stroke-linecap="round"/>';
       } else {
         var pts = [];
         se.v.forEach(function (v, i) { if (v != null) pts.push([X(i), y(v), v]); });
-        s += '<path d="M' + pts.map(function (q) { return q[0] + " " + q[1]; }).join("L") + '" fill="none" stroke="' + se.color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+        s += '<path d="' + (state.type === "curve" ? G.smooth(pts) : "M" + pts.map(function (q) { return q[0] + " " + q[1]; }).join("L")) + '" fill="none" stroke="' + se.color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
         if (pts.length <= 40) pts.forEach(function (q) { s += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="5" fill="' + se.color + '" stroke="' + SURFACE + '" stroke-width="2"/>'; });
         if (k === 1 && pts.length <= 12) pts.forEach(function (q) { s += txt(q[0], q[1] - 11, fmt(q[2]), { f: INK, b: 1 }); });
       }
@@ -352,9 +367,9 @@
     var mid = T + (H - T - B) / 2;
     s += txt(16, mid, clip(p.title, 20), { t: "rotate(-90 16 " + mid + ")" });
     s += '<g class="csv-cross" visibility="hidden"><line y1="' + T + '" y2="' + (H - B) + '" stroke="' + INK + '" stroke-opacity=".45"/></g>';
-    var typeName = { bar: "막대그래프", line: "꺾은선그래프", dot: "점그래프" }[state.type];
+    var typeName = G.typeOf(state.type)[2];
     host.innerHTML = (k > 1 ? '<div class="csv-legend">' + p.series.map(function (se) { return '<span><i style="background:' + se.color + '"></i>' + esc(se.name) + "</span>"; }).join("") + "</div>" : "") +
-      '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(xname + "에 따른 " + p.series.map(function (se) { return se.name; }).join(", ") + " " + typeName) + '">' + s + '</svg><div class="csv-tip" hidden></div>';
+      '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(xname + "에 따른 " + p.series.map(function (se) { return se.name; }).join(", ") + " " + typeName) + '">' + s + '</svg><div class="csv-tip" hidden></div>' + (notes.length ? '<p class="g-note">' + esc(notes.join(" · ")) + "</p>" : "");
 
     // 손가락이나 마우스를 올리면 가장 가까운 값을 보여 줘요
     var svg = host.querySelector("svg"), tip = host.querySelector(".csv-tip"), cross = host.querySelector(".csv-cross");
@@ -364,7 +379,7 @@
       while (a < b) { var m = (a + b) >> 1; if ((X(m) + X(m + 1)) / 2 < mx) a = m + 1; else b = m; }
       cross.firstChild.setAttribute("x1", X(a)); cross.firstChild.setAttribute("x2", X(a)); cross.setAttribute("visibility", "visible");
       tip.innerHTML = "<b>" + esc(d.label[a]) + (d.x.unit ? " " + esc(d.x.unit) : "") + "</b>" + p.series.map(function (se) {
-        var raw = se.raw[a], t = !raw.length ? "없음" : state.type === "dot" ? raw.slice(0, 6).map(fmt).join(", ") + (raw.length > 6 ? " …" : "") : fmt(se.v[a]);
+        var raw = se.raw[a], t = !raw.length ? "없음" : /^(dot|fit|inverse)$/.test(state.type) ? raw.slice(0, 6).map(fmt).join(", ") + (raw.length > 6 ? " …" : "") : fmt(se.v[a]);
         return '<span><i style="background:' + se.color + '"></i>' + esc(se.name) + " <b>" + t + "</b></span>";
       }).join("");
       tip.hidden = false;
@@ -385,12 +400,16 @@
       var h = document.createElement("div"); h.className = "csv-panel"; charts.appendChild(h); drawPanel(h, d, p);
     });
     var notes = (state.notes || []).slice();
-    if (state.avg && state.ys.length > 1 && state.type !== "dot") notes.push("여러 번 잰 값 " + state.ys.length + "칸을 평균 내서 그렸어요.");
-    else if (d.repeated && state.type !== "dot") notes.push("같은 조건이 여러 번 나와서 평균으로 그렸어요. 점그래프를 고르면 잰 값이 모두 보여요.");
+    if (state.avg && state.ys.length > 1 && !raw()) notes.push("여러 번 잰 값 " + state.ys.length + "칸을 평균 내서 그렸어요.");
+    else if (d.repeated && !raw()) notes.push("같은 조건이 여러 번 나와서 평균으로 그렸어요. 점그래프를 고르면 잰 값이 모두 보여요.");
+    if (d.x.kind === "text" && /^(fit|inverse)$/.test(state.type)) notes.push("가로축이 숫자가 아니라서 " + (state.type === "fit" ? "추세선" : "반비례 곡선") + "은 못 그렸어요.");
     if (d.gone) notes.push("숫자로 읽을 수 없는 칸 " + d.gone + "개는 빼고 그렸어요.");
     if (d.panels.length > 1) notes.push("단위나 크기가 달라서 그래프를 나눠 그렸어요.");
     $("csv-notes").innerHTML = notes.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("");
     $("csv-move").hidden = !tableRows();
+    var many = d.panels.reduce(function (n, p) { return n + p.series.length; }, 0);
+    $("csv-board").hidden = d.keys.length > G.MAX_ROWS;
+    $("csv-board").textContent = "위 그래프 칸에 넣기" + (many > 1 ? " (" + many + "개)" : "");
   }
   function drawControls() {
     $("csv-name").textContent = "📄 " + state.name + " · " + state.rows.length + "줄";
@@ -544,6 +563,26 @@
     resultsTable.fill(t.rows, t.trials, unit(x.base, x.unit), state.ys.length > 1 ? "" : unit(y.base, y.unit));
     toast("② 결과 표로 옮겼어요 🧮");
     $("s2").scrollIntoView({ behavior: "smooth" });
+  });
+
+  // ───── 위 그래프 칸(5개까지)에 넣기: 선 하나가 그래프 하나. 제출과 조 보고서에도 들어가요 ─────
+  $("csv-board").addEventListener("click", function () {
+    var d = build(), list = [];
+    d.panels.forEach(function (p) {
+      p.series.forEach(function (s) {
+        var c = cols[state.ys[0]], unit = (cols.filter(function (x) { return state.ys.indexOf(x.i) >= 0 && x.base === s.name; })[0] || c).unit;
+        var rows = [];
+        d.label.forEach(function (l, i) {
+          (raw() ? s.raw[i] : [s.v[i]]).forEach(function (v) { if (v != null) rows.push([l, String(+v.toPrecision(10))]); });
+        });
+        list.push({ t: "", type: state.type, src: "own", xn: d.x.base + (d.x.unit ? "(" + d.x.unit + ")" : ""), yn: s.name + (unit ? "(" + unit + ")" : ""), rows: rows });
+      });
+    });
+    if (list.some(function (g) { return g.rows.length > G.MAX_ROWS; })) { toast("값이 " + G.MAX_ROWS + "개보다 많아서 넣을 수 없어요"); return; }
+    var n = resultsTable.addGraphs(list);
+    if (!n) { toast("그래프는 " + G.MAX + "개까지예요. 하나를 지우고 넣어 주세요"); return; }
+    toast(n < list.length ? "자리가 모자라서 " + n + "개만 넣었어요" : "그래프 칸에 넣었어요");
+    $("g-grid").scrollIntoView({ behavior: "smooth", block: "center" });
   });
 
   // 창 크기가 바뀌면 글씨 크기가 유지되게 다시 그려요

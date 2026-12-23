@@ -1,0 +1,25 @@
+/* 그래프 카드 디자인. 결과 정리·탐구 고급·조별 탐구·선생님 화면이 같이 써요 */
+/* 그래프 (graph.js): 한 화면에 5개까지 나란히 */
+.g-types { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 6px; }
+.g-grid { display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+.g-card { margin: 0; min-width: 0; }
+.g-card .chart { display: block; }
+.g-card figcaption { font-weight: 700; margin: 0 0 4px; }
+.g-card figcaption small { font-weight: 400; color: var(--muted); }
+.g-card figcaption button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; display: block; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-note { margin: 4px 0 0; font-size: .88rem; color: var(--muted); }
+.g-note:empty { display: none; }
+.g-grid.many .g-card { border: 1px solid var(--line); border-radius: 12px; padding: 8px; background: #fff; cursor: pointer; }
+.g-grid.many .g-card.on { border-color: var(--honey); box-shadow: 0 0 0 1px var(--honey); }
+.g-grid.many .chart { border: 0; }
+.g-edit { display: grid; gap: 8px 24px; margin-top: 14px; }
+.g-set { display: grid; gap: 8px; align-content: start; }
+.g-own { min-width: 0; }
+.g-own .g-scroll { max-height: 300px; overflow-y: auto; margin-bottom: 8px; }
+.g-own table.data th { position: sticky; top: 0; z-index: 1; }
+@media screen and (min-width: 700px) { .g-edit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+@media print {
+  .g-grid.many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-grid.many .g-card, .g-grid.many .g-card.on { border: 1px solid #ccc; box-shadow: none; break-inside: avoid; }
+  .g-box { break-inside: auto; }
+}

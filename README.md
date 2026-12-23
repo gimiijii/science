@@ -24,5 +24,6 @@
 - 제목·단추·꼬리표 앞에 장식 이모지를 붙이지 않아요. 하트(`--heart`)는 사이트 이름, 홈 카드, 고른 메뉴에만, 병아리는 로그인·빈 화면·칭찬에만 써요.
 - 진한 노랑(`--sun`)은 단추에만, 고른 탭·칩·표 머리는 연한 레몬색(`--lemon`)을 써요.
 - 공통 클래스: `.page-head`, `.box`, `.grid2`, `.btn`(`.ghost`, `.small`), `.chips`, `.tip`, `.notes/.note`, `.empty`, `.tabs/.tab`, `.step`(번호 동그라미), `table.data`.
+- 그래프: `results/graph.js`·`graph.css`를 결과 정리, 탐구 고급, 조별 탐구, 선생님 화면이 같이 써요. 종류는 `TYPES`에 더해요. 한 보고서에 5개까지예요.
 - 공통 JS: `store.get(키, 기본값)` / `store.set(키, 값)` (localStorage, 앞에 `science:` 붙음), `toast("메시지")`, `esc(문자열)`, `<form data-autosave="키">` 글 칸 자동 저장.
 - 색: 노랑 `--sun #ffd83a`, 레몬 `--lemon #fff4b8`, 노란 글씨 `--honey #8f6400`, 글씨 `--ink #26210f`, 선 `--line #ece6d2`. 글꼴은 제목과 본문 모두 Pretendard(무료).
