@@ -153,10 +153,11 @@
     var locked = [], card = null, bar = null, flowT;
     var COPY = page === "design" ? "g-copy" : "r-copy";
     function tipEl() { return document.getElementById(page === "design" ? "ver-tip" : "r-ver-tip") || document.querySelector("[" + TAB + "]"); }
-    function unlock() {
+    // keep: 곧바로 다시 잠글 때. 그래프 칸을 풀었다 잠그면 다시 그려져서 아래 MutationObserver가 끝없이 돌아요
+    function unlock(keep) {
       locked.forEach(function (x) { if (x[1]) x[0].readOnly = false; else x[0].disabled = false; });
       locked = [];
-      if (window.resultsTable && window.resultsTable.lock && page === "results") try { window.resultsTable.lock(false); } catch (e) {}
+      if (!keep && window.resultsTable && window.resultsTable.lock && page === "results") try { window.resultsTable.lock(false); } catch (e) {}
     }
     function lockDraft() {
       document.querySelectorAll(FIELDS + ", " + EDIT).forEach(function (el) {
@@ -179,7 +180,7 @@
     function flow() {
       if (into || !document.querySelector("[" + TAB + "]")) return;
       var v = curVer(), done = R.draftDone(sub);
-      unlock();
+      unlock(done && v === "draft");
       // 1) 초안이 통과됐으면: 초안 탭은 잠그고 안내
       if (!bar) { bar = document.createElement("div"); bar.className = "rv-lock no-print"; }
       if (done && v === "draft") {
