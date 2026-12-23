@@ -470,9 +470,9 @@
     if (d.pain) L.push("찾은 불편함: " + d.pain.title + (d.pain.why ? " (왜? " + d.pain.why + ")" : ""), "");
     L.push("1. 탐구 질문: " + v(d.question), "");
     L.push("2. 변인 정하기");
-    L.push("- 조작 변인: " + v(d.ivTerm) + " / 도구: " + v(d.ivTool) + " / 단위: " + v(d.ivUnit));
+    L.push("- 조작 변인: " + v(d.ivTerm) + " / 변인 측정 도구: " + v(d.ivTool) + " / 단위: " + v(d.ivUnit));
     L.push("  구체화1: " + v(d.iv1), "  구체화2: " + v(d.iv2), "  구체화3: " + v(d.iv3));
-    L.push("- 종속 변인: " + v(d.dvTerm) + " / 도구: " + v(d.dvTool) + " / 단위: " + v(d.dvUnit));
+    L.push("- 종속 변인: " + v(d.dvTerm) + " / 변인 측정 도구: " + v(d.dvTool) + " / 단위: " + v(d.dvUnit));
     L.push("  측정 방법: " + v(d.dvHow), "");
     L.push("3. 통제 변인: " + ([1, 2, 3, 4, 5, 6].map(function (i) { return String(d["cv" + i] || "").trim(); }).filter(Boolean).join(", ") || "-"), "");
     L.push("4. 실험 설계", "- 준비물: " + v(d.materials), "- 실험 과정:");
@@ -580,9 +580,9 @@
       st0: '<div class="ov-info"><span><b>탐구 No.</b> ' + show("no", d) + '</span><span><b>날짜</b> ' + show("date", d) + '</span><span class="grow"><b>주제</b> ' + show("topic", d) + "</span></div>",
       st1: (pain ? '<p class="ov-pain"><b>불편함</b> ' + esc(pain.title) + "</p>" : "") + (val("question") ? '<p class="ov-q">' + show("question", d, true) + "</p>" : pain ? '<p class="ov-empty">이 불편함으로 탐구 질문을 만들어 보세요 ✏️</p>' : ""),
       st2: (val("ivTerm") || val("dvTerm") || val("iv1") || val("iv2")) ?
-        '<div class="ov-var iv"><b>조작 변인</b> ' + unit("ivTerm", "ivUnit") + (val("ivTool") ? ' · 도구: ' + show("ivTool", d) : "") +
+        '<div class="ov-var iv"><b>조작 변인</b> ' + unit("ivTerm", "ivUnit") + (val("ivTool") ? ' · 변인 측정 도구: ' + show("ivTool", d) : "") +
         (val("iv1") ? '<div class="ov-sub">① ' + show("iv1", d) + "</div>" : "") + (val("iv2") ? '<div class="ov-sub">② ' + show("iv2", d) + "</div>" : "") + (val("iv3") ? '<div class="ov-sub">③ ' + show("iv3", d, true) + "</div>" : "") + "</div>" +
-        '<div class="ov-var dv"><b>종속 변인</b> ' + unit("dvTerm", "dvUnit") + (val("dvTool") ? ' · 도구: ' + show("dvTool", d) : "") +
+        '<div class="ov-var dv"><b>종속 변인</b> ' + unit("dvTerm", "dvUnit") + (val("dvTool") ? ' · 변인 측정 도구: ' + show("dvTool", d) : "") +
         (val("dvHow") ? '<div class="ov-sub">' + show("dvHow", d) + "</div>" : "") + "</div>" : "",
       st3: cvs.length ? '<ul class="ov-chips">' + cvs.map(function (k) { return "<li>" + show(k, d) + "</li>"; }).join("") + "</ul>" : "",
       st4: (val("materials") || steps.some(Boolean)) ?

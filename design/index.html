@@ -13,7 +13,7 @@
 <!-- 공통 디자인 (전체 디자인 담당) -->
 <link rel="stylesheet" href="../assets/style.css?v=19">
 <!-- 이 카테고리만의 디자인 -->
-<link rel="stylesheet" href="page.css?v=17">
+<link rel="stylesheet" href="page.css?v=18">
 </head>
 <body>
 <header class="top">
@@ -122,37 +122,48 @@
     <h2>변인 정하기</h2>
     <p class="ask">무엇을 바꾸고, 무엇을 측정할까?</p>
 
-    <div class="two">
-    <div class="vcard iv">
-      <h3>변인1. 조작 변인 <small>내가 바꾸는 것</small></h3>
-      <div class="trio">
-        <div><label for="g-ivt">과학 용어</label><input type="text" id="g-ivt" name="ivTerm" placeholder="예) 전압"></div>
-        <div><label for="g-ivo">도구</label><input type="text" id="g-ivo" name="ivTool" placeholder="예) 1.5 V 건전지"></div>
-        <div><label for="g-ivu">단위 <small>(있으면)</small></label><input type="text" id="g-ivu" name="ivUnit" placeholder="예) V"></div>
+    <!-- 학습지와 같은 표: 왼쪽 변인 이름 · 오른쪽 쓰는 칸. 휴대폰에서는 변인 이름이 위로 올라가요 -->
+    <div class="vt">
+      <div class="vt-head" aria-hidden="true"><span></span><span>과학 용어</span><span>변인 측정 도구</span><span>단위 <small>(있으면 작성)</small></span></div>
+      <div class="vt-row iv" role="group" aria-labelledby="vt-iv">
+        <h3 id="vt-iv">변인1. 조작 변인 <small>내가 바꾸는 것</small></h3>
+        <div class="vt-in">
+          <div class="vt-cells">
+            <div><input type="text" id="g-ivt" name="ivTerm" aria-label="조작 변인 과학 용어" placeholder="예) 전압"></div>
+            <div><input type="text" id="g-ivo" name="ivTool" aria-label="조작 변인 측정 도구" placeholder="예) 전압계"></div>
+            <div><input type="text" id="g-ivu" name="ivUnit" aria-label="조작 변인 단위 (있으면 작성)" placeholder="예) V"></div>
+          </div>
+          <div class="vt-q">
+            <label for="g-iv1"><b>구체화1.</b> 탐구 질문에서 '무엇을 어떻게?' 부분에 작성한 내용을 적어주세요.</label>
+            <input type="text" id="g-iv1" name="iv1">
+          </div>
+          <div class="vt-q">
+            <label for="g-iv2"><b>구체화2.</b> 조작 변인에 단위가 있다면 숫자를 어떻게 설정할지 적어주세요.
+              <span class="ex">(예: 전압을 늘린다면 0, 1, 2 V, 저항을 감소시킨다면 3, 2, 1 Ω)</span>
+              <span class="ex no-print">쉼표(,)로 나눠 쓰면 결과 기록표에 저절로 들어가요.</span></label>
+            <input type="text" id="g-iv2" name="iv2">
+          </div>
+          <div class="vt-q">
+            <label for="g-iv3"><b>구체화3.</b> 구체화1, 2에서 답한 내용을 어떤 도구(물체)를 어떻게 사용해서 구현할지 적어주세요.
+              <span class="ex">(예: 1.5 V 전지 개수를 늘려서 전압을 높인다, 가열 장치로 가열하여 온도를 높인다.)</span></label>
+            <textarea id="g-iv3" name="iv3" rows="2"></textarea>
+          </div>
+        </div>
       </div>
-      <div class="spec">
-        <label for="g-iv1">구체화1. 탐구 질문의 '무엇을 어떻게?' 부분을 적어요
-          <span class="ex">예) 전압을 늘린다</span></label>
-        <input type="text" id="g-iv1" name="iv1">
-        <label for="g-iv2">구체화2. 단위가 있다면 숫자를 어떻게 정할까요?
-          <span class="ex">예) 전압을 늘린다면 0, 1.5, 3, 4.5 V / 저항을 줄인다면 3, 2, 1 Ω<br>쉼표(,)로 나눠 쓰면 아래 결과 기록표에 저절로 들어가요.</span></label>
-        <input type="text" id="g-iv2" name="iv2">
-        <label for="g-iv3">구체화3. 어떤 도구(물체)를 어떻게 써서 바꿀까요?
-          <span class="ex">예) 1.5 V 건전지 개수를 늘려서 전압을 높인다. / 가열 장치로 가열해서 온도를 높인다.</span></label>
-        <textarea id="g-iv3" name="iv3" style="min-height:60px"></textarea>
+      <div class="vt-row dv" role="group" aria-labelledby="vt-dv">
+        <h3 id="vt-dv">변인2. 종속 변인 <small>그 결과로 달라지는 것</small></h3>
+        <div class="vt-in">
+          <div class="vt-cells">
+            <div><input type="text" id="g-dvt" name="dvTerm" aria-label="종속 변인 과학 용어" placeholder="예) 전류의 세기"></div>
+            <div><input type="text" id="g-dvo" name="dvTool" aria-label="종속 변인 측정 도구" placeholder="예) 전류계"></div>
+            <div><input type="text" id="g-dvu" name="dvUnit" aria-label="종속 변인 단위 (있으면 작성)" placeholder="예) mA"></div>
+          </div>
+          <div class="vt-q">
+            <label for="g-dvh">무엇을, 어떤 도구로, 어떤 단위로 측정할까?</label>
+            <input type="text" id="g-dvh" name="dvHow">
+          </div>
+        </div>
       </div>
-    </div>
-
-    <div>
-    <div class="vcard dv">
-      <h3>변인2. 종속 변인 <small>그 결과로 달라지는 것</small></h3>
-      <div class="trio">
-        <div><label for="g-dvt">무엇을 <small>(과학 용어)</small></label><input type="text" id="g-dvt" name="dvTerm" placeholder="예) 전류의 세기"></div>
-        <div><label for="g-dvo">어떤 도구로</label><input type="text" id="g-dvo" name="dvTool" placeholder="예) 전류계"></div>
-        <div><label for="g-dvu">어떤 단위로</label><input type="text" id="g-dvu" name="dvUnit" placeholder="예) mA"></div>
-      </div>
-      <label for="g-dvh">언제, 어떻게 잴까요?</label>
-      <input type="text" id="g-dvh" name="dvHow" placeholder="예) 스위치를 켜고 10초 뒤에 전류계 눈금을 읽는다.">
     </div>
     <details class="hint"><summary>자주 쓰는 도구와 단위</summary><div>
       길이 → 자, 줄자 (cm, mm) · 무게 → 전자저울 (g) · 시간 → 초시계 (초, 분)<br>
@@ -160,8 +171,6 @@
       밝기 → 스마트폰 조도 앱 (lx) · 개수 → 직접 세기 (개)
     </div></details>
     <div class="tip">조작 변인은 <b>딱 한 가지</b>! 종속 변인은 <b>숫자로 잴 수 있게</b> 정하면 결과 정리가 쉬워요.</div>
-    </div>
-    </div>
   </section>
 
   <!-- 3. 통제 변인 -->
@@ -262,7 +271,7 @@
 <script src="../assets/reports.js?v=15"></script>
 <script src="../assets/share.js?v=4"></script>
 <script src="../assets/diff.js?v=1"></script>
-<script src="page.js?v=18"></script>
+<script src="page.js?v=19"></script>
 <script src="../review/submit.js?v=16" data-page="design"></script>
 </body>
 </html>
