@@ -80,7 +80,7 @@
   // myStore = 혼자 쓰는 저장 공간. store = 페이지가 쓰는 저장 공간(보통은 myStore와 같아요).
   // 탐구 보고서 번호: 탐구 설계·결과 정리·탐구 고급은 "?no=번호"로 보고서를 골라 써요. (번호 고르는 상자는 assets/reports.js)
   // No.1은 처음부터 쓰던 키를 그대로 쓰고, No.2부터는 보고서 내용 키 앞에 "no2:"가 붙어요. 페이지는 평소처럼 store만 쓰면 돼요.
-  var PER_REPORT = /^(design:|results:|form:(design|results)|(rows|trials|gtype|photo|match|csv)$)/;
+  var PER_REPORT = /^(design:|results:|form:(design|results)|(rows|trials|gtype|photo|match|csv|graphs)$)/;
   function storeOf(no) {
     function key(k) { return prefix + (no > 1 && PER_REPORT.test(k) ? "no" + no + ":" : "") + k; }
     return {

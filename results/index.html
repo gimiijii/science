@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="../assets/style.css?v=19">
 <!-- 이 카테고리만의 디자인 -->
 <link rel="stylesheet" href="page.css?v=7">
+<link rel="stylesheet" href="graph.css?v=1">
 </head>
 <body>
 <header class="top">
@@ -85,17 +86,16 @@
   </div>
 </div>
 
-<!-- ③ 그래프 -->
-<div class="box">
+<!-- ③ 그래프 (page.js, graph.js) -->
+<div class="box g-box">
   <div class="box-head">
-    <h2 id="s3">③ 평균 그래프</h2>
-    <div class="chips no-print" role="radiogroup" aria-label="그래프 모양">
-      <input type="radio" name="gtype" id="g-bar" value="bar"><label for="g-bar">막대그래프</label>
-      <input type="radio" name="gtype" id="g-line" value="line"><label for="g-line">꺾은선그래프</label>
-    </div>
+    <h2 id="s3">③ 그래프</h2>
+    <button class="btn small no-print" type="button" id="g-add">그래프 추가</button>
   </div>
-  <svg class="chart" id="r-chart" viewBox="0 0 640 320" role="img" aria-label="조건별 평균 그래프"></svg>
-  <p class="tip no-print">종류를 비교할 땐 <b>막대그래프</b>, 양이 늘어날 때 어떻게 변하는지 볼 땐 <b>꺾은선그래프</b>가 좋아요.</p>
+  <div class="g-types no-print" id="g-types"></div>
+  <p class="tip no-print" id="g-tip"></p>
+  <div class="g-grid" id="g-grid"></div>
+  <div class="g-edit no-print" id="g-edit" hidden></div>
 </div>
 
 <!-- CSV 그래프 (csv.js) -->
@@ -114,13 +114,17 @@
       <div><span class="k">그래프 모양</span><div class="chips" role="radiogroup" aria-label="파일 그래프 모양">
         <input type="radio" name="csv-type" id="csv-bar" value="bar"><label for="csv-bar">막대</label>
         <input type="radio" name="csv-type" id="csv-line" value="line"><label for="csv-line">꺾은선</label>
+        <input type="radio" name="csv-type" id="csv-curve" value="curve"><label for="csv-curve">부드러운 곡선</label>
+        <input type="radio" name="csv-type" id="csv-inverse" value="inverse"><label for="csv-inverse">반비례 곡선</label>
         <input type="radio" name="csv-type" id="csv-dot" value="dot"><label for="csv-dot">점</label>
+        <input type="radio" name="csv-type" id="csv-fit" value="fit"><label for="csv-fit">점과 추세선</label>
       </div></div>
       <div><label class="k" for="csv-x">↔️ 가로축</label><select id="csv-x"></select></div>
       <div><span class="k">↕️ 세로축</span><div class="chips" id="csv-ys" role="group" aria-label="세로축에 그릴 값"></div></div>
       <div id="csv-avg-row"><span class="k">평균</span><div class="chips"><input type="checkbox" id="csv-avg"><label for="csv-avg">고른 칸을 평균 내서 그리기</label></div></div>
       <div>
         <button class="btn small" type="button" id="csv-move" hidden>② 결과 표로 옮기기</button>
+        <button class="btn ghost small" type="button" id="csv-board" hidden></button>
         <button class="btn ghost small" type="button" id="csv-flip">가로세로 바꾸기</button>
       </div>
     </div>
@@ -207,14 +211,15 @@
 <!-- ===== 여기까지 이 페이지 내용 ===== -->
 </main>
 <footer class="foot">이지쌤의 이지한 과학 · 적은 내용은 이 기기의 브라우저에 저장돼요</footer>
-<script src="../assets/common.js?v=17"></script>
-<script src="../group/sync.js?v=2"></script>
-<script src="../group/mode.js?v=4"></script>
+<script src="../assets/common.js?v=18"></script>
+<script src="../group/sync.js?v=3"></script>
+<script src="../group/mode.js?v=5"></script>
 <script src="../assets/topics.js?v=3"></script>
 <script src="../assets/reports.js?v=13"></script>
-<script src="page.js?v=10"></script>
+<script src="graph.js?v=1"></script>
+<script src="page.js?v=11"></script>
 <script src="xlsx.js?v=1"></script>
-<script src="csv.js?v=3"></script>
-<script src="../review/submit.js?v=12" data-page="results"></script>
+<script src="csv.js?v=4"></script>
+<script src="../review/submit.js?v=13" data-page="results"></script>
 </body>
 </html>

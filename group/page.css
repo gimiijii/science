@@ -108,7 +108,7 @@
 .gp-scroll table.data td:first-child input { min-width: 120px; }
 .gp-scroll td.avg { text-align: center; font-weight: 700; background: var(--bg); min-width: 70px; }
 .gp-trials { width: auto !important; }
-.gp-chart { display: block; max-width: 760px; margin: 14px auto 0; }
+#gp-graphs:not(.many) { max-width: 760px; margin: 14px auto 0; }
 .gp-print-head { display: none; }
 @media print {
   .gp-print-head { display: block; margin-bottom: 12px; }

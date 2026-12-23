@@ -6,7 +6,7 @@
 //     f: { 칸: { v: 글, u: 마지막으로 쓴 uid, t: 시각 } }, rev: 저장 횟수, at: 마지막 저장,
 //     here: { uid: { k: 지금 쓰는 칸, t } }, say: 선생님 한마디 }
 //     탐구 설계·결과 정리를 조 코드로 열어도(group/mode.js) 같은 f를 써서 이 보고서와 이어져요.
-//     칸 이름: 이 파일의 SECTIONS + 표 c{줄}_{회} · d_* (탐구 설계에만 있는 칸) · r_* (결과 정리에만 있는 칸)
+//     칸 이름: 이 파일의 SECTIONS + 표 c{줄}_{회} · d_* (탐구 설계에만 있는 칸) · r_* (결과 정리에만 있는 칸) · g0~g4 (그래프, results/graph.js의 pack)
 // 저장하고 합치는 일은 group/sync.js가 해요.
 (function () {
   var LETTERS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"; // 헷갈리는 0·O·1·I·L 은 빼요
@@ -494,8 +494,8 @@
     }
     box.innerHTML = h + '</tbody></table></div><div class="row no-print" id="gp-tctl"><button class="btn small" type="button" data-rows="1">줄 추가</button><button class="btn ghost small" type="button" data-rows="-1">마지막 줄 빼기</button>' +
       '<label for="gp-trials" style="margin:0">측정 횟수</label><select id="gp-trials" class="gp-trials">' + [1, 2, 3, 4, 5].map(function (n) { return '<option value="' + n + '"' + (n === tr ? " selected" : "") + ">" + n + "번</option>"; }).join("") + "</select>" +
-      '<select id="gp-gtype" class="gp-trials" aria-label="그래프 모양"><option value="bar">막대그래프</option><option value="line">꺾은선그래프</option></select></div>' +
-      '<svg class="chart gp-chart" id="gp-chart" viewBox="0 0 640 300" role="img"></svg>';
+      '<select id="gp-gtype" class="gp-trials" aria-label="1번 그래프 모양">' + window.scienceGraph.TYPES.map(function (t) { return '<option value="' + t[0] + '">' + t[2] + "</option>"; }).join("") + '</select><a class="btn ghost small" style="text-decoration:none" href="../results/index.html?g=' + r.code + '#s3">그래프 더 넣기·고치기</a></div>' +
+      '<div class="g-grid" id="gp-graphs"></div>';
     box.onclick = function (e) {
       var b = e.target.closest("[data-rows]"); if (!b) return;
       var n = rowsOf(r), to = Math.min(S.MAX_ROWS, Math.max(1, n + +b.dataset.rows)); if (to === n) return;
@@ -519,23 +519,15 @@
       if (avg !== null) data.push({ name: (r.val["c" + i + "_0"] || "").trim() || (i + 1) + "번", v: avg });
     }
     $("gp-xh").textContent = r.val.iv || "조건";
-    var svg = $("gp-chart"), s = ""; svg.style.display = data.length ? "" : "none"; if (!data.length) return;
-    var L = 56, W = 566, T = 30, H = 200, vals = data.map(function (d) { return d.v; });
-    var max = Math.max.apply(null, vals.concat([0])), min = Math.min.apply(null, vals.concat([0])); if (max === min) max = min + 1;
-    var y = function (v) { return T + H * (max - v) / (max - min); }, bw = W / data.length, cx = function (i) { return L + bw * (i + .5); };
-    for (var k = 0; k <= 4; k++) { var g = min + (max - min) * k / 4; s += '<line x1="' + L + '" x2="' + (L + W) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="#f0e2a6"/><text x="' + (L - 8) + '" y="' + (y(g) + 4) + '" text-anchor="end" font-size="12" fill="#7a6a2c">' + Math.round(g * 100) / 100 + "</text>"; }
-    s += '<line x1="' + L + '" x2="' + (L + W) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#a86f00" stroke-width="1.5"/>';
-    var line = r.val.gtype === "line";
-    if (line) s += '<polyline fill="none" stroke="#fab005" stroke-width="3" points="' + data.map(function (d, i) { return cx(i) + "," + y(d.v); }).join(" ") + '"/>';
-    data.forEach(function (d, i) {
-      var w = Math.min(70, bw * .6), top = Math.min(y(d.v), y(0));
-      s += line ? '<circle cx="' + cx(i) + '" cy="' + y(d.v) + '" r="5" fill="#a86f00"/>' : '<rect x="' + (cx(i) - w / 2) + '" y="' + top + '" width="' + w + '" height="' + Math.max(1, Math.abs(y(d.v) - y(0))) + '" rx="4" fill="#ffd43b"/>';
-      s += '<text x="' + cx(i) + '" y="' + (top - 9) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#3a2e05">' + d.v + "</text>";
-      s += '<text x="' + cx(i) + '" y="' + (T + H + 20) + '" text-anchor="middle" font-size="13" fill="#3a2e05">' + esc(d.name.length > 9 ? d.name.slice(0, 8) + "…" : d.name) + "</text>";
-    });
-    s += '<text x="' + (L + W / 2) + '" y="' + (T + H + 46) + '" text-anchor="middle" font-size="13" fill="#7a6a2c">' + esc(r.val.iv || "") + '</text><text x="' + (L - 40) + '" y="16" font-size="13" fill="#7a6a2c">' + esc(r.val.dv || "") + "</text>";
-    svg.innerHTML = s; svg.setAttribute("aria-label", "평균 그래프: " + data.map(function (d) { return d.name + " " + d.v; }).join(", "));
-    $("gp-gtype").value = line ? "line" : "bar";
+    var G = window.scienceGraph, graphs = [{ t: G.unpack(r.val.g0).t }];
+    for (i = 1; i < G.MAX; i++) if (r.val["g" + i]) graphs.push(G.unpack(r.val["g" + i]));
+    var all = G.list({ gtype: r.val.gtype, graphs: graphs, xn: r.val.iv, yn: r.val.dv }), many = all.length > 1;
+    all.forEach(function (g, i) { if (!i || graphs[i].src === "table") g.data = data; });
+    if (!data.length) all = all.filter(function (g) { return g.data.length; });
+    var box = $("gp-graphs"), cols = G.columns(all.length, box.clientWidth || 640), W = many ? 400 : 640;
+    box.className = "g-grid" + (many ? " many" : ""); box.style.setProperty("--cols", cols);
+    box.innerHTML = G.cards(all, W, many ? 250 : 320);
+    $("gp-gtype").value = G.typeOf(r.val.gtype)[0];
   }
   function grow(el) { if (el.tagName === "TEXTAREA") { el.style.height = "auto"; el.style.height = el.scrollHeight + 4 + "px"; } }
 

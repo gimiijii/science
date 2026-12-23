@@ -14,7 +14,7 @@
   css.rel = "stylesheet"; css.href = base + "review.css?v=8";
   document.head.appendChild(css);
   var lib = document.createElement("script");
-  lib.src = base + "common-review.js?v=7";
+  lib.src = base + "common-review.js?v=8";
   lib.onload = start;
   document.head.appendChild(lib);
 

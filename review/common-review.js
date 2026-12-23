@@ -33,6 +33,8 @@
         rows: store.get("rows", []).map(function (r) { return { v: r }; }),
         trials: store.get("trials", 3),
         match: store.get("match", ""),
+        gtype: store.get("gtype", "bar"),
+        graphs: store.get("graphs", []), // 그래프 모양과 따로 적은 값 (results/graph.js)
         photo: photoSig(store.get("photo", "")) // 사진 자체는 submissionPhotos 문서에 따로 보내고, 여기엔 바뀌었는지 알 표시만
       };
     }
@@ -85,6 +87,13 @@
     });
     return h + "</tbody></table>" + (t((d.info || {}).yname) ? "<small>잰 것: " + esc(t(d.info.yname)) + "</small>" : "");
   }
+  // 그래프: 학생 화면과 같은 results/graph.js로 다시 그려요. 이 기능 전에 낸 제출에는 그래프 정보가 없어요
+  function graphHtml(d) {
+    var G = window.scienceGraph, i = d.info || {}, rows = (d.rows || []).map(function (r) { return r && r.v ? r.v : r || []; });
+    if (!G || !d.gtype) return "";
+    var all = G.list({ rows: rows, trials: d.trials, gtype: d.gtype, graphs: d.graphs, xn: i.xname, yn: i.yname }).filter(function (g) { return g.data.length; });
+    return all.length ? '<div class="g-grid' + (all.length > 1 ? " many" : "") + '" style="--cols:' + Math.min(2, all.length) + '">' + G.cards(all, all.length > 1 ? 380 : 640, all.length > 1 ? 250 : 320) + "</div>" : "";
+  }
   var RESULTS = [
     { key: "title", label: "① 탐구 질문 · 실험한 날", go: "#r-title", show: function (d) {
       var i = d.info || {}; return lines(i.title) + (t(i.date) ? " <small>(" + esc(t(i.date)) + ")</small>" : ""); } },
@@ -92,6 +101,7 @@
     { key: "vars", label: "① 변인", go: "#r-x", show: function (d) {
       var i = d.info || {}; return row3("다르게 한 것", i.xname, "잰 것", i.yname, "같게 한 것", i.cv); } },
     { key: "table", label: "② 측정 결과 표", go: "#r-body input", show: tableHtml },
+    { key: "graph", label: "③ 그래프", go: "#g-grid", show: graphHtml },
     { key: "observe", label: "④ 숫자로 잴 수 없는 것", go: "#r-obs", show: function (d) { return lines((d.obs || {}).observe); } },
     { key: "odd", label: "④ 예상과 다르게 일어난 일", go: "#r-odd", show: function (d) { return lines((d.obs || {}).odd); } },
     { key: "photo", label: "④ 실험 사진", go: "label.photo", show: function (d) {
@@ -164,7 +174,8 @@
 
   // 두 제출본이 같은 내용인가요? 결과의 주제(설계에서 따라온 것)와 탐구 No.(저절로 바뀌는 것)는 빼고 봐요
   function same(page, a, b) {
-    function strip(j) { try { var o = JSON.parse(j); if (page === "results") delete o.topic; [o.draft, o.final].forEach(function (d) { if (d) delete d.no; }); return JSON.stringify(o); } catch (e) { return j; } }
+    var noType = page === "results" && !(/"gtype":/.test(a) && /"gtype":/.test(b)); // 예전 제출본에는 그래프 모양이 없어요
+    function strip(j) { try { var o = JSON.parse(j); if (page === "results") { delete o.topic; if (!(o.graphs || []).some(function (g, i) { return i || g.t; })) delete o.graphs; if (noType) delete o.gtype; } [o.draft, o.final].forEach(function (d) { if (d) delete d.no; }); return JSON.stringify(o); } catch (e) { return j; } }
     return strip(a) === strip(b);
   }
 

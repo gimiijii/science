@@ -8,7 +8,7 @@ window.groupSync = (function () {
   var IDLE = 2500, GAP = 8000, HERE_MS = 120000, MAX_ROWS = 20;
   var COLORS = ["#fab005", "#4dabf7", "#ff8787", "#51cf66", "#b197fc", "#ff922b", "#22b8cf", "#f783ac", "#94d82d", "#868e96"];
   // 여러 줄 칸: 동시에 고치면 글을 합쳐요. 나머지 한 줄 칸은 나중에 쓴 글이 남아요.
-  var AREA = /^(roles|question|cv|materials|steps|observe|found|conclusion|improve|r_odd|r_next|r_feeling|d_iv3|me_.+)$/;
+  var AREA = /^(roles|question|cv|materials|steps|observe|found|conclusion|improve|r_odd|r_next|r_feeling|d_iv3|me_.+|g\d)$/;
   var S = {}, fs, db, R = null;
 
   S.clean = function (c) { return String(c || "").toUpperCase().replace(/[^0-9A-Z]/g, ""); };

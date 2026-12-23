@@ -94,6 +94,13 @@
     for (var i = 0, n = S.rowsOf(room.val); i < n; i++) { a.push([]); for (var j = 0; j <= 5; j++) a[i].push(v("c" + i + "_" + j)); }
     return a;
   }
+  // 그래프(results/graph.js): 하나가 한 칸(g0~g4). g0은 1번 그래프의 제목만이에요
+  function graphs() {
+    var a = [{ t: window.scienceGraph.unpack(v("g0")).t }];
+    for (var i = 1; i < 5; i++) if (v("g" + i)) a.push(window.scienceGraph.unpack(v("g" + i)));
+    return a;
+  }
+  function setGraphs(a) { for (var i = 0; i < 5; i++) put("g" + i, window.scienceGraph.pack(a[i], i)); }
   function setTable(list) {
     if (list.length > S.MAX_ROWS) { toast("조 표는 " + S.MAX_ROWS + "줄까지 쓸 수 있어요"); list = list.slice(0, S.MAX_ROWS); }
     var old = table();
@@ -109,17 +116,19 @@
       if (k === "rows") return table();
       if (k === "trials") return S.trialsOf(room.val);
       if (k === "gtype") return v("gtype") || "bar";
+      if (k === "graphs") return graphs();
       if (k === "match") return v("r_match");
       return mem.get(k, d);
     },
     set: function (k, x) {
       if (/^records:/.test(k)) return window.myStore.set(k, x);
-      var mapped = k === "design:draft" || FORMS[k] || /^(rows|trials|gtype|match)$/.test(k);
+      var mapped = k === "design:draft" || FORMS[k] || /^(rows|trials|gtype|match|graphs)$/.test(k);
       if (!mapped) return mem.set(k, x);
       if (!room || !S.canWrite(room)) return;
       if (k === "design:draft") setDesign(x);
       else if (FORMS[k]) { var was = form(k); Object.keys(FORMS[k]).forEach(function (n) { if (x[n] != null && String(x[n]) !== was[n]) put(FORMS[k][n], String(x[n])); }); }
       else if (k === "rows") setTable(x);
+      else if (k === "graphs") setGraphs(x);
       else if (k === "trials") { if (+x !== S.trialsOf(room.val)) put("trials", String(x)); }
       else if (k === "gtype") { if (x !== (v("gtype") || "bar")) put("gtype", x); }
       else put("r_match", String(x || ""));
@@ -142,7 +151,7 @@
     '<ul class="gm-people" id="gm-people"></ul><div class="gm-links no-print"><button class="btn small" type="button" data-gsave>임시저장</button><a class="btn ghost small" href="../group/index.html?g=' + code + '">조 보고서 보기</a>' +
     '<button class="btn ghost small" type="button" id="gm-import">혼자 쓴 ' + (page === "design" ? "설계" : "결과") + " No." + soloNo + ' 불러오기</button>' +
     '<a class="btn ghost small" href="' + location.pathname + '">혼자 쓰기로 돌아가기</a></div>' +
-    (page === "results" ? '<p class="tip no-print">사진과 CSV 파일은 조원에게 보이지 않아요. CSV는 "② 결과 표로 옮기기"를 누르면 함께 볼 수 있어요.</p>' : "");
+    (page === "results" ? '<p class="tip no-print">사진과 CSV 파일은 조원에게 보이지 않아요. CSV는 "② 결과 표로 옮기기"나 "위 그래프 칸에 넣기"를 누르면 함께 볼 수 있어요.</p>' : "");
   head.insertAdjacentElement("afterend", bar);
   function $(id) { return document.getElementById(id); }
   function say(x, bad) { $("gm-save").textContent = x; $("gm-save").classList.toggle("bad", !!bad); }
@@ -159,6 +168,7 @@
     if (!el || !el.closest || el.readOnly || el.disabled) return "";
     if (el.dataset.r != null && el.dataset.c != null) return "c" + el.dataset.r + "_" + el.dataset.c;
     if (el.closest("#proc")) return "steps";
+    if (el.closest("#g-edit")) return "g" + document.querySelector("#g-grid .g-card.on").dataset.g;
     var f = el.closest("form"); if (!el.name || !f) return "";
     if (page === "design") return f.id !== "design" ? "" : SHARED[el.name] ? el.name : NAMES.indexOf(el.name) >= 0 ? "d_" + el.name : "";
     var m = FORMS["form:" + f.dataset.autosave]; return (m && m[el.name]) || "";
@@ -189,24 +199,25 @@
       else S.put(el, d[el.name] || "");
     });
     if (page === "design") paintSteps(o["design:draft"].steps);
-    else window.resultsTable.sync({ rows: table(), trials: S.trialsOf(room.val), gtype: v("gtype") || "bar", match: v("r_match") });
+    else window.resultsTable.sync({ rows: table(), trials: S.trialsOf(room.val), gtype: v("gtype") || "bar", match: v("r_match"), graphs: graphs() });
     // 페이지가 자기 요약(카드, 점검, 그래프)을 다시 그리게 해요
     Object.keys(formsOf()).forEach(function (id) { $(id).dispatchEvent(new Event("input")); });
     lock();
   }
-  var EDITORS = "[data-save], [data-gsave], #r-save, #r-save-fab, #q-make, #mat-fill, #proc-add, #to-results, #cv-pick button, #proc .x, #r-import, #r-add, #r-body .del-row, .frame, #csv-move";
+  var EDITORS = "[data-save], [data-gsave], #r-save, #r-save-fab, #q-make, #mat-fill, #proc-add, #to-results, #cv-pick button, #proc .x, #r-import, #r-add, #r-body .del-row, .frame, #csv-move, #csv-board";
   function lock() {
     var no = !S.canWrite(room);
-    document.querySelectorAll("#design input, #design textarea, #design select, form[data-autosave] input, form[data-autosave] textarea, #r-body input, #r-trials input, input[name=gtype]").forEach(function (el) {
+    document.querySelectorAll("#design input, #design textarea, #design select, form[data-autosave] input, form[data-autosave] textarea, #r-body input, #r-trials input").forEach(function (el) {
       if (/^(text|date|textarea)$/.test(el.type)) el.readOnly = no; else el.disabled = no;
     });
     document.querySelectorAll(EDITORS).forEach(function (b) { b.disabled = no; });
+    if (page === "results") window.resultsTable.lock(no);
     $("gm-import").hidden = no;
     if (no) say(S.admin ? "선생님은 읽기만 할 수 있어요." : "선생님이 쓰기를 닫았어요. 읽기만 할 수 있어요.");
   }
 
   var WHERE = { topic: "탐구 주제", date: "날짜", roles: "역할 나누기", question: "탐구 질문", iv: "조작 변인", dv: "종속 변인", cv: "통제 변인", materials: "준비물", steps: "실험 과정", observe: "관찰한 것", found: "알게 된 것", conclusion: "결론", improve: "아쉬운 점", r_hypothesis: "가설", r_odd: "예상과 다른 일", r_next: "더 궁금한 것", r_feeling: "느낀 점", r_caption: "사진 설명" };
-  function where(k) { return WHERE[k] || (/^c\d/.test(k) ? "결과 표" : /^d_iv/.test(k) ? "조작 변인" : /^d_dv/.test(k) ? "종속 변인" : /^d_cv/.test(k) ? "통제 변인" : /^d_q/.test(k) ? "질문 만들기" : /^me_/.test(k) ? "한 일과 느낀 점" : "탐구 설계"); }
+  function where(k) { return WHERE[k] || (/^c\d/.test(k) ? "결과 표" : /^g\d$/.test(k) ? "그래프" : /^d_iv/.test(k) ? "조작 변인" : /^d_dv/.test(k) ? "종속 변인" : /^d_cv/.test(k) ? "통제 변인" : /^d_q/.test(k) ? "질문 만들기" : /^me_/.test(k) ? "한 일과 느낀 점" : "탐구 설계"); }
   function people() {
     if (!room || !room.g) return;
     var g = room.g, at = {}, by = {};
@@ -246,12 +257,12 @@
       local = [my.get("design:final", null), my.get("design:draft", null)].filter(filled)[0];
       return local ? Promise.resolve(local) : cloud("design").then(function (c) { return c && [c.final, c.draft].filter(filled)[0]; });
     }
-    local = { rows: my.get("rows", []), trials: my.get("trials", 3), match: my.get("match", "") };
+    local = { rows: my.get("rows", []), trials: my.get("trials", 3), match: my.get("match", ""), graphs: my.get("graphs", []) };
     Object.keys(FORMS).forEach(function (k) { local[k] = my.get(k, {}); });
-    if (Object.keys(FORMS).some(function (k) { return filled(local[k]); }) || used(local.rows)) return Promise.resolve(local);
+    if (Object.keys(FORMS).some(function (k) { return filled(local[k]); }) || used(local.rows) || local.graphs.length > 1) return Promise.resolve(local);
     return cloud("results").then(function (c) {
       var d = c && c.data; if (!d) return null;
-      return { rows: (d.rows || []).map(function (r) { return r && r.v ? r.v : r; }), trials: d.trials || 3, match: d.match || "", "form:results": d.form_results || {}, "form:results-obs": d.form_results_obs || {}, "form:results-text": d.form_results_text || {} };
+      return { rows: (d.rows || []).map(function (r) { return r && r.v ? r.v : r; }), trials: d.trials || 3, match: d.match || "", graphs: JSON.parse(d.graphs || "[]"), "form:results": d.form_results || {}, "form:results-obs": d.form_results_obs || {}, "form:results-text": d.form_results_text || {} };
     });
   }
   function cloud(k) { return myCloud ? myCloud.load(window.reportKey(k)) : Promise.resolve(null); }
@@ -275,6 +286,7 @@
       } else {
         Object.keys(FORMS).forEach(function (k) { var x = blanks(form(k), d[k] || {}); if (x.n) { window.store.set(k, x.o); n += x.n; } });
         if (!used(table()) && used(d.rows)) { setTable(d.rows); window.store.set("trials", d.trials); n++; }
+        if (graphs().length < 2 && d.graphs.length > 1) { setGraphs(d.graphs); if (!v("gtype") && d.gtype) put("gtype", d.gtype); n++; }
         if (!v("r_match") && d.match) { put("r_match", d.match); n++; }
       }
       paint(); S.flush();

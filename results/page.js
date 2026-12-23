@@ -65,59 +65,130 @@
     var ins = body.querySelectorAll("tr:last-child input"); if (ins[0]) ins[0].focus();
   });
 
-  // ── 그래프
-  var svg = $("r-chart");
-  document.querySelectorAll("input[name=gtype]").forEach(function (r) {
-    r.checked = r.value === gtype;
-    r.addEventListener("change", function () { gtype = r.value; store.set("gtype", gtype); drawChart(); });
-  });
-  function nice(v) { return Math.round(v * 100) / 100; }
+  // ── 그래프 (5개까지. 종류와 그리는 법은 graph.js, 저장 모양도 거기 적혀 있어요)
+  var G = window.scienceGraph, grid = $("g-grid"), bar = $("g-types"), edit = $("g-edit");
+  var graphs = readGraphs(store.get("graphs", [])), pick = 0, locked = false, lastWide = 0;
+  function readGraphs(a) { a = Array.isArray(a) ? a.slice(0, G.MAX) : []; if (!a.length) a.push({ t: "" }); return a; }
+  function saveGraphs() { store.set("graphs", graphs); }
+  function allGraphs() { return G.list({ rows: rows, trials: trials, gtype: gtype, graphs: graphs, xn: info.xname.value, yn: info.yname.value }); }
+  function ownRows(g) { return (g.rows || []).some(function (r) { return r.join("").trim(); }); }
+
   function drawChart() {
-    var data = rows.map(function (r) { return { name: r[0] || "?", v: avg(r) }; }).filter(function (d) { return d.v != null; });
-    var W = 640, H = 320, L = 60, B = 52, T = 26, R = 18;
-    if (!data.length) {
-      svg.innerHTML = '<text x="320" y="150" text-anchor="middle" font-size="40">🐣</text><text x="320" y="192" text-anchor="middle" fill="#7a6a2c" font-size="18">표에 숫자를 넣으면 그래프가 나타나요</text>';
-      svg.setAttribute("aria-label", "아직 그래프가 없어요");
-      return;
+    var all = allGraphs(), n = all.length, room = grid.clientWidth || 640, cols = G.columns(n, room), W = 640, H = 320;
+    lastWide = grid.clientWidth;
+    pick = Math.min(pick, n - 1);
+    if (n > 1) { // 여러 개면 한 화면에 다 들어오게 화면 높이에 맞춰요
+      W = Math.max(240, Math.floor((room - 12 * (cols - 1)) / cols) - 18);
+      H = Math.round(cols === 1 ? W * 0.62 : Math.max(185, Math.min(W * 0.66, (window.innerHeight - 190) / Math.ceil(n / cols) - 60)));
     }
-    var vals = data.map(function (d) { return d.v; });
-    var max = Math.max.apply(null, vals.concat([0])), min = Math.min.apply(null, vals.concat([0]));
-    if (max === min) max = min + 1;
-    max += (max - min) * 0.08;
-    var y = function (v) { return T + (H - T - B) * (max - v) / (max - min); };
-    var bw = (W - L - R) / data.length;
-    var cx = function (i) { return L + i * bw + bw / 2; };
-    var s = "";
-    for (var k = 0; k <= 4; k++) {
-      var val = min + (max - min) * k / 4, yy = y(val);
-      s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="#f5e08a" stroke-dasharray="4 4"/>';
-      s += '<text x="' + (L - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="12" fill="#7a6a2c">' + nice(val) + "</text>";
+    grid.style.setProperty("--cols", cols);
+    grid.classList.toggle("many", n > 1);
+    if (grid.children.length !== n) {
+      grid.innerHTML = all.map(function (g, i) {
+        return '<figure class="g-card" data-g="' + i + '"><figcaption><button type="button"></button></figcaption><svg class="chart" role="img"></svg><p class="g-note"></p></figure>';
+      }).join("");
     }
-    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#a86f00" stroke-width="2"/>';
-    s += '<line x1="' + L + '" x2="' + L + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#a86f00" stroke-width="2"/>';
-    if (gtype === "line") {
-      var pts = data.map(function (d, i) { return cx(i) + "," + y(d.v); }).join(" ");
-      s += '<polyline points="' + pts + '" fill="none" stroke="#fab005" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';
-      data.forEach(function (d, i) {
-        s += '<circle cx="' + cx(i) + '" cy="' + y(d.v) + '" r="8" fill="#fff" stroke="#f08c00" stroke-width="3"/>';
-        s += '<text x="' + cx(i) + '" y="' + (y(d.v) - 14) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#3a2e05">' + d.v + "</text>";
-      });
-    } else {
-      data.forEach(function (d, i) {
-        var w = Math.min(bw * 0.64, 110), x = cx(i) - w / 2, top = y(Math.max(d.v, 0)), bot = y(Math.min(d.v, 0));
-        s += '<rect x="' + x + '" y="' + top + '" width="' + w + '" height="' + Math.max(bot - top, 1) + '" rx="10" fill="' + colors[i % colors.length] + '" stroke="#a86f00" stroke-opacity=".25" stroke-width="2"/>';
-        s += '<text x="' + cx(i) + '" y="' + (d.v >= 0 ? top - 7 : bot + 18) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#3a2e05">' + d.v + "</text>";
-      });
-    }
-    data.forEach(function (d, i) {
-      s += '<text x="' + cx(i) + '" y="' + (H - B + 20) + '" text-anchor="middle" font-size="14" fill="#3a2e05">' + esc(d.name.length > 10 ? d.name.slice(0, 9) + "…" : d.name) + "</text>";
+    all.forEach(function (g, i) {
+      if (i && graphs[i].src !== "table") g.empty = "아래 칸에 숫자를 넣어 보세요";
+      var d = G.draw(g, W, H), f = grid.children[i], b = f.querySelector("button"), svg = f.querySelector("svg");
+      b.textContent = (n > 1 ? i + 1 + ". " : "") + G.titleOf(g, i);
+      b.setAttribute("aria-pressed", i === pick);
+      f.querySelector("figcaption").hidden = n < 2 && !g.t;
+      f.classList.toggle("on", n > 1 && i === pick);
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.innerHTML = d.svg; svg.setAttribute("aria-label", d.label);
+      f.querySelector(".g-note").textContent = d.note;
     });
-    var mid = T + (H - T - B) / 2;
-    s += '<text x="' + ((W + L) / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="13" fill="#7a6a2c">' + esc(info.xname.value || "조건") + "</text>";
-    s += '<text x="16" y="' + mid + '" text-anchor="middle" font-size="13" fill="#7a6a2c" transform="rotate(-90 16 ' + mid + ')">' + esc(info.yname.value || "평균") + "</text>";
-    svg.innerHTML = s;
-    svg.setAttribute("aria-label", (info.xname.value || "조건") + "별 평균 " + (gtype === "line" ? "꺾은선" : "막대") + "그래프: " + data.map(function (d) { return d.name + " " + d.v; }).join(", "));
+    $("g-add").textContent = "그래프 추가 (" + n + "/" + G.MAX + ")";
+    $("g-add").disabled = locked || n >= G.MAX;
+    // 고른 그래프의 모양 단추
+    var now = all[pick].type;
+    if (!bar.children.length) {
+      bar.innerHTML = '<b id="g-which"></b><div class="chips" role="radiogroup" aria-labelledby="g-which">' + G.TYPES.map(function (t) {
+        return '<input type="radio" name="gtype" id="g-' + t[0] + '" value="' + t[0] + '"><label for="g-' + t[0] + '">' + t[1] + "</label>";
+      }).join("") + "</div>";
+    }
+    $("g-which").textContent = n > 1 ? pick + 1 + "번 그래프 모양" : "그래프 모양";
+    bar.querySelectorAll("input").forEach(function (r) { r.checked = r.value === now; r.disabled = locked; });
+    if ($("g-tip")) $("g-tip").textContent = G.typeOf(now)[3];
   }
+
+  // 고른 그래프의 제목과 값 (그래프가 두 개 이상일 때만 보여요)
+  function drawEdit() {
+    var g = graphs[pick], own = pick && g.src !== "table", off = locked ? " readonly" : "", dis = locked ? " disabled" : "";
+    edit.hidden = graphs.length < 2;
+    if (edit.hidden) { edit.innerHTML = ""; return; }
+    var field = function (k, label, ph) { return '<div><label for="g-' + k + '">' + label + '</label><input type="text" maxlength="80" id="g-' + k + '" data-gk="' + k + '" value="' + esc(g[k] || "") + '" placeholder="' + ph + '"' + off + "></div>"; };
+    var h = '<div class="g-set">' + field("t", pick + 1 + "번 그래프 제목", esc(G.titleOf(Object.assign(allGraphs()[pick], { t: "" }), pick)));
+    if (!pick) h += '<p class="tip">1번 그래프는 결과 표의 평균으로 그려요.</p>';
+    else {
+      h += '<div><span class="label">그릴 값</span><div class="chips" role="radiogroup" aria-label="그릴 값">' +
+        '<input type="radio" name="g-src" id="g-own" value="own"' + (own ? " checked" : "") + dis + '><label for="g-own">여기에 따로 적기</label>' +
+        '<input type="radio" name="g-src" id="g-table" value="table"' + (own ? "" : " checked") + dis + '><label for="g-table">결과 표의 평균</label></div></div>';
+      if (own) h += field("xn", "가로축 이름", "예) 압력(기압)") + field("yn", "세로축 이름", "예) 부피(mL)");
+      h += '<div><button type="button" class="btn ghost small" id="g-del"' + dis + ">" + (pick + 1) + "번 그래프 지우기</button></div>";
+    }
+    h += "</div>";
+    if (own) {
+      h += '<div class="g-own"><div class="g-scroll"><table class="data"><thead><tr><th scope="col">가로축 값</th><th scope="col">세로축 값</th></tr></thead><tbody>' + g.rows.map(function (r, i) {
+        return "<tr>" + [0, 1].map(function (c) {
+          return '<td><input type="text" maxlength="40"' + (c ? ' inputmode="decimal"' : "") + ' data-gr="' + i + '" data-gc="' + c + '" value="' + esc(r[c]) + '" aria-label="' + (i + 1) + "번째 줄 " + (c ? "세로축" : "가로축") + ' 값"' + (c && bad(r[1]) ? ' class="bad"' : "") + off + "></td>";
+        }).join("") + "</tr>";
+      }).join("") + '</tbody></table></div><button type="button" class="btn small" id="g-row"' + (locked || g.rows.length >= G.MAX_ROWS ? " disabled" : "") + '>줄 추가</button> <span class="tip">엑셀에서 두 칸을 복사해 붙여 넣어도 돼요.</span></div>';
+    }
+    edit.innerHTML = h;
+  }
+  function drawGraphs() { drawChart(); drawEdit(); }
+  function choose(i) { pick = i; drawGraphs(); }
+
+  bar.addEventListener("change", function (e) {
+    if (pick) { graphs[pick].type = e.target.value; saveGraphs(); } else { gtype = e.target.value; store.set("gtype", gtype); }
+    drawChart();
+  });
+  grid.addEventListener("click", function (e) { var f = e.target.closest(".g-card"); if (f && graphs.length > 1 && +f.dataset.g !== pick) choose(+f.dataset.g); });
+  $("g-add").addEventListener("click", function () {
+    if (graphs.length >= G.MAX) return;
+    var empty = []; for (var i = 0; i < 5; i++) empty.push(["", ""]);
+    graphs.push({ t: "", type: "curve", src: "own", xn: "", yn: "", rows: empty });
+    saveGraphs(); choose(graphs.length - 1); $("g-t").focus();
+  });
+  edit.addEventListener("input", function (e) {
+    var el = e.target, g = graphs[pick];
+    if (el.dataset.gk) g[el.dataset.gk] = el.value;
+    else if (el.dataset.gr) { g.rows[el.dataset.gr][el.dataset.gc] = el.value; if (el.dataset.gc === "1") el.classList.toggle("bad", bad(el.value)); }
+    else return;
+    saveGraphs(); drawChart();
+  });
+  edit.addEventListener("change", function (e) {
+    if (e.target.name !== "g-src") return;
+    graphs[pick].src = e.target.value; saveGraphs(); drawGraphs(); $("g-" + e.target.value).focus();
+  });
+  edit.addEventListener("click", function (e) {
+    var g = graphs[pick];
+    if (e.target.id === "g-row") {
+      g.rows.push(["", ""]); saveGraphs(); drawEdit();
+      edit.querySelector('[data-gr="' + (g.rows.length - 1) + '"]').focus();
+    } else if (e.target.id === "g-del") {
+      if ((ownRows(g) || g.t) && !confirm(pick + 1 + "번 그래프를 지울까요? 여기에 적은 값도 지워져요.")) return;
+      graphs.splice(pick, 1); saveGraphs(); choose(pick - 1);
+    }
+  });
+  // 엑셀에서 여러 칸을 복사해 붙여 넣기
+  edit.addEventListener("paste", function (e) {
+    var el = e.target, t = (e.clipboardData || { getData: function () { return ""; } }).getData("text/plain").replace(/[\r\n]+$/, "");
+    if (locked || !el.dataset.gr || !/[\t\n]/.test(t)) return;
+    e.preventDefault();
+    var g = graphs[pick], r0 = +el.dataset.gr, c0 = +el.dataset.gc, lines = t.split(/\r\n|\r|\n/), cut = r0 + lines.length > G.MAX_ROWS;
+    lines.slice(0, G.MAX_ROWS - r0).forEach(function (l, i) {
+      while (g.rows.length <= r0 + i) g.rows.push(["", ""]);
+      l.split("\t").slice(0, 2 - c0).forEach(function (v, j) { g.rows[r0 + i][c0 + j] = v.trim().slice(0, 40); });
+    });
+    saveGraphs(); drawGraphs();
+    if (cut) toast("값은 " + G.MAX_ROWS + "줄까지만 넣을 수 있어요");
+  });
+  // 폭이 바뀌면 글씨 크기가 유지되게 다시 그려요
+  function resized() { if (grid.clientWidth && (graphs.length > 1 || !lastWide) && grid.clientWidth !== lastWide) drawChart(); }
+  if (window.ResizeObserver) new ResizeObserver(resized).observe(grid); else window.addEventListener("resize", resized);
+
   info.addEventListener("input", function () { drawChart(); head.rows[0].cells[0].textContent = info.xname.value || "조건"; check(); });
 
   // ── CSV 그래프(csv.js)가 이 표를 채울 때 써요
@@ -127,8 +198,8 @@
       var same = rows.length === o.rows.length && trials === o.trials && body.rows.length === o.rows.length;
       var at = document.activeElement, r = at && at.dataset ? at.dataset.r : null, c = r != null ? at.dataset.c : null;
       rows = o.rows.map(fit); trials = o.trials; gtype = o.gtype; match = o.match;
+      syncGraphs(o.graphs);
       $("t" + trials).checked = true;
-      document.querySelectorAll("input[name=gtype]").forEach(function (x) { x.checked = x.value === gtype; });
       text.querySelectorAll("input[name=match]").forEach(function (x) { x.checked = x.value === match; });
       if (same) {
         body.querySelectorAll("input[data-r]").forEach(function (x) {
@@ -143,6 +214,14 @@
       }
       drawChart(); showTip(); check();
     },
+    lock: function (no) { if (locked !== no) { locked = no; drawGraphs(); } }, // 조 모드에서 읽기만 할 때
+    // csv.js: 파일로 그린 그래프를 여기에 넣어요. 넣은 개수를 돌려줘요
+    addGraphs: function (list) {
+      list = list.slice(0, G.MAX - graphs.length);
+      if (locked || !list.length) return 0;
+      graphs = graphs.concat(list); saveGraphs(); choose(graphs.length - list.length);
+      return list.length;
+    },
     used: function () { return rows.some(function (r) { return r.join("").trim(); }); },
     fill: function (list, n, xname, yname) {
       rows = list.map(fit); trials = n;
@@ -153,6 +232,25 @@
       drawTable(); drawChart(); check();
     }
   };
+
+  // 조원이 고친 그래프 넣기. 쓰고 있는 칸은 커서가 튀지 않게 그대로 둬요
+  function syncGraphs(list) {
+    if (!list) return;
+    var was = graphs, shape = function (a) { return a.length + "/" + (a[pick] ? a[pick].src + "/" + (a[pick].rows || []).length : ""); };
+    graphs = readGraphs(list);
+    if (shape(was) === shape(graphs)) {
+      edit.querySelectorAll("input[type=text]").forEach(function (x) {
+        var g = graphs[pick], v = x.dataset.gk ? g[x.dataset.gk] || "" : g.rows[x.dataset.gr][x.dataset.gc];
+        if (x.value !== v) x.value = v;
+        if (x.dataset.gc === "1") x.classList.toggle("bad", bad(v));
+      });
+      return;
+    }
+    pick = Math.min(pick, graphs.length - 1);
+    var id = document.activeElement && edit.contains(document.activeElement) ? document.activeElement : null, key = id && (id.dataset.gr ? '[data-gr="' + id.dataset.gr + '"][data-gc="' + id.dataset.gc + '"]' : id.id ? "#" + id.id : "");
+    drawEdit();
+    var el = key && edit.querySelector(key); if (el) el.focus();
+  }
 
   // ── 탐구 설계 불러오기 (최종안 우선, 없으면 초안)
   function designConds(d) {
@@ -290,7 +388,7 @@
   var cloud = null; // { fs, ref }
   function snapshot() {
     // Firestore는 배열 안의 배열을 못 담아서 줄마다 {v: [...]}로 감싸요
-    var data = { rows: rows.map(function (r) { return { v: r }; }), trials: trials, gtype: gtype, match: match, csv: JSON.stringify(store.get("csv", null)) };
+    var data = { rows: rows.map(function (r) { return { v: r }; }), trials: trials, gtype: gtype, match: match, csv: JSON.stringify(store.get("csv", null)), graphs: JSON.stringify(graphs) };
     FORMS.forEach(function (k) { data["form_" + k.replace("-", "_")] = store.get("form:" + k, {}); });
     return data;
   }
@@ -302,6 +400,7 @@
     if (data.gtype) store.set("gtype", data.gtype);
     store.set("match", data.match || "");
     if (data.csv) store.set("csv", JSON.parse(data.csv));
+    if (data.graphs) store.set("graphs", JSON.parse(data.graphs));
     location.reload();
   }
   function when(ms) {
@@ -402,5 +501,5 @@
     if (n > 0) setTimeout(function () { waitWho(n - 1); }, 300);
   })(30);
 
-  drawTable(); drawChart(); check();
+  drawTable(); drawGraphs(); check();
 })();
