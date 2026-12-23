@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../assets/style.css?v=19">
 <!-- 이 카테고리만의 디자인 -->
 <link rel="stylesheet" href="../results/page.css?v=8">
-<link rel="stylesheet" href="../results/graph.css?v=2">
+<link rel="stylesheet" href="../results/graph.css?v=3">
 <link rel="stylesheet" href="page.css?v=4">
 </head>
 <body>
@@ -129,11 +129,11 @@
 
   <div class="box g-box" id="s2">
     <div class="box-head"><h2>결과 표와 그래프</h2>
-      <button class="btn small no-print" type="button" id="g-add">그래프 추가</button></div>
+      <div class="g-btns no-print"><button class="btn ghost small" type="button" id="g-only" aria-pressed="false" hidden>그래프만 보기</button> <button class="btn small" type="button" id="g-add">그래프 추가</button></div></div>
     <div class="g-types no-print" id="g-types"></div>
-    <div class="g-grid" id="g-grid"></div>
-  <div class="g-below">
-    <div class="g-edit no-print" id="g-edit"></div>
+    <!-- 그래프마다 바로 아래에 자기 표가 있어요. 1번의 표가 ② 결과 표, 2~5번 카드는 page.js가 만들어요 -->
+  <div class="g-grid" id="g-grid">
+  <figure class="g-card" data-g="0"><figcaption><button type="button"></button></figcaption><svg class="chart" role="img"></svg><p class="g-note"></p>
     <div class="g-table" id="g-result">
       <div class="no-print trials"><span>몇 번 쟀나요?</span><div class="chips" id="r-trials" role="radiogroup" aria-label="측정 횟수"></div></div>
       <div class="table-scroll"><table class="data"><thead id="r-head"></thead><tbody id="r-body"></tbody></table></div>
@@ -141,8 +141,10 @@
         <button class="btn small" type="button" id="r-add">줄 추가</button>
       </div>
     </div>
+  </figure>
   </div>
-  </div>
+  <div class="g-edit no-print" id="g-edit"></div>
+</div>
 
 <!-- CSV 그래프 (csv.js) -->
 <div class="box no-print" id="csv-box">
@@ -240,7 +242,7 @@
 <script src="../assets/share.js?v=3"></script>
 <script src="page.js?v=7"></script>
 <script src="../results/graph.js?v=1"></script>
-<script src="../results/page.js?v=13"></script>
+<script src="../results/page.js?v=14"></script>
 <script src="../results/xlsx.js?v=1"></script>
 <script src="../results/csv.js?v=4"></script>
 <script src="../review/submit.js?v=14" data-page="design" data-into="#send-design"></script>

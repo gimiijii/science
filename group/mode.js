@@ -168,6 +168,7 @@
     if (!el || !el.closest || el.readOnly || el.disabled) return "";
     if (el.dataset.r != null && el.dataset.c != null) return "c" + el.dataset.r + "_" + el.dataset.c;
     if (el.closest("#proc")) return "steps";
+    if (el.dataset.gr) return "g" + el.closest(".g-card").dataset.g;
     if (el.closest("#g-edit")) return "g" + document.querySelector("#g-grid .g-card.on").dataset.g;
     var f = el.closest("form"); if (!el.name || !f) return "";
     if (page === "design") return f.id !== "design" ? "" : SHARED[el.name] ? el.name : NAMES.indexOf(el.name) >= 0 ? "d_" + el.name : "";
