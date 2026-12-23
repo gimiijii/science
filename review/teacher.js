@@ -27,14 +27,44 @@
     docs = []; drawList();
     var q = F.fs.query(F.fs.collection(F.db, "submissions"), F.fs.where("page", "==", p));
     unsub = F.fs.onSnapshot(q, function (snap) {
+      loadNumbers(snap.docChanges());
       docs = snap.docs.map(function (d) { var o = d.data(); o.id = d.id; o.no = R.noOf(d.id); return o; });
-      drawYears(); drawList(); checkOpen();
+      numberAll(); drawYears(); drawList(); checkOpen();
     }, function (e) {
       console.warn(e);
       $("rv-count").textContent = "불러오지 못했어요 (" + (e.code || e.message) + ")";
     });
   }
   document.querySelectorAll("[data-page]").forEach(function (b) { b.addEventListener("click", function () { setPage(b.dataset.page); }); });
+
+  // ---------- 보고서 번호 ----------
+  // 학생 화면에 보이는 번호와 똑같이 보여 줘요. 학생의 보고서 목록(users/{uid}/saves/reports)과 지정 주제로 정해요(assets/topics.js의 number).
+  var T = window.scienceTopics, lists = {};
+  function loadNumbers(changes) {
+    var ids = {};
+    changes.forEach(function (c) { var u = c.doc.data().uid; if (c.type === "modified" || (c.type === "added" && !lists[u])) ids[u] = 1; });
+    Object.keys(ids).forEach(function (u) {
+      F.fs.getDoc(F.fs.doc(F.db, "users", u, "saves", "reports")).then(function (s) { return (s.exists() && s.data().list) || []; })
+        .catch(function (e) { console.warn("보고서 번호 불러오기 실패", e); return lists[u] || []; })
+        .then(function (a) { lists[u] = a; renumber(); });
+    });
+  }
+  function numberAll() {
+    docs.forEach(function (d) {
+      if (!lists[d.uid]) { d.num = ""; return; }
+      var data = parse(d.json), topic = [data.topic, (data.final || {}).topic, (data.draft || {}).topic].map(function (x) { return String(x || "").trim(); }).filter(Boolean)[0];
+      var a = lists[d.uid].map(function (r) { return Object.assign({}, r); }), r = a.filter(function (x) { return x.no === d.no; })[0];
+      if (!r || r.gone) { a = a.filter(function (x) { return x !== r; }); r = { no: d.no }; a.push(r); } // 목록이 아직 계정에 없으면 제출한 글로 봐요
+      if (!r.title) r.title = topic || "";
+      d.num = T.number(a)[d.no];
+    });
+  }
+  function renumber() {
+    numberAll(); drawList();
+    var d = open && docs.filter(function (x) { return x.id === open.id; })[0];
+    if (d && $("rv-num")) $("rv-num").textContent = "No." + d.num;
+  }
+  document.addEventListener("topics:change", renumber);
 
   function drawYears() {
     var sel = $("rv-year"), cur = sel.value;
@@ -60,7 +90,7 @@
       if (f === "approved") return d.status === "approved";
       return true;
     }).sort(function (a, b) {
-      return (todo(b) - todo(a)) || String(a.sid).localeCompare(String(b.sid), "ko", { numeric: true }) || (a.year || 0) - (b.year || 0) || a.no - b.no;
+      return (todo(b) - todo(a)) || String(a.sid).localeCompare(String(b.sid), "ko", { numeric: true }) || (a.year || 0) - (b.year || 0) || (a.num || a.no) - (b.num || b.no);
     });
   }
   function drawList() {
@@ -70,7 +100,7 @@
     $("rv-list").innerHTML = list.map(function (d) {
       var S = R.STATUS[d.status] || R.STATUS.none;
       var label = d.status === "feedback" ? "↩️ 되돌려 보냄" + (d.seen ? " · 학생이 읽음" : "") : d.status === "approved" ? "✅ 통과" + (d.seen ? " · 학생이 읽음" : "") : S[1].replace(" · 선생님 확인 중", "");
-      return '<tr class="' + (todo(d) ? "rv-todo" : "") + '"><td>' + esc(d.sid) + "</td><td>" + esc(d.name) + "</td><td>No." + d.no + '</td><td><span class="rv-badge ' + S[0] + '">' + label + "</span></td><td>" +
+      return '<tr class="' + (todo(d) ? "rv-todo" : "") + '"><td>' + esc(d.sid) + "</td><td>" + esc(d.name) + "</td><td>" + (d.num ? "No." + d.num : "…") + '</td><td><span class="rv-badge ' + S[0] + '">' + label + "</span></td><td>" +
         esc(R.when(d.submittedAt)) + "</td><td>" + (d.count || 1) + '</td><td><button class="btn small" type="button" data-open="' + esc(d.id) + '">' + (todo(d) ? "읽고 피드백 ✍️" : "보기") + "</button></td></tr>";
     }).join("");
   }
@@ -93,7 +123,7 @@
     var fb = d.feedback || {}, ff = fb.fields || {};
     // 학생이 고쳐서 다시 냈으면 피드백 칸은 비워 두고, 지난번 피드백은 작게 보여 줘요
     var fresh = d.status === "resubmitted";
-    var h = '<div class="box"><div class="rv-detail-head"><h2>' + esc(d.sid) + " " + esc(d.name) + " · No." + d.no + "</h2>" +
+    var h = '<div class="box"><div class="rv-detail-head"><h2>' + esc(d.sid) + " " + esc(d.name) + ' · <span id="rv-num">No.' + (d.num || "…") + "</span></h2>" +
       '<span class="rv-badge ' + (R.STATUS[d.status] || R.STATUS.none)[0] + '">' + (R.STATUS[d.status] || R.STATUS.none)[1] + "</span>" +
       '<span class="rv-when">' + esc(R.when(d.submittedAt)) + " 제출 · " + (d.count || 1) + "번째</span>" +
       '<button class="btn ghost small" type="button" id="rv-close" style="margin-left:auto">✖ 목록으로</button></div>' +

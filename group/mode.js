@@ -134,11 +134,13 @@
   main.inert = true;
   S.menu(code);
   document.querySelectorAll('main a[href*="/design/index.html"], main a[href*="/results/index.html"]').forEach(function (a) { a.href = a.href.split("?")[0] + "?g=" + code; });
+  // 혼자 쓴 보고서의 보이는 번호 (assets/reports.js가 num에 적어 둬요)
+  var solo = window.myStore.get("reports", []).filter(function (r) { return r.no === window.REPORT_NO; })[0], soloNo = (solo && solo.num) || window.REPORT_NO;
   var bar = document.createElement("section");
   bar.className = "box gm-bar";
   bar.innerHTML = '<div class="gm-top"><h2 id="gm-title">우리 조를 여는 중이에요…</h2><span class="gm-save" id="gm-save" role="status"></span></div>' +
     '<ul class="gm-people" id="gm-people"></ul><div class="gm-links no-print"><button class="btn small" type="button" data-gsave>임시저장</button><a class="btn ghost small" href="../group/index.html?g=' + code + '">조 보고서 보기</a>' +
-    '<button class="btn ghost small" type="button" id="gm-import">혼자 쓴 ' + (page === "design" ? "설계" : "결과") + " No." + window.REPORT_NO + ' 불러오기</button>' +
+    '<button class="btn ghost small" type="button" id="gm-import">혼자 쓴 ' + (page === "design" ? "설계" : "결과") + " No." + soloNo + ' 불러오기</button>' +
     '<a class="btn ghost small" href="' + location.pathname + '">혼자 쓰기로 돌아가기</a></div>' +
     (page === "results" ? '<p class="tip no-print">사진과 CSV 파일은 조원에게 보이지 않아요. CSV는 "② 결과 표로 옮기기"를 누르면 함께 볼 수 있어요.</p>' : "");
   head.insertAdjacentElement("afterend", bar);
