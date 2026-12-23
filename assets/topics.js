@@ -1,5 +1,5 @@
 // 🗂️ 선생님이 정해 둔 탐구 주제 (assets/reports.js보다 먼저 불러요)
-// Firestore settings/topics { list: [{ no: 3, title: "온도와 용해도", old: ["고치기 전 이름"] }] }. 선생님은 review/ 화면에서 적어요(review/topics.js).
+// Firestore settings/topics { list: [{ no: 3, title: "온도와 용해도", old: ["고치기 전 이름"], share: 같이 쓸 내용(assets/share.js) }] }. 선생님은 review/ 화면에서 적어요(review/topics.js).
 // 주제마다 보고서 번호가 정해져 있어요. 아이들이 스스로 정한 주제는 나머지 빈 번호를 써요(assets/reports.js의 create).
 // window.scienceTopics = { list(), at(번호), of(주제 글), ready(목록을 받으면 끝나는 Promise) }, 목록이 바뀌면 "topics:change" 이벤트
 (function () {
@@ -37,5 +37,5 @@
     store.set("topics", a); use(a); fill();
     document.dispatchEvent(new Event("topics:change"));
   }).catch(function (e) { console.warn("탐구 주제 목록을 불러오지 못했어요", e); }); // 규칙을 게시하기 전이면 예전처럼 직접 적어요
-  window.scienceTopics = { list: function () { return list; }, at: at, of: of, ready: ready };
+  window.scienceTopics = { use: function (a) { store.set("topics", a); use(a); }, list: function () { return list; }, at: at, of: of, ready: ready };
 })();

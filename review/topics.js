@@ -1,9 +1,10 @@
-// 🗂️ 선생님 화면: 탐구 주제와 번호 적기. Firestore settings/topics { list: [{ no, title, old }], at }
+// 🗂️ 선생님 화면: 탐구 주제와 번호 적기. Firestore settings/topics { list: [{ no, title, old, share }], at }
 // 아이들 화면은 assets/topics.js와 assets/reports.js가, 드라이브의 주제별 폴더는 선생님 앱스크립트가 이 목록을 써요.
 (function () {
   var R = window.scienceReview, MAX = window.REPORT_MAX, LONG = 60;
   var $ = function (id) { return document.getElementById(id); };
   var F = null, ref = null, saved = [];
+  var direct = location.hash === "#tp-box"; // 탐구 설계의 "같이 쓸 내용"에서 왔을 때 (teacher.js가 주소를 바꾸기 전에 봐요)
   function msg(t, bad) { $("tp-msg").textContent = t || ""; $("tp-msg").className = "rs-msg" + (bad ? " bad" : ""); }
   function failed(e, what) {
     console.warn(e);
@@ -37,6 +38,7 @@
       saved = s.exists() ? s.data().list || [] : [];
       draw();
       $("tp-add").disabled = $("tp-save").disabled = false; // 불러온 뒤에만 열어요. 못 불러왔을 때 빈 목록으로 덮어쓰지 않게요
+      if (direct) { $("tp-box").open = true; $("tp-box").scrollIntoView(); }
       msg(saved.length ? "지금 주제 " + saved.length + "개예요." : "아직 적은 주제가 없어요.");
     });
   }).catch(function (e) { failed(e, "불러올"); });
@@ -69,7 +71,17 @@
     });
     if (renamed.length && !confirm("주제 이름을 고칠까요?\n" + renamed.join("\n") + "\n\n이미 시작한 아이들의 보고서도 새 이름으로 모여요. 아예 다른 주제라면 취소하고 새 번호로 추가해 주세요.")) return;
     $("tp-save").disabled = true;
-    F.fs.setDoc(ref, { list: list, at: F.fs.serverTimestamp() }).then(function () {
+    // 아이들과 같이 쓸 내용(share, assets/share.js)은 새로 읽어서 그대로 이어 줘요
+    F.fs.runTransaction(F.db, function (tx) {
+      return tx.get(ref).then(function (s) {
+        var now = s.exists() ? s.data().list || [] : [];
+        list.forEach(function (t) {
+          var was = now.filter(function (o) { return o.no === t.no; })[0];
+          if (was && was.share) t.share = was.share; else delete t.share;
+        });
+        tx.set(ref, { list: list, at: F.fs.serverTimestamp() });
+      });
+    }).then(function () {
       saved = list; draw();
       msg("저장했어요. 지금 주제 " + list.length + "개예요. 아이들 화면은 새로고침하면 바뀌어요.");
       toast("주제를 저장했어요 🐥");
