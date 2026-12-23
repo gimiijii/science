@@ -17,13 +17,13 @@
   var brand = document.querySelector(".brand");
   if (brand) brand.href = base + "index.html";
   var nav = document.querySelector(".menu");
-  // 선생님(관리자)에게만 보이는 메뉴. 선생님인지는 로그인한 뒤 Firestore admins로 확인하고, 다음부터 바로 보이게 이 기기에 적어 둬요.
+  // 선생님(관리자)에게만 맨 위에 보이는 메뉴. 선생님인지는 로그인한 뒤 Firestore admins로 확인하고, 다음부터 바로 보이게 이 기기에 적어 둬요.
   // 메뉴만 숨기는 게 아니라, 화면과 자료도 관리자 확인과 보안 규칙으로 막혀 있어요.
-  var TEACHER = ["review/index.html", "제출 모아 보기"];
+  var TEACHER = ["review/index.html", "관리"];
   function isTeacher() { var w = who(); return !!w && !!w.uid && localStorage.getItem("science:admin") === w.uid; }
   function drawMenu() {
     if (!nav) return;
-    nav.innerHTML = (isTeacher() ? pages.concat([null, TEACHER]) : pages).map(function (p) {
+    nav.innerHTML = (isTeacher() ? [TEACHER].concat(pages) : pages).map(function (p) {
       if (!p) return "<hr>";
       var url = base + p[0];
       var cur = here === url.replace(/index\.html$/, "");
