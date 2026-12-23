@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../assets/style.css?v=19">
 <!-- 이 카테고리만의 디자인 -->
 <link rel="stylesheet" href="page.css?v=7">
-<link rel="stylesheet" href="graph.css?v=1">
+<link rel="stylesheet" href="graph.css?v=2">
 </head>
 <body>
 <header class="top">
@@ -36,8 +36,7 @@
 
 <ol class="res-steps no-print" aria-label="정리 순서">
   <li><a href="#s1">① 탐구 정보</a></li>
-  <li><a href="#s2">② 결과 표</a></li>
-  <li><a href="#s3">③ 그래프</a></li>
+  <li><a href="#s2">②·③ 결과 표와 그래프</a></li>
   <li><a href="#s4">④ 관찰 기록</a></li>
   <li><a href="#s5">⑤ 결과 해석</a></li>
   <li><a href="#s6">⑥ 스스로 점검</a></li>
@@ -64,38 +63,27 @@
   </div>
 </form>
 
-<!-- ② 결과 표 -->
-<div class="box">
+<!-- ② 결과 표 ③ 그래프: 위에 그래프, 바로 아래에 고른 그래프의 표 (page.js, graph.js) -->
+<div class="box g-box" id="s2">
   <div class="box-head">
-    <h2 id="s2">② 측정 결과 표</h2>
-    <div class="no-print trials">
-      <span>몇 번 쟀나요?</span>
-      <div class="chips" id="r-trials" role="radiogroup" aria-label="측정 횟수"></div>
-    </div>
-  </div>
-  <div class="table-scroll">
-    <table class="data">
-      <thead id="r-head"></thead>
-      <tbody id="r-body"></tbody>
-    </table>
-  </div>
-  <div class="row no-print">
-    <button class="btn small" type="button" id="r-add">줄 추가</button>
-    <a class="btn ghost small" href="#csv" style="text-decoration:none">엑셀·CSV 파일이 있어요</a>
-    <span class="tip">같은 실험을 여러 번 하면 더 믿을 수 있어요. 평균은 저절로 계산돼요.</span>
-  </div>
-</div>
-
-<!-- ③ 그래프 (page.js, graph.js) -->
-<div class="box g-box">
-  <div class="box-head">
-    <h2 id="s3">③ 그래프</h2>
+    <h2 id="s3">②·③ 결과 표와 그래프</h2>
     <button class="btn small no-print" type="button" id="g-add">그래프 추가</button>
   </div>
   <div class="g-types no-print" id="g-types"></div>
   <p class="tip no-print" id="g-tip"></p>
   <div class="g-grid" id="g-grid"></div>
-  <div class="g-edit no-print" id="g-edit" hidden></div>
+  <div class="g-below">
+    <div class="g-edit no-print" id="g-edit"></div>
+    <div class="g-table" id="g-result">
+      <div class="no-print trials"><span>몇 번 쟀나요?</span><div class="chips" id="r-trials" role="radiogroup" aria-label="측정 횟수"></div></div>
+      <div class="table-scroll"><table class="data"><thead id="r-head"></thead><tbody id="r-body"></tbody></table></div>
+      <div class="row no-print">
+        <button class="btn small" type="button" id="r-add">줄 추가</button>
+        <a class="btn ghost small" href="#csv" style="text-decoration:none">엑셀·CSV 파일이 있어요</a>
+        <span class="tip">평균은 저절로 계산돼서 위 그래프에 그려져요.</span>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- CSV 그래프 (csv.js) -->
@@ -217,7 +205,7 @@
 <script src="../assets/topics.js?v=3"></script>
 <script src="../assets/reports.js?v=13"></script>
 <script src="graph.js?v=1"></script>
-<script src="page.js?v=11"></script>
+<script src="page.js?v=12"></script>
 <script src="xlsx.js?v=1"></script>
 <script src="csv.js?v=4"></script>
 <script src="../review/submit.js?v=13" data-page="results"></script>
