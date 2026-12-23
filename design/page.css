@@ -42,34 +42,36 @@
 .vcard h3 { margin: 0; font-size: 1.15rem; }
 .vcard h3 small { font-family: var(--body); font-weight: 400; font-size: .85rem; color: var(--muted); }
 /* 2단계 변인 정하기: 학습지와 같은 표 하나. 칸은 표의 줄로만 나누고 입력 칸에는 테두리를 두지 않아요 */
-.vt { border: 1px solid #cfc6a6; border-radius: var(--round); overflow: hidden; background: #fff; }
+#st2 > .hint, #st2 > .tip { max-width: 760px; }
+.vt { max-width: 760px; font-size: .95rem; line-height: 1.5; border: 1px solid #cfc6a6; border-radius: var(--round); overflow: hidden; background: #fff; }
 .vt-head, .vt-cells { display: grid; grid-template-columns: 1.3fr 1fr .8fr; }
 .vt-head > * + *, .vt-cells > * + * { border-left: 1px solid var(--line); }
 .vt-head { background: var(--lemon); font-weight: 700; text-align: center; word-break: keep-all; }
-.vt-head span { padding: 9px 6px; }
+.vt-head span { padding: 5px 6px; }
 .vt-head span:first-child { display: none; }
 .vt-head span:nth-child(2) { border-left: 0; }
 .vt-head small { font-weight: 400; color: var(--muted); }
 .vt-row { border-top: 1px solid var(--line); }
 .vt-row.dv { border-top: 2px solid var(--ink); }
-.vt-row h3 { margin: 0; padding: 10px 14px; background: var(--bg); font-size: 1.05rem; border-bottom: 1px solid var(--line); word-break: keep-all; }
+.vt-row h3 { margin: 0; padding: 6px 12px; background: var(--bg); font-size: 1rem; line-height: 1.45; border-bottom: 1px solid var(--line); word-break: keep-all; }
 .vt-row h3 small { font-weight: 400; font-size: .85rem; color: var(--muted); }
-.vt-cells > div { min-width: 0; padding: 4px; }
+.vt-cells > div { min-width: 0; padding: 2px; }
 #design .vt input, #design .vt textarea { border: 1px solid transparent; border-radius: 8px; background: transparent; }
-#design .vt-cells input { text-align: center; padding: 9px 4px; font-weight: 600; }
+#design .vt-cells input { text-align: center; padding: 4px; font-weight: 600; }
 #design .vt-cells input::placeholder { font-weight: 400; }
-.vt-q { border-top: 1px solid var(--line); padding: 10px 14px 14px; }
-.vt-q label { margin: 0 0 2px; font-weight: 400; word-break: keep-all; }
-#design .vt-q input, #design .vt-q textarea { border-bottom-color: #b9b196; border-radius: 0; padding: 6px 4px; }
-#design .vt-q textarea { display: block; min-height: 64px; }
+.vt-q { border-top: 1px solid var(--line); padding: 6px 12px 8px; }
+.vt-q label { margin: 0; font-weight: 400; word-break: keep-all; }
+#design .vt-q input, #design .vt-q textarea { border-bottom-color: #b9b196; border-radius: 0; padding: 2px 4px; }
+#design .vt-q textarea { display: block; min-height: 0; resize: none; field-sizing: content; } /* 한 줄로 시작해서 길게 쓰면 저절로 늘어나요 */
+@supports not (field-sizing: content) { #design .vt-q textarea { min-height: 52px; resize: vertical; } }
 #design .vt input:focus, #design .vt textarea:focus { background: var(--bg); border-color: var(--sun-deep); }
 #design .vt .changed { border-color: #ffa8a8; background: #fff5f5; }
 @media screen and (min-width: 700px) {
-  .vt-head { grid-template-columns: 170px 1.3fr 1fr .8fr; }
+  .vt-head { grid-template-columns: 152px 1.3fr 1fr .8fr; }
   .vt-head span:first-child { display: block; }
   .vt-head span:nth-child(2) { border-left: 1px solid var(--line); }
-  .vt-row { display: grid; grid-template-columns: 170px minmax(0, 1fr); }
-  .vt-row h3 { display: flex; flex-direction: column; justify-content: center; border-bottom: 0; border-right: 1px solid var(--line); }
+  .vt-row { display: grid; grid-template-columns: 152px minmax(0, 1fr); }
+  .vt-row h3 { padding: 6px 10px; white-space: nowrap; display: flex; flex-direction: column; justify-content: center; border-bottom: 0; border-right: 1px solid var(--line); }
   .vt-head > *, .vt-in { min-width: 0; }
 }
 .ex { display: block; font-weight: 400; font-size: .85rem; color: var(--muted); }
