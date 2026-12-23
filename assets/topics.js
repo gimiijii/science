@@ -43,14 +43,12 @@
   function fill() {
     var inp = document.querySelector("#design [name=topic]"); if (!inp) return;
     var no = document.querySelector("#design [name=no]");
-    var before = inp.value + (no ? no.value : "");
     if (no) { no.value = label(); no.readOnly = true; }
     // 자유 주제를 적다가 우연히 선생님 주제와 같아졌을 때는 잠그지 않아요
     var t = at(label()), blank = !text(inp.value), mine = !!t && (blank || (of(inp.value) === t && (here().kind === "topic" || window.REPORT_NO === t.no)));
     if (mine) inp.value = t.title;
     inp.readOnly = mine;
     inp.title = mine ? "선생님이 정한 주제예요" : "";
-    if (window.renderOverview && before !== inp.value + (no ? no.value : "")) window.renderOverview(); // 탐구 설계의 한눈에 보기도 새 번호와 주제로
   }
   document.addEventListener("topic:fill", fill); // 페이지가 칸을 다시 채웠을 때 (design/page.js, pro/page.js)
 
