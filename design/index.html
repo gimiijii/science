@@ -13,7 +13,7 @@
 <!-- 공통 디자인 (전체 디자인 담당) -->
 <link rel="stylesheet" href="../assets/style.css?v=19">
 <!-- 이 카테고리만의 디자인 -->
-<link rel="stylesheet" href="page.css?v=18">
+<link rel="stylesheet" href="page.css?v=19">
 </head>
 <body>
 <header class="top">
@@ -62,9 +62,10 @@
   <section class="box step" id="st1">
     <h2>탐구 질문 만들기</h2>
     <p class="ask">빈칸을 채우면 탐구 질문이 저절로 만들어져요.</p>
-    <!-- 왼쪽 이름 · 오른쪽 쓰는 칸, 줄로만 나눠요. 네 군데를 다 채우면 page.js의 autoQuestion이 질문을 적어요 -->
+    <!-- 조작 변인과 종속 변인은 한 줄에 한 문장처럼 이어 읽어요 (좁은 화면에서는 두 줄). 네 군데를 다 채우면 page.js의 autoQuestion이 질문을 적어요 -->
     <div class="qrows">
-      <div class="qrow no-print">
+      <div class="qpair no-print">
+      <div class="qhalf">
         <label for="q-thing">조작 변인 <small>내가 바꾸는 것</small></label>
         <div class="qline">
           <span class="qword"><input type="text" id="q-thing" name="qThing" placeholder="예) 전압"><span id="q-j1">을/를</span></span>
@@ -74,7 +75,7 @@
           </div>
         </div>
       </div>
-      <div class="qrow no-print">
+      <div class="qhalf">
         <label for="q-result">종속 변인 <small>그 결과로 달라지는 것</small></label>
         <div class="qline">
           <span class="qword"><input type="text" id="q-result" name="qResult" placeholder="예) 전류의 세기"><span id="q-j2">은/는</span></span>
@@ -83,6 +84,7 @@
             <input type="radio" name="qRes" id="q-r2" value="줄어들까?"><label for="q-r2">줄어들까?</label>
           </div>
         </div>
+      </div>
       </div>
       <div class="qrow">
         <label for="g-q">탐구 질문 <small class="no-print">고쳐 써도 돼요</small></label>

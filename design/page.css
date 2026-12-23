@@ -12,29 +12,31 @@
 .grid5 .wide { grid-column: span 2; }
 @media (max-width: 640px) { .grid5 { grid-template-columns: 1fr; } .grid5 .wide { grid-column: auto; } }
 /* 1단계 탐구 질문 만들기: 상자 없이 줄로만 나누고, 문장을 읽듯이 채워요 */
-.qrow { display: grid; gap: 4px 16px; padding: 10px 0; border-top: 1px solid var(--line); }
-.qrow:first-child { border-top: 0; padding-top: 0; }
-.qrow > label { margin: 0; }
-.qline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.qword { display: flex; align-items: baseline; gap: 6px; flex: 1 1 220px; max-width: 300px; min-width: 0; font-size: 1.05rem; }
+.qpair { display: flex; flex-wrap: wrap; gap: 14px 24px; padding-bottom: 14px; }
+.qhalf { flex: 1 1 290px; max-width: 440px; min-width: 0; }
+.qhalf + .qhalf { flex-basis: 350px; max-width: 500px; }
+.qrow { padding: 12px 0 6px; border-top: 1px solid var(--line); }
+.qrow > label, .qhalf > label { margin: 0 0 4px; }
+.qline { display: flex; align-items: center; gap: 8px; }
+.qword { display: flex; align-items: baseline; gap: 6px; flex: 1; min-width: 0; font-size: 1.05rem; }
 .qword input[type=text] { flex: 1; min-width: 0; padding: 3px 4px; border: 0; border-bottom: 2px solid var(--line); border-radius: 0; background: none; font-weight: 600; }
 .qword input[type=text]::placeholder { font-weight: 400; }
 .qword input[type=text]:focus { border-color: var(--sun-deep); }
-.qword span { flex: none; min-width: 2.6em; }
-.qpick { position: relative; display: flex; flex: 0 0 196px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+.qword span { flex: none; }
+@media (max-width: 640px) { .qline { flex-wrap: wrap; } .qword { flex-basis: 100%; } } /* 휴대폰: 낱말 칸을 넓게, 고르기는 그 아래 */
+.qpick { position: relative; display: flex; flex: none; font-size: .95rem; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
 .qpick input { position: absolute; opacity: 0; }
-.qpick label { flex: 1; margin: 0; padding: 5px 4px; text-align: center; white-space: nowrap; font-weight: 500; cursor: pointer; }
+.qpick label { flex: 1; margin: 0; padding: 5px 9px; text-align: center; white-space: nowrap; font-weight: 500; cursor: pointer; }
 .qpick label + input + label { border-left: 1px solid var(--line); }
 .qpick label:hover { background: var(--bg); }
 .qpick input:checked + label { background: var(--sun); font-weight: 700; }
 .qpick input:focus-visible + label { box-shadow: inset 0 0 0 2px var(--honey); }
-#design #g-q { display: block; width: 100%; max-width: 508px; min-height: 0; padding: 7px 12px; font-size: 1.05rem; font-weight: 600; line-height: 1.6; field-sizing: content; } /* 위 줄과 오른쪽 끝을 맞추고, 길게 쓰면 저절로 늘어나요 */
+#design #g-q { display: block; width: 100%; max-width: 508px; min-height: 0; padding: 7px 12px; font-size: 1.05rem; font-weight: 600; line-height: 1.6; field-sizing: content; } /* 길게 쓰면 저절로 늘어나요 */
 @supports not (field-sizing: content) { #design #g-q { min-height: 72px; } } /* 저절로 늘어나지 않는 브라우저는 두 줄 */
 #g-q::placeholder { font-weight: 400; }
 .q-tip { margin: 6px 0 0; font-size: .92rem; color: var(--muted); }
 .q-tip:empty { display: none; }
 #q-make { margin-top: 8px; }
-@media screen and (min-width: 700px) { .qrow { grid-template-columns: 150px minmax(0, 1fr); align-items: center; } .qrow > label { line-height: 1.45; } .qrow > label small { display: block; } .qrow:last-child { align-items: start; } }
 .vcard { margin-top: 12px; }
 .vcard h3 { padding-bottom: 6px; border-bottom: 1px solid var(--sun); }
 .vcard h3 { margin: 0; font-size: 1.15rem; }
