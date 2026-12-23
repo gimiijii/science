@@ -81,6 +81,7 @@
       });
     }).then(function () {
       saved = list; draw();
+      window.scienceTopics.use(list); document.dispatchEvent(new Event("topics:change")); // 제출 보기의 번호도 바로 바꿔요
       msg("저장했어요. 지금 주제 " + list.length + "개예요. 아이들 화면은 새로고침하면 바뀌어요.");
       toast("주제를 저장했어요 🐥");
     }, function (x) { failed(x, "저장할"); }).then(function () { $("tp-save").disabled = false; });

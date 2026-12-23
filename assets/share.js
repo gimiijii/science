@@ -3,7 +3,7 @@
 // 저장: settings/topics의 그 주제에 share: { 칸 묶음: { 칸 이름: 값 } }. 아이 쪽 기록: store "design:given" (받은 내용)
 // 아이가 쓴 글은 절대 바꾸지 않아요. 비어 있는 칸, 또는 받은 그대로인 칸만 채우거나 새 내용으로 바꿔요.
 (function () {
-  var T = window.scienceTopics, NO = window.REPORT_NO;
+  var T = window.scienceTopics;
   if (window.GROUP_CODE || !T || !document.getElementById("design")) return;
   var CELLS = [
     { k: "question", name: "탐구 질문", f: ["question"] },
@@ -26,7 +26,7 @@
   function written(d) { return CELLS.some(function (c) { return !blank(pick(d, c.f)); }); }
   function topicHere() { // 이 보고서가 선생님 주제인가요? 주제 칸이 비어 있으면 번호로 봐요
     var title = text(get("final").topic) || text(get("draft").topic);
-    return title ? T.of(title) : T.at(NO);
+    return title ? T.of(title) : T.at(T.label());
   }
   function put(el) { // 보고서 내용 바로 위에 보여 줘요
     var at = document.getElementById("overview") || document.querySelector(".pro-cols");
@@ -47,7 +47,7 @@
     });
     if (changed) {
       if (!text(d.topic)) d.topic = t.title;
-      if (!text(d.no)) d.no = String(NO);
+      if (!text(d.no)) d.no = String(T.label());
       store.set("design:" + v, d); store.set("design:given", given);
       document.dispatchEvent(new Event("design:refill"));
     }

@@ -40,8 +40,8 @@
 
   // ---------- 칸 목록: key = 피드백 이름, show = 선생님이 보는 글, go = 학생 화면에서 그 칸 ----------
   var DESIGN = [
-    { key: "topic", label: "탐구 No. · 날짜 · 주제", go: "#design [name=topic]", show: function (d) {
-      return [t(d.no) && "No. " + esc(t(d.no)), t(d.date) && esc(t(d.date)), t(d.topic) && "<b>" + esc(t(d.topic)) + "</b>"].filter(Boolean).join(" · "); } },
+    { key: "topic", label: "날짜 · 주제", go: "#design [name=topic]", show: function (d) {
+      return [t(d.date) && esc(t(d.date)), t(d.topic) && "<b>" + esc(t(d.topic)) + "</b>"].filter(Boolean).join(" · "); } },
     { key: "question", label: "1. 탐구 질문", go: "#design [name=question]", show: function (d) { return lines(d.question); } },
     { key: "iv", label: "2. 조작 변인", go: "#design [name=ivTerm]", show: function (d) {
       return row3("과학 용어", d.ivTerm, "도구", d.ivTool, "단위", d.ivUnit); } },
@@ -123,7 +123,7 @@
     return RESULTS.map(function (f) { return { fkey: f.key, label: f.label, html: f.show(data), go: f.go }; });
   }
   function hasContent(page, data) {
-    return sections(page, data).some(function (s) { return String(s.html).replace(/<[^>]*>/g, "").trim().replace(/^No\. \d+$/, ""); }); // 번호만 있으면 빈 보고서예요
+    return sections(page, data).some(function (s) { return String(s.html).replace(/<[^>]*>/g, "").trim(); });
   }
 
   var STATUS = {
@@ -162,10 +162,9 @@
     return readyP;
   }
 
-  // 두 제출본이 같은 내용인가요? 결과의 주제는 설계에서 따라온 것이라 빼고 봐요
+  // 두 제출본이 같은 내용인가요? 결과의 주제(설계에서 따라온 것)와 탐구 No.(저절로 바뀌는 것)는 빼고 봐요
   function same(page, a, b) {
-    if (page !== "results") return a === b;
-    function strip(j) { try { var o = JSON.parse(j); delete o.topic; return JSON.stringify(o); } catch (e) { return j; } }
+    function strip(j) { try { var o = JSON.parse(j); if (page === "results") delete o.topic; [o.draft, o.final].forEach(function (d) { if (d) delete d.no; }); return JSON.stringify(o); } catch (e) { return j; } }
     return strip(a) === strip(b);
   }
 

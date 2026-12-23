@@ -14,18 +14,19 @@
   css.rel = "stylesheet"; css.href = base + "review.css?v=8";
   document.head.appendChild(css);
   var lib = document.createElement("script");
-  lib.src = base + "common-review.js?v=6";
+  lib.src = base + "common-review.js?v=7";
   lib.onload = start;
   document.head.appendChild(lib);
 
   function start() {
-    var R = window.scienceReview, NO = window.REPORT_NO || 1;
+    var R = window.scienceReview, NO = window.REPORT_NO || 1; // 저장 자리. 화면에는 shown()을 보여 줘요
+    function shown() { return window.scienceTopics ? window.scienceTopics.label() : NO; }
     var box = document.createElement("section");
     box.className = "box rv-box no-print";
     box.id = into ? "rv-box-" + page : "rv-box";
     box.setAttribute("aria-live", "polite");
     box.innerHTML =
-      '<div class="rv-head"><h2>' + (into ? (page === "design" ? "설계 제출" : "결과 제출") : '선생님께 제출하기 <small>No.' + NO + '</small>') + '</h2><span class="rv-badge rv-st-none" data-rv="rv-badge">불러오는 중…</span></div>' +
+      '<div class="rv-head"><h2>' + (into ? (page === "design" ? "설계 제출" : "결과 제출") : '선생님께 제출하기 <small data-rv="rv-no">No.' + shown() + '</small>') + '</h2><span class="rv-badge rv-st-none" data-rv="rv-badge">불러오는 중…</span></div>' +
       '<p class="rv-msg" data-rv="rv-msg">다 쓰면 선생님께 제출해요. 제출한 뒤에도 내 글은 그대로 있어서 계속 고칠 수 있어요.</p>' +
       '<div class="rv-fb" data-rv="rv-fb" hidden></div>' +
       '<div class="rv-actions"><button class="btn" type="button" data-rv="rv-send" disabled>선생님께 제출하기</button>' +
@@ -145,7 +146,7 @@
       if (sub && R.same(page, sub.json, json)) { toast("지난번 제출한 내용과 똑같아요. 고친 다음 다시 제출해 주세요"); return; }
       if (json.length > 150000) { toast("내용이 너무 길어서 제출할 수 없어요. 선생님께 말해 주세요"); return; }
       var what = page === "design" ? "초안과 최종안을 모두" : "지금 내용을";
-      if (!confirm("No." + NO + " 보고서예요. " + (sub ? "고친 내용으로 다시 제출할까요?" : "선생님께 제출할까요?") + "\n" + what + " 보내요. 제출한 뒤에도 내 글은 그대로 있어서 계속 고칠 수 있어요.")) return;
+      if (!confirm("No." + shown() + " 보고서예요. " + (sub ? "고친 내용으로 다시 제출할까요?" : "선생님께 제출할까요?") + "\n" + what + " 보내요. 제출한 뒤에도 내 글은 그대로 있어서 계속 고칠 수 있어요.")) return;
       var photo = page === "results" ? String(store.get("photo", "") || "") : "";
       if (photo.length > 900000) { toast("사진이 너무 커요. 사진을 빼거나 다른 사진으로 바꿔 주세요"); return; }
       var btn = $("rv-send"); btn.disabled = true;
@@ -182,6 +183,7 @@
         toast(/permission/i.test(x.code || x.message || "") ? "제출하지 못했어요. 선생님께 알려 주세요 (권한)" : "제출하지 못했어요. 인터넷 연결을 확인해 주세요");
       }).then(function () { btn.disabled = false; });
     });
+    document.addEventListener("topic:fill", function () { if ($("rv-no")) $("rv-no").textContent = "No." + shown(); }); // 번호가 바뀌었을 때
     draw();
   }
 })();

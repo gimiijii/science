@@ -48,7 +48,7 @@
     document.dispatchEvent(new Event("topic:fill")); // 선생님이 정한 주제면 assets/topics.js가 채워요
   }
   function write(v, d) {
-    if (!text(d.no)) d.no = String(window.REPORT_NO);
+    if (!text(d.no)) d.no = String(window.scienceTopics.label());
     if (!text(d.reps)) d.reps = String(store.get("trials", 3));
     store.set("design:" + v, d);
   }
