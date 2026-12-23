@@ -12,12 +12,21 @@
 .g-grid.many .g-card { border: 1px solid var(--line); border-radius: 12px; padding: 8px; background: #fff; cursor: pointer; }
 .g-grid.many .g-card.on { border-color: var(--honey); box-shadow: 0 0 0 1px var(--honey); }
 .g-grid.many .chart { border: 0; }
-.g-edit { display: grid; gap: 8px 24px; margin-top: 14px; }
+.g-below { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px 24px; margin-top: 14px; }
+.g-edit { display: contents; }
+.g-table { min-width: 0; }
+.g-table .trials { margin-bottom: 8px; }
+@media screen {
+  .g-table.off { display: none; }
+  .g-grid:not(.many) .g-card .chart { max-height: 45vh; } /* 표와 그래프가 한 화면에 */
+}
 .g-set { display: grid; gap: 8px; align-content: start; }
 .g-own { min-width: 0; }
 .g-own .g-scroll { max-height: 300px; overflow-y: auto; margin-bottom: 8px; }
 .g-own table.data th { position: sticky; top: 0; z-index: 1; }
-@media screen and (min-width: 700px) { .g-edit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+@media screen and (max-width: 999px) { .g-table, .g-own { order: -1; } } /* 위아래로 쌓이면 표가 먼저 */
+@media screen and (min-width: 1000px) { .g-below { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; } }
+@media screen and (min-width: 1000px) { .pro .g-below { grid-template-columns: minmax(0, 1fr); } .pro .g-set { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; } .pro .g-table, .pro .g-own { order: -1; } }
 @media print {
   .g-grid.many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .g-grid.many .g-card, .g-grid.many .g-card.on { border: 1px solid #ccc; box-shadow: none; break-inside: avoid; }

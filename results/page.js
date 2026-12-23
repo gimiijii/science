@@ -99,7 +99,7 @@
     pick = Math.min(pick, n - 1);
     if (n > 1) { // 여러 개면 한 화면에 다 들어오게 화면 높이에 맞춰요
       W = Math.max(240, Math.floor((room - 12 * (cols - 1)) / cols) - 18);
-      H = Math.round(cols === 1 ? W * 0.62 : Math.max(185, Math.min(W * 0.66, (window.innerHeight - 190) / Math.ceil(n / cols) - 60)));
+      H = Math.round(cols === 1 ? W * 0.62 : Math.max(185, Math.min(W * 0.66, n <= cols ? window.innerHeight * 0.45 : (window.innerHeight - 190) / Math.ceil(n / cols) - 60)));
     }
     grid.style.setProperty("--cols", cols);
     grid.classList.toggle("many", n > 1);
@@ -133,19 +133,20 @@
     mark();
   }
 
-  // 고른 그래프의 제목과 값 (그래프가 두 개 이상일 때만 보여요)
+  // 고른 그래프의 제목, 축 이름, 표. 1번은 결과 표(#g-result)를 쓰고, 축 이름은 ① 탐구 정보와 같은 칸이에요
+  function valueOf(k) { return (pick ? graphs[pick][k] : k === "xn" ? info.xname.value : k === "yn" ? info.yname.value : graphs[0][k]) || ""; }
   function drawEdit() {
     var g = graphs[pick], own = pick && g.src !== "table", off = locked ? " readonly" : "", dis = locked ? " disabled" : "";
-    edit.hidden = graphs.length < 2;
-    if (edit.hidden) { edit.innerHTML = ""; return; }
-    var field = function (k, label, ph) { return '<div><label for="g-' + k + '">' + label + '</label><input type="text" maxlength="80" id="g-' + k + '" data-gk="' + k + '" value="' + esc(g[k] || "") + '" placeholder="' + ph + '"' + off + "></div>"; };
-    var h = '<div class="g-set">' + field("t", pick + 1 + "번 그래프 제목", esc(G.titleOf(Object.assign(allGraphs()[pick], { t: "" }), pick)));
-    if (!pick) h += '<p class="tip">1번 그래프는 결과 표의 평균으로 그려요.</p>';
+    $("g-result").classList.toggle("off", own); // 화면에서만 숨겨요. 인쇄에는 결과 표가 늘 나와요
+    var field = function (k, label, ph) { return '<div><label for="g-' + k + '">' + label + '</label><input type="text" maxlength="80" id="g-' + k + '" data-gk="' + k + '" value="' + esc(valueOf(k)) + '" placeholder="' + ph + '"' + off + "></div>"; };
+    var h = '<div class="g-set">' + field("t", (graphs.length > 1 ? pick + 1 + "번 " : "") + "그래프 제목", esc(G.titleOf(Object.assign(allGraphs()[pick], { t: "" }), pick)));
+    var axes = field("xn", "가로축 이름", pick ? "예) 압력(기압)" : "예) 천의 종류") + field("yn", "세로축 이름", pick ? "예) 부피(mL)" : "예) 물의 무게(g)");
+    if (!pick) h += axes;
     else {
       h += '<div><span class="label">그릴 값</span><div class="chips" role="radiogroup" aria-label="그릴 값">' +
         '<input type="radio" name="g-src" id="g-own" value="own"' + (own ? " checked" : "") + dis + '><label for="g-own">여기에 따로 적기</label>' +
         '<input type="radio" name="g-src" id="g-table" value="table"' + (own ? "" : " checked") + dis + '><label for="g-table">결과 표의 평균</label></div></div>';
-      if (own) h += field("xn", "가로축 이름", "예) 압력(기압)") + field("yn", "세로축 이름", "예) 부피(mL)");
+      if (own) h += axes;
       h += '<div><button type="button" class="btn ghost small" id="g-del"' + dis + ">" + (pick + 1) + "번 그래프 지우기</button></div>";
     }
     h += "</div>";
@@ -170,10 +171,14 @@
     if (graphs.length >= G.MAX) return;
     var empty = []; for (var i = 0; i < 5; i++) empty.push(["", ""]);
     graphs.push({ t: "", type: "curve", src: "own", xn: "", yn: "", rows: empty });
-    saveGraphs(); choose(graphs.length - 1); $("g-t").focus();
+    saveGraphs(); choose(graphs.length - 1); edit.querySelector("[data-gr]").focus();
   });
   edit.addEventListener("input", function (e) {
     var el = e.target, g = graphs[pick];
+    if (!pick && /^[xy]n$/.test(el.dataset.gk)) {
+      var to = info[el.dataset.gk === "xn" ? "xname" : "yname"]; to.value = el.value;
+      to.dispatchEvent(new Event("input", { bubbles: true })); to.dispatchEvent(new Event("change", { bubbles: true })); return;
+    }
     if (el.dataset.gk) g[el.dataset.gk] = el.value;
     else if (el.dataset.gr) { g.rows[el.dataset.gr][el.dataset.gc] = el.value; if (el.dataset.gc === "1") el.classList.toggle("bad", bad(el.value)); }
     else return;
@@ -285,7 +290,10 @@
   }
   document.querySelectorAll("form[data-autosave]").forEach(function (f) { f.addEventListener("input", mark); });
 
-  info.addEventListener("input", function () { drawChart(); head.rows[0].cells[0].textContent = info.xname.value || "조건"; check(); });
+  info.addEventListener("input", function () {
+    drawChart();
+    if (!pick) edit.querySelectorAll("[data-gk]").forEach(function (x) { if (x.value !== valueOf(x.dataset.gk)) x.value = valueOf(x.dataset.gk); });
+    head.rows[0].cells[0].textContent = info.xname.value || "조건"; check(); });
 
   // ── CSV 그래프(csv.js)가 이 표를 채울 때 써요
   window.resultsTable = {
@@ -325,9 +333,12 @@
       if (!info.xname.value) info.xname.value = xname;
       if (!info.yname.value) info.yname.value = yname;
       info.dispatchEvent(new Event("input"));
-      drawTable(); drawChart(); check();
+      drawTable(); choose(0); check();
     }
   };
+  // 제출 상자의 "이 칸 보기": 결과 표가 숨어 있으면 1번 그래프를 골라 보여 줘요 (review/submit.js)
+  var reveal = window.designReveal;
+  window.designReveal = function (el) { if ($("g-result").contains(el) && $("g-result").classList.contains("off")) choose(0); if (reveal) reveal(el); };
 
   // 조원이 고친 그래프 넣기. 쓰고 있는 칸은 커서가 튀지 않게 그대로 둬요
   function syncGraphs(list) {
@@ -336,7 +347,7 @@
     graphs = readGraphs(list);
     if (shape(was) === shape(graphs)) {
       edit.querySelectorAll("input[type=text]").forEach(function (x) {
-        var g = graphs[pick], v = x.dataset.gk ? g[x.dataset.gk] || "" : g.rows[x.dataset.gr][x.dataset.gc];
+        var g = graphs[pick], v = x.dataset.gk ? valueOf(x.dataset.gk) : g.rows[x.dataset.gr][x.dataset.gc];
         if (x.value !== v) x.value = v;
         if (x.dataset.gc === "1") x.classList.toggle("bad", bad(v));
       });
