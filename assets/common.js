@@ -109,7 +109,7 @@
   // 저장 공간은 선생님이 넣어 둔 제출본(localStorage "science:rvview")을 담은 메모리만 쓰고, 이 기기·계정에는 아무것도 저장하지 않아요.
   if (onReport && query.get("rvview") && window.parent !== window) {
     window.REVIEW_VIEW = true;
-    var snap = {}; try { snap = JSON.parse(localStorage.getItem("science:rvview") || "{}").store || {}; } catch (e) {}
+    var snap = {}; try { var rv = JSON.parse(localStorage.getItem("science:rvview") || "{}"); snap = rv.store || {}; window.REVIEW_WHO = rv.who || {}; } catch (e) {} // REVIEW_WHO: 이 보고서를 쓴 학생
     var vmem = {};
     Object.keys(snap).forEach(function (k) { vmem[k] = JSON.stringify(snap[k]); });
     var vstore = {
