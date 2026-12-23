@@ -20,6 +20,6 @@
 .group-mode main[inert] { opacity: .5; }
 /* 조 모드에서는 안 쓰는 것: 초안·최종안 탭, 혼자 저장 안내, 사진, 불편함 불러오기, 작성자 */
 .group-design .ver .tab, .group-design #g-copy, .group-design #ver-tip, .group-design #pain, .group-mode .save-st,
-.group-results #r-cloud, .group-results #r-save-status, .group-results #r-who { display: none !important; }
+.group-results #r-ver, .group-results #r-ver-tip, .group-results #r-cloud, .group-results #r-save-status, .group-results #r-who { display: none !important; }
 @media print { .gm-on { box-shadow: none; } .gm-save { display: none; } }
 .group-results #results .grid2 > div:has(#r-who) { display: none; }

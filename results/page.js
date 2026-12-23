@@ -5,6 +5,26 @@
   var info = $("results"), text = $("results-text");
   var colors = ["#ffd43b", "#ffa94d", "#ff8787", "#74c0fc", "#8ce99a", "#b197fc", "#f783ac"];
 
+  // ── 초안 / 최종안
+  // 초안은 처음부터 쓰던 자리(rows, form:results …), 최종안은 앞에 "results:final:"을 붙인 자리에 저장해요. 그래서 예전에 쓴 글은 초안이에요.
+  // 아래의 store는 지금 보는 쪽으로 저절로 이어져요. 사진(photo)과 엑셀·CSV 파일(csv)은 같은 실험이라 둘이 같이 써요.
+  var raw = window.store, OWN = /^(form:results(-obs|-text)?|rows|trials|gtype|match|graphs)$/;
+  function at(v, k) { return v === "final" && OWN.test(k) ? "results:final:" + k : k; }
+  function getOf(v, k, d) { return raw.get(at(v, k), d); }
+  function hasText(o) { return Object.keys(o || {}).some(function (k) { return String(o[k] || "").trim(); }); }
+  function has(v) { // 이 쪽에 쓴 글이 있나요?
+    return ["", "-obs", "-text"].some(function (k) { return hasText(getOf(v, "form:results" + k, {})); }) ||
+      getOf(v, "rows", []).some(function (r) { return r.join("").trim(); }) || !!getOf(v, "match", "") ||
+      getOf(v, "graphs", []).some(function (g, i) { return i || g.t; });
+  }
+  // 탐구 고급은 최종안에 쓴 글이 있으면 최종안을, 결과 정리는 마지막에 보던 쪽을 열어요. 조 모드에는 초안·최종안이 없어요
+  var ver = window.GROUP_CODE ? "draft" : window.withDesign ? (has("final") ? "final" : "draft") : raw.get("results:ver", "draft") === "final" ? "final" : "draft";
+  var store = raw;
+  if (!window.GROUP_CODE) {
+    store = window.store = { get: function (k, d) { return getOf(ver, k, d); }, set: function (k, v) { raw.set(at(ver, k), v); }, of: raw.of, wipe: raw.wipe };
+    window.resultsVersions = { get: getOf, has: has }; // 제출(review/common-review.js)과 탐구 고급이 둘 다 읽을 때 써요
+  }
+
   function blank() { var r = [""]; for (var i = 0; i < MAXT; i++) r.push(""); return r; }
   function fit(r) { r = (r || []).slice(0, MAXT + 1); while (r.length < MAXT + 1) r.push(""); return r; }
   var rows = store.get("rows", [blank(), blank(), blank()]).map(fit);
@@ -110,6 +130,7 @@
     $("g-which").textContent = n > 1 ? pick + 1 + "번 그래프 모양" : "그래프 모양";
     bar.querySelectorAll("input").forEach(function (r) { r.checked = r.value === now; r.disabled = locked; });
     if ($("g-tip")) $("g-tip").textContent = G.typeOf(now)[3];
+    mark();
   }
 
   // 고른 그래프의 제목, 축 이름, 표. 1번은 결과 표(#g-result)를 쓰고, 축 이름은 ① 탐구 정보와 같은 칸이에요
@@ -193,6 +214,81 @@
   // 폭이 바뀌면 글씨 크기가 유지되게 다시 그려요
   function resized() { if (grid.clientWidth && (graphs.length > 1 || !lastWide) && grid.clientWidth !== lastWide) drawChart(); }
   if (window.ResizeObserver) new ResizeObserver(resized).observe(grid); else window.addEventListener("resize", resized);
+
+  // ── 초안 / 최종안 바꿔 보기
+  var VER_TIP = {
+    draft: "실험하고 나서 먼저 혼자 힘으로 정리해 보세요. 틀려도 괜찮아요!",
+    final: "초안을 다시 읽고 고쳐 써요. '초안 내용 불러오기'를 누르면 초안에서 시작할 수 있어요. 사진과 엑셀·CSV 파일은 초안과 같이 써요."
+  };
+  function eachField(cb) {
+    document.querySelectorAll("form[data-autosave]").forEach(function (f) {
+      var o = store.get("form:" + f.dataset.autosave, {});
+      Array.prototype.forEach.call(f.elements, function (el) { if (el.name && !/^(radio|checkbox|button|submit|file)$/.test(el.type)) cb(el, o[el.name], f); });
+    });
+  }
+  function showTabs() {
+    document.querySelectorAll("[data-rver]").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.rver === ver ? "true" : "false"); });
+    if ($("r-copy")) $("r-copy").hidden = ver !== "final";
+    if ($("r-print-ver")) $("r-print-ver").textContent = window.GROUP_CODE ? "" : ver === "final" ? "(최종안)" : "(초안)";
+    if (duo) $("r-ver").hidden = !has("final"); // 탐구 고급: 최종안을 쓴 보고서에만 탭이 보여요
+  }
+  function show(v) { // 저장된 그 쪽 글을 화면에 채워요
+    ver = v;
+    if (!duo) raw.set("results:ver", v);
+    eachField(function (el, x) { el.value = x == null ? "" : x; });
+    rows = store.get("rows", [blank(), blank(), blank()]).map(fit); trials = store.get("trials", 3); gtype = store.get("gtype", "bar");
+    match = store.get("match", ""); graphs = readGraphs(store.get("graphs", [])); pick = 0; last = null;
+    $("t" + trials).checked = true;
+    text.querySelectorAll("input[name=match]").forEach(function (x) { x.checked = x.value === match; });
+    showTabs(); drawTable(); drawGraphs(); showTip(); check();
+    document.dispatchEvent(new Event("results:ver"));
+  }
+  document.querySelectorAll("[data-rver]").forEach(function (b) { b.addEventListener("click", function () { if (b.dataset.rver !== ver) show(b.dataset.rver); }); });
+  if ($("r-copy")) $("r-copy").addEventListener("click", function () {
+    if (!has("draft")) { toast("초안에 적은 내용이 아직 없어요"); return; }
+    if (has("final") && !confirm("최종안에 적은 내용을 초안 내용으로 바꿀까요?")) return;
+    FORMS.forEach(function (k) { store.set("form:" + k, getOf("draft", "form:" + k, {})); });
+    store.set("rows", getOf("draft", "rows", [])); store.set("trials", getOf("draft", "trials", 3)); store.set("gtype", getOf("draft", "gtype", "bar"));
+    store.set("match", getOf("draft", "match", "")); store.set("graphs", getOf("draft", "graphs", []));
+    show("final");
+    toast("초안을 불러왔어요. 이제 고쳐 볼까요? 🐥");
+  });
+
+  // 최종안: 초안과 달라진 곳을 빨간색으로 (탐구 고급에는 안내가 없어서 빼요)
+  var marking = 0;
+  function mark() { if (!duo && !window.GROUP_CODE && !marking) marking = setTimeout(markNow, 0); }
+  function markNow() {
+    marking = 0;
+    var on = ver === "final", D = window.scienceDiff, count = 0, none = "<i>(비어 있었어요)</i>";
+    function trim(x) { return String(x == null ? "" : x).trim(); }
+    eachField(function (el, x, f) {
+      var now = trim(el.value), was = on ? trim(getOf("draft", "form:" + f.dataset.autosave, {})[el.name]) : "", ch = on && now !== was;
+      el.classList.toggle("changed", ch); if (ch) count++;
+      D.box(el, ch, ch ? "<b>초안:</b> " + (was ? esc(was).replace(/\n/g, "<br>") : none) + "<br><b>바뀐 곳:</b> " + (now ? D.html(was, now) : "<i>(지웠어요)</i>") : "");
+    });
+    // 표: 조건 이름이 같은 초안 줄과 비교해요. 이름을 고친 줄은 같은 자리의 줄과 비교해요
+    var old = on ? getOf("draft", "rows", []).map(fit) : [], oldN = getOf("draft", "trials", 3), names = rows.map(function (r) { return trim(r[0]); }), cells = 0;
+    body.querySelectorAll("input[data-r]").forEach(function (el) {
+      var i = +el.dataset.r, c = +el.dataset.c, same = old.filter(function (r) { return trim(r[0]) && trim(r[0]) === names[i]; })[0];
+      var r = same || (old[i] && names.indexOf(trim(old[i][0])) < 0 ? old[i] : null), was = r && c <= oldN ? trim(r[c]) : "", ch = on && trim(el.value) !== was;
+      el.classList.toggle("changed", ch); el.title = ch ? "초안: " + (was || "비어 있었어요") : ""; if (ch) cells++;
+    });
+    var used = function (a) { return a.filter(function (r) { return r.join("").trim(); }); }, tableCh = on && (cells > 0 || (used(old).length > 0 && (used(old).length !== used(rows).length || oldN !== trials)));
+    if (tableCh) count++;
+    D.box(body.closest(".table-scroll"), tableCh, !tableCh ? "" : "<b>초안의 표</b>" + (used(old).length ? '<div class="table-scroll"><table class="data"><thead><tr><th>' + esc(getOf("draft", "form:results", {}).xname || "조건") + "</th>" +
+      [1, 2, 3, 4, 5].slice(0, oldN).map(function (n) { return "<th>" + n + "회</th>"; }).join("") + "</tr></thead><tbody>" +
+      used(old).map(function (r) { return "<tr>" + r.slice(0, oldN + 1).map(function (x) { return "<td>" + esc(x) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>" : " " + none));
+    // 그래프
+    var i0 = getOf("draft", "form:results", {}), was = on ? G.list({ rows: old, trials: oldN, gtype: getOf("draft", "gtype", "bar"), graphs: getOf("draft", "graphs", []), xn: i0.xname, yn: i0.yname }).filter(function (g) { return g.data.length; }) : [];
+    var graphCh = on && JSON.stringify(was) !== JSON.stringify(allGraphs().map(function (g) { return { t: g.t, type: g.type, xn: g.xn, yn: g.yn, data: g.data }; }).filter(function (g) { return g.data.length; }));
+    if (graphCh) count++;
+    D.box(grid, graphCh, !graphCh ? "" : "<b>초안의 그래프</b>" + (was.length ? '<div class="g-grid' + (was.length > 1 ? " many" : "") + '" style="--cols:' + Math.min(2, was.length) + '">' + G.cards(was, was.length > 1 ? 380 : 640, was.length > 1 ? 250 : 320) + "</div>" : " " + none));
+    // 가설 비교
+    var m0 = on ? getOf("draft", "match", "") : "", mCh = on && m0 !== match; if (mCh) count++;
+    D.box($("m1").closest(".chips"), mCh, mCh ? "<b>초안:</b> " + (esc(m0) || "<i>(고르지 않았어요)</i>") : "");
+    if ($("r-ver-tip")) $("r-ver-tip").textContent = VER_TIP[ver] + (on && has("draft") ? count ? " 초안과 달라진 곳 " + count + "군데는 빨갛게 보여요." : " 초안과 달라진 곳은 빨갛게 보여요." : "");
+  }
+  document.querySelectorAll("form[data-autosave]").forEach(function (f) { f.addEventListener("input", mark); });
 
   info.addEventListener("input", function () {
     drawChart();
@@ -382,6 +478,7 @@
     $("r-cheer").textContent = cheers[p === 1 ? 4 : p >= .75 ? 3 : p >= .5 ? 2 : p > 0 ? 1 : 0];
     if (p === 1 && last !== null && last < 1) toast("모두 해냈어요! 🎉");
     last = p;
+    mark();
   }
 
   // ── 인쇄, 지우기
@@ -397,21 +494,34 @@
   var SDK = "https://www.gstatic.com/firebasejs/13.4.0/";
   var FORMS = ["results", "results-obs", "results-text"];
   var cloud = null; // { fs, ref }
-  function snapshot() {
+  // 저장본: 맨 바깥 = 초안(예전 저장본과 같은 모양) + 둘이 같이 쓰는 csv, final = 최종안
+  function pack(v) {
+    var now = v === ver, a = now ? rows : getOf(v, "rows", [blank(), blank(), blank()]).map(fit);
     // Firestore는 배열 안의 배열을 못 담아서 줄마다 {v: [...]}로 감싸요
-    var data = { rows: rows.map(function (r) { return { v: r }; }), trials: trials, gtype: gtype, match: match, csv: JSON.stringify(store.get("csv", null)), graphs: JSON.stringify(graphs) };
-    FORMS.forEach(function (k) { data["form_" + k.replace("-", "_")] = store.get("form:" + k, {}); });
+    var data = { rows: a.map(function (r) { return { v: r }; }), trials: now ? trials : getOf(v, "trials", 3), gtype: now ? gtype : getOf(v, "gtype", "bar"),
+      match: now ? match : getOf(v, "match", ""), graphs: JSON.stringify(now ? graphs : readGraphs(getOf(v, "graphs", []))) };
+    FORMS.forEach(function (k) { data["form_" + k.replace("-", "_")] = getOf(v, "form:" + k, {}); });
     return data;
+  }
+  function snapshot() {
+    var data = pack("draft");
+    data.csv = JSON.stringify(store.get("csv", null)); data.final = pack("final");
+    return data;
+  }
+  function unpack(v, data) {
+    function set(k, x) { raw.set(at(v, k), x); }
+    FORMS.forEach(function (k) { var x = data["form_" + k.replace("-", "_")]; if (x) set("form:" + k, x); });
+    if (data.rows) set("rows", data.rows.map(function (r) { return r && r.v ? r.v : r; }));
+    if (data.trials) set("trials", data.trials);
+    if (data.gtype) set("gtype", data.gtype);
+    set("match", data.match || "");
+    if (data.graphs) set("graphs", JSON.parse(data.graphs));
   }
   function restore(data) {
     if (!data) return;
-    FORMS.forEach(function (k) { var v = data["form_" + k.replace("-", "_")]; if (v) store.set("form:" + k, v); });
-    if (data.rows) store.set("rows", data.rows.map(function (r) { return r && r.v ? r.v : r; }));
-    if (data.trials) store.set("trials", data.trials);
-    if (data.gtype) store.set("gtype", data.gtype);
-    store.set("match", data.match || "");
+    unpack("draft", data);
+    if (data.final) unpack("final", data.final); // 최종안이 생기기 전의 저장본이면 이 기기의 최종안을 그대로 둬요
     if (data.csv) store.set("csv", JSON.parse(data.csv));
-    if (data.graphs) store.set("graphs", JSON.parse(data.graphs));
     location.reload();
   }
   function when(ms) {
@@ -512,5 +622,6 @@
     if (n > 0) setTimeout(function () { waitWho(n - 1); }, 300);
   })(30);
 
-  drawTable(); drawGraphs(); check();
+  if (ver === "final") show("final"); // assets/common.js가 초안으로 채워 둔 칸을 최종안으로 바꿔요
+  else { showTabs(); drawTable(); drawGraphs(); check(); }
 })();
