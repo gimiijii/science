@@ -222,6 +222,9 @@ html.need-login main, html.need-login .foot, html.need-login .menu, html.need-lo
 .rp-item i { color: var(--muted); font-style: normal; }
 .rp-item:hover { border-color: var(--sun-deep); }
 .rp-item[aria-current] { background: var(--lemon); border-color: var(--lemon); }
+.rp-topic { font: inherit; color: inherit; text-align: left; cursor: pointer; border-style: dashed; } /* 아직 시작하지 않은 선생님 주제 */
+.rp-topic em { margin-left: auto; flex: none; font-style: normal; font-weight: 700; color: var(--honey); }
+.rp-topic:focus-visible { outline: 2px solid var(--honey); outline-offset: -2px; }
 .rp-none { margin: 0; color: var(--muted); }
 .rp-bar .ex { font-size: .85rem; color: var(--muted); }
 body > .wrap > .page-head.home h1 { font-size: 1.5rem; } /* 홈 제목은 작게 (선생님 요청: 최대 24px) */

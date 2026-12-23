@@ -24,7 +24,9 @@
       return { draft: store.get("design:draft", {}), final: store.get("design:final", {}) };
     },
     results: function () {
+      var fin = store.get("design:final", null) || {}, dra = store.get("design:draft", null) || {};
       return {
+        topic: t(fin.topic) || t(dra.topic), // 같은 번호 탐구 설계의 주제: 드라이브에서 주제별로 모을 때 써요
         info: store.get("form:results", {}),
         obs: store.get("form:results-obs", {}),
         text: store.get("form:results-text", {}),
@@ -160,7 +162,15 @@
     return readyP;
   }
 
+  // 두 제출본이 같은 내용인가요? 결과의 주제는 설계에서 따라온 것이라 빼고 봐요
+  function same(page, a, b) {
+    if (page !== "results") return a === b;
+    function strip(j) { try { var o = JSON.parse(j); delete o.topic; return JSON.stringify(o); } catch (e) { return j; } }
+    return strip(a) === strip(b);
+  }
+
   window.scienceReview = {
+    same: same,
     collect: function (page) { return COLLECT[page](); },
     sections: sections, hasContent: hasContent, STATUS: STATUS, PAGE_NAME: PAGE_NAME, when: when, ready: ready,
     photoSig: photoSig,

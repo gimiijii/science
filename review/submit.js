@@ -14,7 +14,7 @@
   css.rel = "stylesheet"; css.href = base + "review.css?v=8";
   document.head.appendChild(css);
   var lib = document.createElement("script");
-  lib.src = base + "common-review.js?v=5";
+  lib.src = base + "common-review.js?v=6";
   lib.onload = start;
   document.head.appendChild(lib);
 
@@ -47,7 +47,7 @@
 
     function changedSinceSubmit() {
       if (!sub || !sub.json) return false;
-      return JSON.stringify(R.collect(page)) !== sub.json;
+      return !R.same(page, JSON.stringify(R.collect(page)), sub.json);
     }
     function draw(err) {
       var st = sub ? sub.status : "none", S = R.STATUS[st] || R.STATUS.none;
@@ -142,7 +142,7 @@
       var data = R.collect(page);
       if (!R.hasContent(page, data)) { toast("아직 적은 내용이 없어요"); return; }
       var json = JSON.stringify(data);
-      if (sub && sub.json === json) { toast("지난번 제출한 내용과 똑같아요. 고친 다음 다시 제출해 주세요"); return; }
+      if (sub && R.same(page, sub.json, json)) { toast("지난번 제출한 내용과 똑같아요. 고친 다음 다시 제출해 주세요"); return; }
       if (json.length > 150000) { toast("내용이 너무 길어서 제출할 수 없어요. 선생님께 말해 주세요"); return; }
       var what = page === "design" ? "초안과 최종안을 모두" : "지금 내용을";
       if (!confirm("No." + NO + " 보고서예요. " + (sub ? "고친 내용으로 다시 제출할까요?" : "선생님께 제출할까요?") + "\n" + what + " 보내요. 제출한 뒤에도 내 글은 그대로 있어서 계속 고칠 수 있어요.")) return;

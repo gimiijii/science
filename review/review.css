@@ -75,3 +75,9 @@
 .rv-photo { color: var(--muted); margin-bottom: 6px; }
 .rv-photo img { display: block; max-width: min(100%, 420px); max-height: 320px; border-radius: 12px; border: 1px solid var(--line); cursor: zoom-in; }
 .rv-photo.rv-big img { max-width: 100%; max-height: none; cursor: zoom-out; }
+
+/* 탐구 주제와 번호 정하기 */
+.tp-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.tp-row label { flex: none; margin: 0; white-space: nowrap; }
+.tp-row input[type=number] { width: 72px; }
+.tp-row input[type=text] { flex: 1; min-width: 0; max-width: 520px; }
