@@ -369,9 +369,10 @@
   document.getElementById("to-results").addEventListener("click", function () {
     var c = conditions();
     if (!c.length) { toast("구체화2에 조건을 먼저 적어 주세요"); return; }
+    // 결과 정리도 초안과 최종안이 따로예요. 여기서 보내는 표는 늘 결과의 초안으로 가요 (최종안은 그대로)
     var old = store.get("rows", []);
     var used = old.some(function (r) { return r.some(function (v) { return String(v).trim(); }); });
-    if (used && !confirm("결과 정리 페이지의 표를 새 조건으로 바꿀까요? (전에 적은 숫자는 지워져요)")) return;
+    if (used && !confirm("결과 정리 초안의 표를 새 조건으로 바꿀까요? (전에 적은 숫자는 지워져요)")) return;
     store.set("rows", c.map(function (x) { return [x, "", "", "", "", ""]; }));
     store.set("trials", Math.min(reps(), 5));
     var res = store.get("form:results", {});
@@ -382,7 +383,8 @@
     if (!res.cv) res.cv = [1, 2, 3, 4, 5, 6].map(function (i) { return t(f["cv" + i].value); }).filter(Boolean).join(", ");
     if (!res.who) res.who = meText();
     store.set("form:results", res);
-    toast("표를 보냈어요! 결과 정리 페이지에서 이어서 써요 📊");
+    store.set("results:ver", "draft");
+    toast("표를 보냈어요! 결과 정리 초안에서 이어서 써요 📊");
   });
 
   // ---------- 진행 상황 / 스스로 점검 ----------
@@ -435,39 +437,7 @@
 
   // ---------- 최종안: 초안과 달라진 곳을 빨간색으로 ----------
   var SKIP = { qThing: 1, qDir: 1, qResult: 1, qRes: 1 };
-  function words(t) { return String(t || "").trim().split(/(\s+)/).filter(function (w) { return w !== ""; }); }
-  function wordDiff(a, b) { // a = 초안, b = 최종안 → [종류, 낱말]
-    var A = words(a), B = words(b), n = A.length, m = B.length, i, j;
-    var L = []; for (i = 0; i <= n; i++) { L.push(new Array(m + 1).fill(0)); }
-    for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
-    var out = []; i = 0; j = 0;
-    while (i < n && j < m) {
-      if (A[i] === B[j]) { out.push(["=", A[i]]); i++; j++; }
-      else if (L[i + 1][j] >= L[i][j + 1]) out.push(["-", A[i++]]);
-      else out.push(["+", B[j++]]);
-    }
-    while (i < n) out.push(["-", A[i++]]);
-    while (j < m) out.push(["+", B[j++]]);
-    return out;
-  }
-  function diffHtml(a, b) {
-    return wordDiff(a, b).map(function (d) {
-      if (/^\s+$/.test(d[1])) return d[0] === "-" ? "" : " ";
-      var w = esc(d[1]);
-      return d[0] === "=" ? w : d[0] === "-" ? "<del>" + w + "</del> " : "<ins>" + w + "</ins> ";
-    }).join("").replace(/\n/g, "<br>");
-  }
-  function wasBox(el, show, html) {
-    var host = el.parentNode.classList.contains("n") || el.parentNode.tagName === "LI" ? el.parentNode : null;
-    var box = host ? host.querySelector(":scope > .was") : (el.nextElementSibling && el.nextElementSibling.classList.contains("was") ? el.nextElementSibling : null);
-    if (!show) { if (box) box.remove(); return; }
-    if (!box) {
-      box = document.createElement("details"); box.className = "was";
-      box.innerHTML = '<summary>바뀜 · 초안과 비교</summary><div></div>';
-      if (host) host.appendChild(box); else el.insertAdjacentElement("afterend", box);
-    }
-    box.querySelector("div").innerHTML = html;
-  }
+  var diffHtml = window.scienceDiff.html, wasBox = window.scienceDiff.box; // assets/diff.js
   function markChanges() {
     var on = ver === "final", d = on ? store.get("design:draft", {}) : {}, count = 0;
     function check(el, before) {

@@ -7,6 +7,29 @@
 .res .label { display: block; font-weight: 700; margin: 12px 0 4px; }
 .res h2[id] { scroll-margin-top: 90px; }
 
+/* 초안 / 최종안: 아래로 내려가도 어느 쪽을 쓰는지 보이게 위에 붙어 있어요 */
+.res .r-ver { position: sticky; top: 56px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; background: var(--bg); }
+.res .r-tabs { display: flex; gap: 8px; }
+.res .r-ver .tab small { font-weight: 400; font-size: .8rem; color: var(--muted); }
+.res .r-ver-tip { margin: 0 0 14px; color: var(--muted); font-size: .92rem; }
+@media screen and (min-width: 1200px) { .res .r-ver { top: 0; } }
+@media (max-width: 600px) { .res .r-ver .tab small { display: none; } }
+.print-ver { display: none; font-weight: 400; font-size: 1rem; }
+/* 최종안에서 초안과 달라진 곳 */
+.res .changed { color: #e03131; border-color: #ffa8a8; }
+.was { margin: 4px 0 2px; font-size: .88rem; }
+.was > summary { cursor: pointer; color: #e03131; font-weight: 700; display: inline-block; }
+.was > div { background: #fff; border: 1px dashed #ffc9c9; border-radius: 12px; padding: 6px 10px; margin-top: 4px; line-height: 1.7; overflow-wrap: anywhere; }
+.was table.data td { text-align: center; }
+.was .g-grid { max-width: 640px; }
+.was del { color: #868e96; }
+.was ins { color: #e03131; text-decoration: none; font-weight: 700; background: #fff0f0; border-radius: 4px; padding: 0 2px; }
+@media print {
+  .print-ver { display: inline; }
+  .was { display: none !important; }
+  .res .changed { color: #e03131 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
 /* 순서 안내 */
 .res-steps { list-style: none; padding: 0; margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 8px; }
 .res-steps a { display: inline-block; text-decoration: none; font-family: var(--font); font-weight: 700; padding: 5px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--line); }

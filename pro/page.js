@@ -2,7 +2,7 @@
 //
 // 저장하는 자리는 탐구 설계·결과 정리와 똑같아요(같은 번호 = 같은 보고서). 그래서 제출, 선생님 화면, 번호별 보고서가 그대로 돼요.
 //   설계: store "design:draft" / "design:final" → 최종안을 쓴 보고서는 최종안을, 아니면 초안을 열어요. 이 화면에 없는 칸은 건드리지 않아요.
-//   결과: results/page.js와 csv.js를 그대로 같이 써요.
+//   결과: results/page.js와 csv.js를 그대로 같이 써요. 초안·최종안도 같은 방법으로 열어요 (store는 results/page.js가 지금 보는 쪽으로 이어 줘요).
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var f = $("design"), info = $("results"), stepsEl = $("p-steps");
@@ -128,7 +128,7 @@
   function hasDesign() { return hasContent(get("draft")) || hasContent(get("final")); }
   function hasResults() { // 설계에서 저절로 따라온 내용은 빼고 봐요
     var rows = store.get("rows", []), r = store.get("form:results", {});
-    return measured(rows) || (names(rows).length > 0 && !same(names(rows), last.conds)) ||
+    return window.resultsVersions.has("final") || measured(rows) || (names(rows).length > 0 && !same(names(rows), last.conds)) ||
       Object.keys(r).some(function (k) { return text(r[k]) && r[k] !== last[k]; }) ||
       ["form:results-obs", "form:results-text"].some(function (k) { return hasContent(store.get(k, {})); }) ||
       !!(store.get("match", "") || store.get("photo", "") || store.get("csv", null) || store.get("graphs", []).length > 1);
@@ -181,6 +181,7 @@
   fill();
   // 선생님이 나눠 준 내용이 빈칸에 채워졌을 때 (assets/share.js)
   document.addEventListener("design:refill", function () { fill(); link(); });
+  document.addEventListener("results:ver", link); // 결과의 초안·최종안을 바꿔 볼 때
   // results/page.js가 다 준비된 다음에 이어요
   document.addEventListener("DOMContentLoaded", function () {
     var reps = parseInt(get(main()).reps, 10), rows = store.get("rows", []);

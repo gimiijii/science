@@ -23,20 +23,26 @@
     design: function () {
       return { draft: store.get("design:draft", {}), final: store.get("design:final", {}) };
     },
+    // 결과: 맨 바깥 = 마지막 글(최종안을 썼으면 최종안, 아니면 초안). 최종안이 있으면 ver: "final"과 draft(초안)가 더 들어가요.
+    // 이렇게 해야 예전에 낸 제출과 드라이브 앱스크립트(Code.gs)가 그대로 돼요.
     results: function () {
+      var V = window.resultsVersions, last = V.has("final") ? "final" : "draft";
       var fin = store.get("design:final", null) || {}, dra = store.get("design:draft", null) || {};
-      return {
+      var o = pack(last);
+      if (last === "final") { o.ver = "final"; o.draft = pack("draft"); delete o.draft.topic; }
+      return o;
+      function pack(v) { return {
         topic: t(fin.topic) || t(dra.topic), // 같은 번호 탐구 설계의 주제: 드라이브에서 주제별로 모을 때 써요
-        info: store.get("form:results", {}),
-        obs: store.get("form:results-obs", {}),
-        text: store.get("form:results-text", {}),
-        rows: store.get("rows", []).map(function (r) { return { v: r }; }),
-        trials: store.get("trials", 3),
-        match: store.get("match", ""),
-        gtype: store.get("gtype", "bar"),
-        graphs: store.get("graphs", []), // 그래프 모양과 따로 적은 값 (results/graph.js)
-        photo: photoSig(store.get("photo", "")) // 사진 자체는 submissionPhotos 문서에 따로 보내고, 여기엔 바뀌었는지 알 표시만
-      };
+        info: V.get(v, "form:results", {}),
+        obs: V.get(v, "form:results-obs", {}),
+        text: V.get(v, "form:results-text", {}),
+        rows: V.get(v, "rows", []).map(function (r) { return { v: r }; }),
+        trials: V.get(v, "trials", 3),
+        match: V.get(v, "match", ""),
+        gtype: V.get(v, "gtype", "bar"),
+        graphs: V.get(v, "graphs", []), // 그래프 모양과 따로 적은 값 (results/graph.js)
+        photo: photoSig(store.get("photo", "")) // 사진 자체는 submissionPhotos 문서에 따로 보내고, 여기엔 바뀌었는지 알 표시만 (초안과 최종안이 같은 사진을 써요)
+      }; }
     }
   };
 
@@ -121,16 +127,24 @@
   // 칸 목록을 [{fkey(피드백 이름), label, part(초안/최종안), html, go}] 로 펼쳐요
   function sections(page, data) {
     data = data || {};
-    if (page === "design") {
-      var out = [];
-      [["draft", "초안"], ["final", "최종안"]].forEach(function (v) {
-        DESIGN.forEach(function (f) {
-          out.push({ fkey: v[0] + "." + f.key, ver: v[0], part: v[1], label: f.label, html: f.show(data[v[0]] || {}), go: f.go });
-        });
+    if (page === "results") data = data.ver === "final" ? { draft: data.draft, final: data } : { draft: data };
+    var out = [];
+    [["draft", "초안"], ["final", "최종안"]].forEach(function (v) {
+      (page === "design" ? DESIGN : RESULTS).forEach(function (f) {
+        out.push({ fkey: v[0] + "." + f.key, ver: v[0], part: v[1], label: f.label, html: f.show(data[v[0]] || {}), go: f.go });
       });
-      return out;
-    }
-    return RESULTS.map(function (f) { return { fkey: f.key, label: f.label, html: f.show(data), go: f.go }; });
+    });
+    return out;
+  }
+  // 최종안에 쓴 글이 있는 제출인가요? (선생님 화면이 처음 여는 탭)
+  function hasFinal(page, data) {
+    return sections(page, data).some(function (s) { return s.ver === "final" && String(s.html).replace(/<[^>]*>/g, "").trim(); });
+  }
+  // 칸별 피드백. 결과에 초안·최종안이 생기기 전의 피드백("title")은 초안("draft.title")으로 봐요
+  function notes(fb) {
+    var o = {}, f = (fb && fb.fields) || {};
+    Object.keys(f).forEach(function (k) { o[k.indexOf(".") < 0 ? "draft." + k : k] = f[k]; });
+    return o;
   }
   function hasContent(page, data) {
     return sections(page, data).some(function (s) { return String(s.html).replace(/<[^>]*>/g, "").trim(); });
@@ -175,14 +189,14 @@
   // 두 제출본이 같은 내용인가요? 결과의 주제(설계에서 따라온 것)와 탐구 No.(저절로 바뀌는 것)는 빼고 봐요
   function same(page, a, b) {
     var noType = page === "results" && !(/"gtype":/.test(a) && /"gtype":/.test(b)); // 예전 제출본에는 그래프 모양이 없어요
-    function strip(j) { try { var o = JSON.parse(j); if (page === "results") { delete o.topic; if (!(o.graphs || []).some(function (g, i) { return i || g.t; })) delete o.graphs; if (noType) delete o.gtype; } [o.draft, o.final].forEach(function (d) { if (d) delete d.no; }); return JSON.stringify(o); } catch (e) { return j; } }
+    function strip(j) { try { var o = JSON.parse(j); if (page === "results") { delete o.topic; [o, o.draft].forEach(function (x) { if (x && !(x.graphs || []).some(function (g, i) { return i || g.t; })) delete x.graphs; }); if (noType) delete o.gtype; } [o.draft, o.final].forEach(function (d) { if (d) delete d.no; }); return JSON.stringify(o); } catch (e) { return j; } }
     return strip(a) === strip(b);
   }
 
   window.scienceReview = {
     same: same,
     collect: function (page) { return COLLECT[page](); },
-    sections: sections, hasContent: hasContent, STATUS: STATUS, PAGE_NAME: PAGE_NAME, when: when, ready: ready,
+    sections: sections, hasContent: hasContent, hasFinal: hasFinal, notes: notes, STATUS: STATUS, PAGE_NAME: PAGE_NAME, when: when, ready: ready,
     photoSig: photoSig,
     docId: function (uid, page, no) { return uid + "_" + page + (no > 1 ? "_" + no : ""); },
     noOf: function (id) { var m = String(id).match(/_(\d+)$/); return m ? +m[1] : 1; }

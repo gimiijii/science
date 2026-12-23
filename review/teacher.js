@@ -120,7 +120,7 @@
     dirty = false;
     var data = parse(d.json), prev = d.prevJson ? parse(d.prevJson) : null;
     var secs = R.sections(page, data), before = prev ? R.sections(page, prev) : null;
-    var fb = d.feedback || {}, ff = fb.fields || {};
+    var fb = d.feedback || {}, ff = R.notes(fb);
     // 학생이 고쳐서 다시 냈으면 피드백 칸은 비워 두고, 지난번 피드백은 작게 보여 줘요
     var fresh = d.status === "resubmitted";
     var h = '<div class="box"><div class="rv-detail-head"><h2>' + esc(d.sid) + " " + esc(d.name) + ' · <span id="rv-num">No.' + (d.num || "…") + "</span></h2>" +
@@ -130,12 +130,10 @@
       (prev ? '<p class="tip">빨간 테두리 칸은 지난번 제출과 달라진 곳이에요. "지난번 내용"을 눌러 비교할 수 있어요.</p>' : "") +
       '<p class="tip" id="rv-newer" hidden>이 학생이 방금 다시 제출했어요. <button class="btn small" type="button" id="rv-reload">새 제출 보기</button></p>' +
       "</div>";
-    if (page === "design") {
-      var hasFinal = R.hasContent("design", { final: data.final });
-      h += '<div class="tabs" role="tablist" aria-label="초안과 최종안">' +
-        '<button class="tab" type="button" role="tab" data-v="final" aria-selected="' + hasFinal + '">최종안</button>' +
-        '<button class="tab" type="button" role="tab" data-v="draft" aria-selected="' + !hasFinal + '">초안</button></div>';
-    }
+    var hasFinal = R.hasFinal(page, data);
+    h += '<div class="tabs" role="tablist" aria-label="초안과 최종안">' +
+      '<button class="tab" type="button" role="tab" data-v="final" aria-selected="' + hasFinal + '">최종안</button>' +
+      '<button class="tab" type="button" role="tab" data-v="draft" aria-selected="' + !hasFinal + '">초안</button></div>';
     h += '<div class="box" id="rv-secs">';
     secs.forEach(function (s, i) {
       var empty = !plain(s.html), changed = before && plain(before[i].html) !== plain(s.html) ? before[i] : null;
@@ -156,7 +154,7 @@
       '<button class="btn ghost small" type="button" id="rv-next" style="margin-left:auto">다음 보고서 →</button></div>';
     var box = $("rv-detail");
     box.innerHTML = h; box.hidden = false; $("rv-listbox").hidden = true;
-    if (page === "design") showVer(hasFinal ? "final" : "draft");
+    showVer(hasFinal ? "final" : "draft");
     box.querySelectorAll("textarea").forEach(grow);
     loadPhoto(id);
     window.scrollTo({ top: box.offsetTop - 80, behavior: "smooth" });
@@ -164,18 +162,21 @@
   // 결과 정리 사진: submissionPhotos/{제출 id} 문서에서 불러와요
   function loadPhoto(id) {
     document.querySelectorAll("#rv-secs .rv-prev .rv-photo").forEach(function (el) { el.textContent = "(지난번 사진은 따로 남기지 않아요)"; });
-    var slot = document.querySelector("#rv-secs .rv-content .rv-photo");
-    if (!slot) return;
+    var slots = document.querySelectorAll("#rv-secs .rv-content .rv-photo"); // 초안과 최종안이 같은 사진을 써요
+    if (!slots.length) return;
+    function say(msg) { slots.forEach(function (el) { el.textContent = msg; }); }
     F.fs.getDoc(F.fs.doc(F.db, "submissionPhotos", id)).then(function (s) {
       if (!open || open.id !== id) return;
       var src = s.exists() ? String(s.data().photo || "") : "";
-      if (!/^data:image\//.test(src)) { slot.textContent = "사진을 찾지 못했어요. 학생에게 다시 제출해 달라고 해 주세요."; return; }
-      slot.innerHTML = '<img alt="학생이 붙인 실험 사진" title="누르면 크게 / 작게">';
-      slot.firstChild.src = src;
-      slot.firstChild.addEventListener("click", function () { slot.classList.toggle("rv-big"); });
+      if (!/^data:image\//.test(src)) { say("사진을 찾지 못했어요. 학생에게 다시 제출해 달라고 해 주세요."); return; }
+      slots.forEach(function (slot) {
+        slot.innerHTML = '<img alt="학생이 붙인 실험 사진" title="누르면 크게 / 작게">';
+        slot.firstChild.src = src;
+        slot.firstChild.addEventListener("click", function () { slot.classList.toggle("rv-big"); });
+      });
     }, function (e) {
       console.warn("사진 불러오기 실패", e);
-      slot.textContent = "사진을 불러오지 못했어요 (" + (e.code || e.message) + ")";
+      say("사진을 불러오지 못했어요 (" + (e.code || e.message) + ")");
     });
   }
   function showVer(v) {

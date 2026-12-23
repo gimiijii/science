@@ -36,7 +36,7 @@
   // 이 기기에 적힌 제목으로 목록을 고쳐요. 다른 기기에서 더 나중에 저장한 제목은 그대로 둬요.
   function readTitles() {
     live().forEach(function (r) {
-      var s = store.of(r.no), f = s.get("design:final", null) || {}, d = s.get("design:draft", null) || {}, e = s.get("form:results", null) || {};
+      var s = store.of(r.no), f = s.get("design:final", null) || {}, d = s.get("design:draft", null) || {}, e = [s.get("results:final:form:results", null), s.get("form:results", null)].filter(function (x) { return x && text(x.title); })[0] || {};
       var title = [f.topic, d.topic, f.question, d.question, e.title].map(text).filter(Boolean)[0];
       var at = Math.max(s.get("design:savedAt", 0), s.get("results:savedAt", 0));
       if (title && title !== r.title && (at >= r.at || !r.title)) { r.title = title.slice(0, 60); r.at = at; }

@@ -14,7 +14,7 @@
   css.rel = "stylesheet"; css.href = base + "review.css?v=8";
   document.head.appendChild(css);
   var lib = document.createElement("script");
-  lib.src = base + "common-review.js?v=8";
+  lib.src = base + "common-review.js?v=9";
   lib.onload = start;
   document.head.appendChild(lib);
 
@@ -78,12 +78,13 @@
       clearFlags();
       fbList = [];
       var ok = sub && sub.status === "approved";
-      if (!ok && (!fb || (!String(fb.overall || "").trim() && !Object.keys(fb.fields || {}).length))) { box.hidden = true; return; }
+      var fields = R.notes(fb);
+      if (!ok && (!fb || (!String(fb.overall || "").trim() && !Object.keys(fields).length))) { box.hidden = true; return; }
       fb = fb || {};
       var secs = R.sections(page, {});
       var byKey = {}; secs.forEach(function (s) { byKey[s.fkey] = s; });
-      Object.keys(fb.fields || {}).forEach(function (k) {
-        var note = String(fb.fields[k] || "").trim();
+      Object.keys(fields).forEach(function (k) {
+        var note = String(fields[k] || "").trim();
         if (note && byKey[k]) fbList.push({ s: byKey[k], note: note });
       });
       fbList.sort(function (a, b) { return secs.indexOf(a.s) - secs.indexOf(b.s); });
@@ -99,11 +100,13 @@
       box.innerHTML = h; box.hidden = false;
       flagFields();
     }
+    // 초안·최종안 탭: 탐구 설계는 data-ver, 결과 정리는 data-rver (탐구 고급에는 둘 다 있어요)
+    var TAB = page === "design" ? "data-ver" : "data-rver";
     function curVer() {
-      var b = document.querySelector('[data-ver][aria-selected="true"]');
-      return b ? b.dataset.ver : null;
+      var b = document.querySelector("[" + TAB + '][aria-selected="true"]');
+      return b ? b.getAttribute(TAB) : null;
     }
-    // 피드백 받은 칸에 노란 테두리 표시 (탐구 설계는 지금 보고 있는 탭만)
+    // 피드백 받은 칸에 노란 테두리 표시 (지금 보고 있는 탭만)
     function flagFields() {
       clearFlags();
       var v = curVer();
@@ -121,7 +124,7 @@
       var b = e.target.closest("[data-go]"); if (!b) return;
       var f = fbList[+b.dataset.go];
       if (f.s.ver && f.s.ver !== curVer()) {
-        var tab = document.querySelector('[data-ver="' + f.s.ver + '"]'); if (tab) tab.click();
+        var tab = document.querySelector("[" + TAB + '="' + f.s.ver + '"]'); if (tab) tab.click();
       }
       setTimeout(function () {
         flagFields();
@@ -132,7 +135,7 @@
         setTimeout(function () { try { el.focus({ preventScroll: true }); } catch (x) {} }, 400);
       }, 60);
     });
-    document.addEventListener("click", function (e) { if (e.target.closest("[data-ver]")) setTimeout(flagFields, 60); });
+    document.addEventListener("click", function (e) { if (e.target.closest("[" + TAB + "]")) setTimeout(flagFields, 60); });
     var redrawT;
     document.addEventListener("input", function () { clearTimeout(redrawT); redrawT = setTimeout(function () { if (sub) draw(); }, 800); });
 
@@ -145,7 +148,7 @@
       var json = JSON.stringify(data);
       if (sub && R.same(page, sub.json, json)) { toast("지난번 제출한 내용과 똑같아요. 고친 다음 다시 제출해 주세요"); return; }
       if (json.length > 150000) { toast("내용이 너무 길어서 제출할 수 없어요. 선생님께 말해 주세요"); return; }
-      var what = page === "design" ? "초안과 최종안을 모두" : "지금 내용을";
+      var what = page === "design" || data.ver === "final" ? "초안과 최종안을 모두" : "지금 내용을";
       if (!confirm("No." + shown() + " 보고서예요. " + (sub ? "고친 내용으로 다시 제출할까요?" : "선생님께 제출할까요?") + "\n" + what + " 보내요. 제출한 뒤에도 내 글은 그대로 있어서 계속 고칠 수 있어요.")) return;
       var photo = page === "results" ? String(store.get("photo", "") || "") : "";
       if (photo.length > 900000) { toast("사진이 너무 커요. 사진을 빼거나 다른 사진으로 바꿔 주세요"); return; }

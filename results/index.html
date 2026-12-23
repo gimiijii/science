@@ -13,7 +13,7 @@
 <!-- 공통 디자인 (전체 디자인 담당) -->
 <link rel="stylesheet" href="../assets/style.css?v=19">
 <!-- 이 카테고리만의 디자인 -->
-<link rel="stylesheet" href="page.css?v=7">
+<link rel="stylesheet" href="page.css?v=8">
 <link rel="stylesheet" href="graph.css?v=1">
 </head>
 <body>
@@ -26,13 +26,23 @@
 <main class="wrap">
 <!-- ===== 여기부터 이 페이지 내용 ===== -->
 <div class="res">
-<div class="page-head"><div><h1>탐구 결과 정리</h1><p>측정값을 표에 넣으면 평균과 그래프가 저절로 만들어져요. 마지막엔 보고서로 인쇄해요!</p></div></div>
+<div class="page-head"><div><h1>탐구 결과 정리 <small class="print-ver" id="r-print-ver"></small></h1><p>측정값을 표에 넣으면 평균과 그래프가 저절로 만들어져요. 마지막엔 보고서로 인쇄해요!</p></div></div>
 
 <div class="cloud-banner no-print" id="r-cloud" hidden>
   <span id="r-cloud-msg"></span>
   <button class="btn small" type="button" id="r-cloud-load">불러오기</button>
   <button class="btn ghost small" type="button" id="r-cloud-skip">지금 것 쓰기</button>
 </div>
+
+<!-- 초안 / 최종안 (page.js). 따로 저장돼요 -->
+<div class="r-ver no-print" id="r-ver">
+  <div class="r-tabs" role="tablist" aria-label="초안과 최종안">
+    <button class="tab" type="button" role="tab" data-rver="draft">초안 <small>혼자 먼저 정리하기</small></button>
+    <button class="tab" type="button" role="tab" data-rver="final">최종안 <small>다시 읽고 고치기</small></button>
+  </div>
+  <button class="btn ghost small" type="button" id="r-copy" hidden>초안 내용 불러오기</button>
+</div>
+<p class="r-ver-tip no-print" id="r-ver-tip"></p>
 
 <ol class="res-steps no-print" aria-label="정리 순서">
   <li><a href="#s1">① 탐구 정보</a></li>
@@ -213,13 +223,14 @@
 <footer class="foot">이지쌤의 이지한 과학 · 적은 내용은 이 기기의 브라우저에 저장돼요</footer>
 <script src="../assets/common.js?v=18"></script>
 <script src="../group/sync.js?v=3"></script>
-<script src="../group/mode.js?v=5"></script>
+<script src="../group/mode.js?v=6"></script>
 <script src="../assets/topics.js?v=3"></script>
-<script src="../assets/reports.js?v=13"></script>
+<script src="../assets/reports.js?v=14"></script>
+<script src="../assets/diff.js?v=1"></script>
 <script src="graph.js?v=1"></script>
-<script src="page.js?v=11"></script>
+<script src="page.js?v=12"></script>
 <script src="xlsx.js?v=1"></script>
 <script src="csv.js?v=4"></script>
-<script src="../review/submit.js?v=13" data-page="results"></script>
+<script src="../review/submit.js?v=14" data-page="results"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@
   var S = window.groupSync, code = window.GROUP_CODE;
   var page = /\/design\//.test(location.pathname) ? "design" : "results";
   var here = document.currentScript.src;
-  var css = document.createElement("link"); css.rel = "stylesheet"; css.href = new URL("mode.css?v=2", here).href; document.head.appendChild(css);
+  var css = document.createElement("link"); css.rel = "stylesheet"; css.href = new URL("mode.css?v=3", here).href; document.head.appendChild(css);
   var head = document.querySelector("main .page-head");
   function t(x) { return String(x == null ? "" : x).trim(); }
 
@@ -257,13 +257,21 @@
       local = [my.get("design:final", null), my.get("design:draft", null)].filter(filled)[0];
       return local ? Promise.resolve(local) : cloud("design").then(function (c) { return c && [c.final, c.draft].filter(filled)[0]; });
     }
-    local = { rows: my.get("rows", []), trials: my.get("trials", 3), match: my.get("match", ""), graphs: my.get("graphs", []) };
-    Object.keys(FORMS).forEach(function (k) { local[k] = my.get(k, {}); });
-    if (Object.keys(FORMS).some(function (k) { return filled(local[k]); }) || used(local.rows) || local.graphs.length > 1) return Promise.resolve(local);
+    // 결과도 최종안에 쓴 글이 있으면 최종안을, 아니면 초안을 가져와요 (저장 자리는 results/page.js)
+    local = ["results:final:", ""].map(function (p) {
+      var o = { rows: my.get(p + "rows", []), trials: my.get(p + "trials", 3), match: my.get(p + "match", ""), gtype: my.get(p + "gtype", ""), graphs: my.get(p + "graphs", []) };
+      Object.keys(FORMS).forEach(function (k) { o[k] = my.get(p + k, {}); });
+      return o;
+    }).filter(wrote)[0];
+    if (local) return Promise.resolve(local);
     return cloud("results").then(function (c) {
-      var d = c && c.data; if (!d) return null;
-      return { rows: (d.rows || []).map(function (r) { return r && r.v ? r.v : r; }), trials: d.trials || 3, match: d.match || "", graphs: JSON.parse(d.graphs || "[]"), "form:results": d.form_results || {}, "form:results-obs": d.form_results_obs || {}, "form:results-text": d.form_results_text || {} };
+      if (!c || !c.data) return null;
+      return [c.data.final, c.data].filter(Boolean).map(fromCloud).filter(wrote)[0] || fromCloud(c.data);
     });
+  }
+  function wrote(o) { return Object.keys(FORMS).some(function (k) { return filled(o[k]); }) || used(o.rows) || o.graphs.length > 1; }
+  function fromCloud(d) {
+    return { rows: (d.rows || []).map(function (r) { return r && r.v ? r.v : r; }), trials: d.trials || 3, match: d.match || "", gtype: d.gtype || "", graphs: JSON.parse(d.graphs || "[]"), "form:results": d.form_results || {}, "form:results-obs": d.form_results_obs || {}, "form:results-text": d.form_results_text || {} };
   }
   function cloud(k) { return myCloud ? myCloud.load(window.reportKey(k)) : Promise.resolve(null); }
   function used(rows) { return (rows || []).some(function (r) { return r.join("").trim(); }); }
