@@ -340,14 +340,14 @@
     return end && end !== 8 ? "으로" : "로";
   }
   function drawAsk() {
-    var iv = f.ivTerm.value.trim(), iu = f.ivUnit.value.trim(), dv = f.dvTerm.value.trim(), tool = f.dvTool.value.trim(), du = f.dvUnit.value.trim(), c = conditions();
+    var iv = f.ivTerm.value.trim(), iu = f.ivUnit.value.trim(), dv = f.dvTerm.value.trim(), tool = f.dvTool.value.trim(), du = f.dvUnit.value.trim();
     function word(w, or) { return w ? "<mark>" + esc(w) + "</mark>" + esc(josa(w, "을", "를")) : or; }
     function ask(id, html) { document.getElementById("ask-" + id).innerHTML = html; }
     function unit(u) { return u ? " (단위: <mark>" + esc(u) + "</mark>)" : ""; }
     var it = word(iv, "조작 변인을");
     ask("iv1", it + " 어떻게 바꿀까?");
-    ask("iv2", it + (iv && !iu ? " 몇으로, 또는 무엇으로 바꿀까?" : " 몇으로 바꿀까?") + unit(iu));
-    ask("iv3", it + (c.length ? " <mark>" + c.map(esc).join(", ") + "</mark> 이렇게" : " 2번처럼") + " 바꾸려면, 어떤 준비물을 얼마나, 어떻게 쓸까?");
+    ask("iv2", it + " 어떤 일정한 간격으로 변화시킬까?" + unit(iu));
+    ask("iv3", it + " 2번처럼 바꾸려면 어떤 준비물을 어떻게 사용하면 될까?");
     ask("dv", word(dv, "종속 변인을") + (tool ? " <mark>" + esc(tool) + "</mark>" + ro(tool) : "") + " 언제, 어떻게 잴까?" + unit(du));
   }
   // 조작 변인을 쓰면 1번 답도 따라 적어요 (탐구 질문에서 늘리면/줄이면을 골랐을 때). 직접 고친 답은 건드리지 않아요.
@@ -386,12 +386,12 @@
     });
     h += "</tbody></table>";
     h += '<p class="ex">' + (dv ? "칸에는 <b>" + esc(dv) + (du ? " (" + esc(du) + ")" : "") + "</b>을(를) 적어요." : "2번에 종속 변인을 적으면 무엇을 기록할지 알려 줄게요.") +
-      (c.length ? "" : " 2번 '몇으로 바꿀까?'에 숫자를 쉼표로 나눠 쓰면 조건이 채워져요.") + "</p>";
+      (c.length ? "" : " 변인 정하기의 ②번에 숫자를 쉼표로 나눠 쓰면 조건이 채워져요.") + "</p>";
     document.getElementById("preview").innerHTML = h;
   }
   document.getElementById("to-results").addEventListener("click", function () {
     var c = conditions();
-    if (!c.length) { toast("2번 '몇으로 바꿀까?'에 조건을 먼저 적어 주세요"); return; }
+    if (!c.length) { toast("변인 정하기의 ②번에 조건을 먼저 적어 주세요"); return; }
     // 결과 정리도 초안과 최종안이 따로예요. 여기서 보내는 표는 늘 결과의 초안으로 가요 (최종안은 그대로)
     var old = store.get("rows", []);
     var used = old.some(function (r) { return r.some(function (v) { return String(v).trim(); }); });
@@ -490,7 +490,7 @@
     L.push("1. 탐구 질문: " + v(d.question), "");
     L.push("2. 변인 정하기");
     L.push("- 조작 변인: " + v(d.ivTerm) + " / 변인 측정 도구: " + v(d.ivTool) + " / 단위: " + v(d.ivUnit));
-    L.push("  ① 어떻게 바꿀까?: " + v(d.iv1), "  ② 몇으로 바꿀까?: " + v(d.iv2), "  ③ 준비물을 어떻게 쓸까?: " + v(d.iv3));
+    L.push("  ① 어떻게 바꿀까?: " + v(d.iv1), "  ② 어떤 간격으로 변화시킬까?: " + v(d.iv2), "  ③ 준비물을 어떻게 사용할까?: " + v(d.iv3));
     L.push("- 종속 변인: " + v(d.dvTerm) + " / 변인 측정 도구: " + v(d.dvTool) + " / 단위: " + v(d.dvUnit));
     L.push("  측정 방법: " + v(d.dvHow), "");
     L.push("3. 통제 변인: " + ([1, 2, 3, 4, 5, 6].map(function (i) { return String(d["cv" + i] || "").trim(); }).filter(Boolean).join(", ") || "-"), "");
