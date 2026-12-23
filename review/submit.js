@@ -31,7 +31,7 @@
       '<div class="rv-fb" data-rv="rv-fb" hidden></div>' +
       '<div class="rv-actions"><button class="btn" type="button" data-rv="rv-send" disabled>선생님께 제출하기</button>' +
       '<span class="rv-when" data-rv="rv-when"></span>' +
-      '<a class="btn ghost small" data-rv="rv-teacher" href="' + base + 'index.html?page=' + page + '" hidden style="text-decoration:none">관리 (제출 보기)</a></div>';
+      '<a class="btn ghost small" data-rv="rv-teacher" href="' + base + 'index.html?page=' + page + '#submissions" hidden style="text-decoration:none">관리 (제출 보기)</a></div>';
     var head = document.getElementById("rp-bar") || document.querySelector("main .page-head");
     if (into) document.querySelector(into).appendChild(box);
     else if (head) head.insertAdjacentElement("afterend", box); else document.querySelector("main").prepend(box);
