@@ -77,7 +77,7 @@
     function show(o) { return Object.keys(o).map(function (f) { return Array.isArray(o[f]) && f === "safe" ? o[f].length ? "고른 수칙 " + o[f].length + "개" : "" : [].concat(o[f]).join(" / "); }).filter(Boolean).join(" · "); }
     function draw() {
       var t = topicHere();
-      if (!t) { body.innerHTML = '<p>주제로 정한 번호의 보고서에서 나눠 줄 수 있어요. <a href="../review/index.html#tp-box">선생님 화면</a>에서 주제와 번호를 먼저 정해 주세요.</p>'; return; }
+      if (!t) { body.innerHTML = '<p>주제로 정한 번호의 보고서에서 나눠 줄 수 있어요. <a href="../review/index.html#topics">관리의 지정 주제</a>에서 주제와 번호를 먼저 정해 주세요.</p>'; return; }
       var d = now(), share = t.share || {}, names = CELLS.filter(function (c) { return share[c.k]; }).map(function (c) { return c.name; });
       body.innerHTML = "<p>체크한 칸이 \"" + esc(t.title) + "\"을 쓰는 아이들의 빈칸에 채워져요. 아이가 이미 쓴 칸은 바뀌지 않아요.</p>" +
         CELLS.map(function (c) {

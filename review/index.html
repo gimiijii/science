@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>제출 모아 보기 (선생님) · 💛 이지쌤의 이지한 과학 💛</title>
+<title>관리 (선생님) · 💛 이지쌤의 이지한 과학 💛</title>
 <meta name="claude:search" content="노란색 병아리 테마의 귀여운 과학 수업 웹사이트. 불편함 기록소, 탐구 설계, 탐구 결과 정리, 과학 게임 네 카테고리로 학생이 직접 기록하고 게임을 해요.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐥</text></svg>">
 <!-- 작업표시줄·홈 화면에 설치할 때 쓰는 아이콘 (흰 배경 병아리) -->
@@ -13,7 +13,7 @@
 <!-- 공통 디자인 (전체 디자인 담당) -->
 <link rel="stylesheet" href="../assets/style.css?v=19">
 <!-- 이 카테고리만의 디자인 -->
-<link rel="stylesheet" href="review.css?v=9">
+<link rel="stylesheet" href="review.css?v=10">
 <!-- 선생님 화면은 글씨를 조금 작게 (사용자 요청) -->
 <style>html { font-size: 87.5%; }</style>
 <meta name="robots" content="noindex">
@@ -27,11 +27,17 @@
 </header>
 <main class="wrap">
 <!-- ===== 여기부터 이 페이지 내용 ===== -->
-<div class="page-head"><div><h1>제출 모아 보기</h1><p>학생들이 제출한 탐구 설계와 결과 정리를 읽고 칸마다 피드백을 남겨요. 선생님 계정만 볼 수 있어요.</p></div></div>
+<div class="page-head"><div><h1>관리</h1><p>제출한 보고서를 읽고, 지정 주제를 적고, 학생 계정을 관리해요. 선생님 계정만 볼 수 있어요.</p></div></div>
 
 <div id="rv-gate" class="box empty"><span class="e">🐥</span>선생님 계정인지 확인하는 중이에요…</div>
 
 <div id="rv-app" hidden>
+  <div class="tabs" role="tablist" aria-label="선생님 화면">
+    <button class="tab" type="button" role="tab" data-tab="submissions">제출 보기</button>
+    <button class="tab" type="button" role="tab" data-tab="topics">지정 주제</button>
+    <button class="tab" type="button" role="tab" data-tab="students">학생 관리</button>
+  </div>
+  <div data-panel="submissions">
   <div class="box">
     <div class="rv-bar">
       <div class="tabs" role="tablist" aria-label="페이지">
@@ -55,9 +61,11 @@
   </div>
 
   <div id="rv-detail" hidden></div>
+  </div>
 
-  <details class="box rs-box" id="tp-box">
-    <summary><h2>탐구 주제와 번호 정하기</h2></summary>
+  <div data-panel="topics" hidden>
+  <section class="box rs-box" id="tp-box">
+    <h2>지정 주제와 번호 정하기</h2>
     <p class="tip">아이들이 "＋ 새 보고서"에서 선생님 지정 주제를 고르면 여기 적은 주제가 나오고, 정한 번호로 열려요. 자유 주제는 여기에 없는 빈 번호로 들어가요. 예) 1, 3, 5를 정해 두면 자유 주제는 2, 4, 6…</p>
     <form id="tp-form" novalidate>
       <div id="tp-list"></div>
@@ -68,10 +76,12 @@
     </form>
     <p class="rs-msg" id="tp-msg" role="status">불러오는 중이에요…</p>
     <p class="tip">나중에 추가한 번호를 이미 자기 주제로 쓰고 있는 아이는, 그 주제가 다른 빈 번호로 열려요. 쓴 글은 지워지지 않아요.</p>
-  </details>
+  </section>
+  </div>
 
-  <details class="box rs-box" id="rs-box" hidden>
-    <summary><h2>학생 비밀번호 초기화 · 학년도 바꾸기</h2></summary>
+  <div data-panel="students" hidden>
+  <section class="box rs-box" id="rs-box" hidden>
+    <h2>비밀번호 초기화와 학년도 바꾸기</h2>
     <p class="tip">비밀번호를 잊은 학생을 이름이나 학번으로 찾아 초기화해요. 학생은 임시 비밀번호(자기 학번)로 들어오면 바로 새 비밀번호를 정해요. 전에 쓰던 비밀번호를 그대로 써도 돼요. 저장한 탐구 설계·결과 정리, 제출과 피드백, 조별 탐구, 불편함 기록소 글은 그대로 이어져요.</p>
     <form id="rs-find" class="rs-row" novalidate>
       <label for="rs-year" class="sr-only">학년도</label><select id="rs-year"></select>
@@ -96,15 +106,17 @@
       </div>
     </div>
     <p class="rs-msg" id="rs-msg" role="status"></p>
-  </details>
+  </section>
+  </div>
 </div>
 <!-- ===== 여기까지 이 페이지 내용 ===== -->
 </main>
 <footer class="foot">이지쌤의 이지한 과학 · 선생님 전용 화면</footer>
-<script src="../assets/common.js?v=16"></script>
+<script src="../assets/common.js?v=17"></script>
 <script src="common-review.js?v=6"></script>
-<script src="teacher.js?v=5"></script>
+<script src="teacher.js?v=6"></script>
 <script src="reset.js?v=9"></script>
-<script src="topics.js?v=2"></script>
+<script src="topics.js?v=3"></script>
+<script src="tabs.js?v=1"></script>
 </body>
 </html>

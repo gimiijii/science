@@ -17,13 +17,21 @@
   var brand = document.querySelector(".brand");
   if (brand) brand.href = base + "index.html";
   var nav = document.querySelector(".menu");
-  if (nav) {
-    nav.innerHTML = pages.map(function (p) {
+  // 선생님(관리자)에게만 맨 위에 보이는 메뉴. 선생님인지는 로그인한 뒤 Firestore admins로 확인하고, 다음부터 바로 보이게 이 기기에 적어 둬요.
+  // 메뉴만 숨기는 게 아니라, 화면과 자료도 관리자 확인과 보안 규칙으로 막혀 있어요.
+  var TEACHER = ["review/index.html", "관리"];
+  function isTeacher() { var w = who(); return !!w && !!w.uid && localStorage.getItem("science:admin") === w.uid; }
+  function drawMenu() {
+    if (!nav) return;
+    nav.innerHTML = (isTeacher() ? [TEACHER].concat(pages) : pages).map(function (p) {
       if (!p) return "<hr>";
       var url = base + p[0];
       var cur = here === url.replace(/index\.html$/, "");
       return '<a href="' + url + '"' + (cur ? ' aria-current="page"' : "") + ">" + p[1] + "</a>";
     }).join("");
+  }
+  drawMenu();
+  if (nav) {
     // 좁은 화면: "☰ 메뉴"를 누르면 목록이 펼쳐져요 (넓은 화면에서는 단추가 숨어요)
     var topBar = document.querySelector(".top"), btn = document.createElement("button");
     btn.type = "button"; btn.className = "menu-btn"; btn.textContent = "☰ 메뉴";
@@ -47,11 +55,20 @@
     logout: function () { localStorage.removeItem("science:who"); location.reload(); },
     drawUser: drawUser
   };
+  window.siteAuth.ready.then(function (a) {
+    if (a.profile.year) return; // 학년도가 있으면 학생 계정이에요
+    return import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js").then(function (fs) {
+      return fs.getDoc(fs.doc(fs.getFirestore(a.app), "admins", a.user.uid));
+    }).then(function (s) {
+      if (s.exists()) localStorage.setItem("science:admin", a.user.uid); else localStorage.removeItem("science:admin");
+      drawMenu();
+    });
+  }).catch(function (e) { console.warn("선생님 확인 실패", e); });
   function drawUser() {
     var top = document.querySelector(".top-inner"); if (!top) return;
     var chip = top.querySelector(".user-chip");
     var w = who();
-    if (!w) { if (chip) chip.remove(); return; }
+    if (!w) { if (chip) chip.remove(); drawMenu(); return; }
     if (!chip) { chip = document.createElement("div"); chip.className = "user-chip"; top.appendChild(chip); }
     chip.innerHTML = '<span>' + (w.year ? esc(w.year) + ' · ' : '') + esc(w.sid) + ' ' + esc(w.name) + '</span><button type="button" class="btn ghost small">로그아웃</button>';
     chip.querySelector("button").onclick = function () { window.siteAuth.logout(); };

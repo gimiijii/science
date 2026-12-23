@@ -4,7 +4,6 @@
   var R = window.scienceReview, MAX = window.REPORT_MAX, LONG = 60;
   var $ = function (id) { return document.getElementById(id); };
   var F = null, ref = null, saved = [];
-  var direct = location.hash === "#tp-box"; // 탐구 설계의 "같이 쓸 내용"에서 왔을 때 (teacher.js가 주소를 바꾸기 전에 봐요)
   function msg(t, bad) { $("tp-msg").textContent = t || ""; $("tp-msg").className = "rs-msg" + (bad ? " bad" : ""); }
   function failed(e, what) {
     console.warn(e);
@@ -38,7 +37,6 @@
       saved = s.exists() ? s.data().list || [] : [];
       draw();
       $("tp-add").disabled = $("tp-save").disabled = false; // 불러온 뒤에만 열어요. 못 불러왔을 때 빈 목록으로 덮어쓰지 않게요
-      if (direct) { $("tp-box").open = true; $("tp-box").scrollIntoView(); }
       msg(saved.length ? "지금 주제 " + saved.length + "개예요." : "아직 적은 주제가 없어요.");
     });
   }).catch(function (e) { failed(e, "불러올"); });
