@@ -45,6 +45,7 @@
     stepsEl.value = (d.steps || []).filter(text).join("\n");
     $("p-ver").hidden = !hasContent(get("final"));
     document.querySelectorAll("[data-ver]").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.ver === ver ? "true" : "false"); });
+    document.dispatchEvent(new Event("topic:fill")); // 선생님이 정한 주제면 assets/topics.js가 채워요
   }
   function write(v, d) {
     if (!text(d.no)) d.no = String(window.REPORT_NO);

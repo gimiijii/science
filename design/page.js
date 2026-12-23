@@ -91,6 +91,7 @@
     var steps = d.steps && d.steps.length ? d.steps : ["", "", ""];
     steps.forEach(function (s) { addStep(s); });
     refresh();
+    document.dispatchEvent(new Event("topic:fill")); // 선생님이 정한 주제면 assets/topics.js가 채워요
   }
   function hasContent(d) {
     if (!d) return false;
