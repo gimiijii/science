@@ -702,8 +702,10 @@
       store.set("design:savedAt", t); dirty = false;
       fill(store.get("design:" + ver, {})); showSaved();
       toast("내 계정에 임시저장한 내용을 불러왔어요 🐥");
-    }).catch(function (e) { console.warn("임시저장 불러오기 실패", e); });
+    }).then(function () { document.dispatchEvent(new Event("design:checked")); }).catch(function (e) { console.warn("임시저장 불러오기 실패", e); });
   }
+  // 선생님이 나눠 준 내용이 빈칸에 채워졌을 때 (assets/share.js)
+  document.addEventListener("design:refill", function () { fill(store.get("design:" + ver, {})); if (!openId) renderOverview(); });
   document.addEventListener("science:auth", connect);
   (function wait(n) {
     if (window.scienceCloud) { if (window.scienceCloud.onChange) window.scienceCloud.onChange(connect); connect(); }

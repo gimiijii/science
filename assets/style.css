@@ -222,9 +222,18 @@ html.need-login main, html.need-login .foot, html.need-login .menu, html.need-lo
 .rp-item i { color: var(--muted); font-style: normal; }
 .rp-item:hover { border-color: var(--sun-deep); }
 .rp-item[aria-current] { background: var(--lemon); border-color: var(--lemon); }
-.rp-topic { font: inherit; color: inherit; text-align: left; cursor: pointer; border-style: dashed; } /* 아직 시작하지 않은 선생님 주제 */
-.rp-topic em { margin-left: auto; flex: none; font-style: normal; font-weight: 700; color: var(--honey); }
-.rp-topic:focus-visible { outline: 2px solid var(--honey); outline-offset: -2px; }
+/* ＋ 새 보고서: 선생님 지정 주제 / 자유 주제 고르기 */
+.rp-pick { margin-top: 10px; }
+.rp-ask { margin: 0 0 6px; font-weight: 700; }
+.rp-pick .rp-item { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.rp-pick .rp-item:focus-visible { outline: 2px solid var(--honey); outline-offset: -2px; }
+.rp-kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; }
+.rp-kinds .rp-item { flex-direction: column; gap: 0; padding: 10px 14px; }
+.rp-kinds .rp-item span { color: var(--muted); font-size: .9rem; white-space: normal; }
+.rp-kinds .rp-item[aria-expanded="true"] { background: var(--lemon); border-color: var(--lemon); }
+.rp-topics { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 300px; overflow-y: auto; }
+.rp-topics .rp-item { flex: none; }
+.rp-topics em { margin-left: auto; flex: none; font-style: normal; font-weight: 700; color: var(--honey); }
 .rp-none { margin: 0; color: var(--muted); }
 .rp-bar .ex { font-size: .85rem; color: var(--muted); }
 body > .wrap > .page-head.home h1 { font-size: 1.5rem; } /* 홈 제목은 작게 (선생님 요청: 최대 24px) */
