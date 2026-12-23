@@ -193,7 +193,36 @@
     return strip(a) === strip(b);
   }
 
+  // ---------- 초안 → 통과 → 최종안 (사용자 요청 2026-12-23) ----------
+  // 제출 문서의 stage: "draft"(초안을 내는 중, 없으면 이것) | "final"(초안이 통과돼 최종안을 내는 중)
+  // 선생님이 초안을 통과시키면 draftApproved = true, 그때의 피드백은 draftFeedback에 남아 최종안 맨 위에 보여요.
+  // 이 기능 전에 통과된 제출(stage 없음, status approved)도 초안이 통과된 것으로 봐요.
+  function stageOf(sub) { return sub && sub.stage === "final" ? "final" : "draft"; }
+  function draftDone(sub) { return !!(sub && (sub.draftApproved || sub.stage === "final" || (sub.status === "approved" && !sub.stage))); }
+  function draftFeedback(sub) { return sub ? sub.draftFeedback || (!sub.stage && sub.status === "approved" ? sub.feedback : null) : null; }
+  var STAGE_LABEL = {
+    draft: { submitted: "초안 제출함", resubmitted: "초안 다시 제출함", feedback: "초안 되돌려 보냄", approved: "초안 통과 · 최종안 쓸 차례" },
+    final: { submitted: "최종안 제출함", resubmitted: "최종안 다시 제출함", feedback: "최종안 되돌려 보냄", approved: "최종안 통과 🎉" }
+  };
+  function label(sub) { return sub ? (STAGE_LABEL[stageOf(sub)][sub.status] || "") : "아직 제출 전"; }
+
+  // 선생님 화면: 제출본을 학생 화면(store)과 같은 모양으로 바꿔요. assets/common.js의 "?rvview=1"이 이것으로 페이지를 채워요.
+  function viewStore(page, data, photo) {
+    data = data || {};
+    if (page === "design") return { "design:draft": data.draft || {}, "design:final": data.final || {}, "design:ver": hasFinal(page, data) ? "final" : "draft" };
+    var o = { photo: photo || "" }, parts = data.ver === "final" ? [["draft", data.draft || {}], ["final", data]] : [["draft", data]];
+    parts.forEach(function (p) {
+      var pre = p[0] === "final" ? "results:final:" : "", d = p[1];
+      o[pre + "form:results"] = d.info || {}; o[pre + "form:results-obs"] = d.obs || {}; o[pre + "form:results-text"] = d.text || {};
+      o[pre + "rows"] = (d.rows || []).map(function (r) { return r && r.v ? r.v : r || []; });
+      o[pre + "trials"] = d.trials || 3; o[pre + "match"] = d.match || ""; o[pre + "gtype"] = d.gtype || "bar"; o[pre + "graphs"] = d.graphs || [];
+    });
+    o["results:ver"] = data.ver === "final" ? "final" : "draft";
+    return o;
+  }
+
   window.scienceReview = {
+    stageOf: stageOf, draftDone: draftDone, draftFeedback: draftFeedback, label: label, viewStore: viewStore,
     same: same,
     collect: function (page) { return COLLECT[page](); },
     sections: sections, hasContent: hasContent, hasFinal: hasFinal, notes: notes, STATUS: STATUS, PAGE_NAME: PAGE_NAME, when: when, ready: ready,
