@@ -53,9 +53,9 @@
     { key: "question", label: "1. 탐구 질문", go: "#design [name=question]", show: function (d) { return lines(d.question); } },
     { key: "iv", label: "2. 조작 변인", go: "#design [name=ivTerm]", show: function (d) {
       return row3("과학 용어", d.ivTerm, "도구", d.ivTool, "단위", d.ivUnit); } },
-    { key: "iv1", label: "구체화1 (무엇을 어떻게?)", go: "#design [name=iv1]", show: function (d) { return lines(d.iv1); } },
-    { key: "iv2", label: "구체화2 (숫자 정하기)", go: "#design [name=iv2]", show: function (d) { return lines(d.iv2); } },
-    { key: "iv3", label: "구체화3 (어떻게 바꿀까?)", go: "#design [name=iv3]", show: function (d) { return lines(d.iv3); } },
+    { key: "iv1", label: "① 어떻게 바꿀까?", go: "#design [name=iv1]", show: function (d) { return lines(d.iv1); } },
+    { key: "iv2", label: "② 몇으로 바꿀까?", go: "#design [name=iv2]", show: function (d) { return lines(d.iv2); } },
+    { key: "iv3", label: "③ 준비물을 어떻게 쓸까?", go: "#design [name=iv3]", show: function (d) { return lines(d.iv3); } },
     { key: "dv", label: "2. 종속 변인", go: "#design [name=dvTerm]", show: function (d) {
       return row3("무엇을", d.dvTerm, "도구", d.dvTool, "단위", d.dvUnit) + (t(d.dvHow) ? "<br><small>측정 방법:</small> " + lines(d.dvHow) : ""); } },
     { key: "cv", label: "3. 통제 변인", go: "#design [name=cv1]", show: function (d) {

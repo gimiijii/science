@@ -91,7 +91,7 @@ main > .dz-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 
 .q-tip:empty { display: none; }
 #q-make { margin-top: 8px; }
 /* 2단계 변인 정하기: 학습지와 같은 표 하나. 칸은 표의 줄로만 나누고 입력 칸에는 테두리를 두지 않아요 */
-#st2 .tip { max-width: 760px; }
+#st2 .tip { max-width: 760px; margin-top: 18px; }
 .vt { max-width: 760px; font-size: .95rem; line-height: 1.5; border: 1px solid #cfc6a6; border-radius: var(--round); overflow: hidden; background: #fff; }
 .vt-head, .vt-cells { display: grid; grid-template-columns: 1.3fr 1fr .8fr; }
 .vt-head > * + *, .vt-cells > * + * { border-left: 1px solid var(--line); }
@@ -101,19 +101,28 @@ main > .dz-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 
 .vt-head span:nth-child(2) { border-left: 0; }
 .vt-head small { font-weight: 400; color: var(--muted); }
 .vt-row { border-top: 1px solid var(--line); }
-.vt-row.dv { border-top: 2px solid var(--ink); }
 .vt-row h3 { margin: 0; padding: 6px 12px; background: var(--bg); font-size: 1rem; line-height: 1.45; border-bottom: 1px solid var(--line); word-break: keep-all; }
 .vt-row h3 small { font-weight: 400; font-size: .85rem; color: var(--muted); }
-.vt-cells > div { min-width: 0; padding: 2px; }
-#design .vt input, #design .vt textarea { border: 1px solid transparent; border-radius: 8px; background: transparent; }
+.vt-cells > div { min-width: 0; padding: 4px 2px; align-content: center; }
+#design .vt input { border: 1px solid transparent; border-radius: 8px; background: transparent; }
 #design .vt-cells input { text-align: center; padding: 4px; font-weight: 600; }
 #design .vt-cells input::placeholder { font-weight: 400; }
-.vt-q { border-top: 1px solid var(--line); padding: 6px 12px 8px; }
-.vt-q label { margin: 0; font-weight: 400; word-break: keep-all; }
-#design .vt-q input, #design .vt-q textarea { border-bottom-color: #b9b196; border-radius: 0; padding: 2px 4px; }
-#design .vt-q textarea { display: block; min-height: 0; resize: none; field-sizing: content; } /* 한 줄로 시작해서 길게 쓰면 저절로 늘어나요 */
-@supports not (field-sizing: content) { #design .vt-q textarea { min-height: 52px; resize: vertical; } }
-#design .vt input:focus, #design .vt textarea:focus { background: var(--bg); border-color: var(--sun-deep); }
+/* 표 아래 질문: 상자 없이, ①②③을 노란 줄로 이어요 */
+.vq { max-width: 760px; margin-top: 20px; }
+.vq h3 { margin: 0 0 10px; font-size: 1.05rem; }
+.vq ol { list-style: none; margin: 0 0 22px; padding: 0; counter-reset: vq; }
+.vq li { counter-increment: vq; position: relative; padding: 0 0 14px 38px; }
+.vq li::before { content: counter(vq); position: absolute; left: 0; top: 0; z-index: 1; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); font-weight: 700; font-size: .95rem; }
+.vq li:not(:last-child)::after { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; width: 2px; background: var(--sun); }
+.vq li:last-child { padding-bottom: 0; }
+.vq label { margin: 0; font-weight: 600; line-height: 1.6; word-break: keep-all; }
+.vq mark { background: var(--lemon); color: inherit; border-radius: 4px; padding: 1px 4px; font-weight: 700; }
+#design .vq input, #design .vq textarea { border: 1px solid transparent; border-bottom-color: #b9b196; border-radius: 0; background: transparent; padding: 3px 4px; }
+#design .vq textarea { display: block; min-height: 0; resize: none; field-sizing: content; } /* 한 줄로 시작해서 길게 쓰면 저절로 늘어나요 */
+@supports not (field-sizing: content) { #design .vq textarea { min-height: 56px; resize: vertical; } }
+#design .vq input:focus, #design .vq textarea:focus { background: var(--bg); border-color: var(--sun-deep); }
+#design .vq .changed { border-color: #ffa8a8; background: #fff5f5; }
+#design .vt input:focus { background: var(--bg); border-color: var(--sun-deep); }
 #design .vt .changed { border-color: #ffa8a8; background: #fff5f5; }
 @media screen and (min-width: 700px) {
   .vt-head { grid-template-columns: 152px 1.3fr 1fr .8fr; }
@@ -121,7 +130,7 @@ main > .dz-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 
   .vt-head span:nth-child(2) { border-left: 1px solid var(--line); }
   .vt-row { display: grid; grid-template-columns: 152px minmax(0, 1fr); }
   .vt-row h3 { padding: 6px 10px; white-space: nowrap; display: flex; flex-direction: column; justify-content: center; border-bottom: 0; border-right: 1px solid var(--line); }
-  .vt-head > *, .vt-in { min-width: 0; }
+  .vt-head > * { min-width: 0; }
 }
 .ex { display: block; font-weight: 400; font-size: .85rem; color: var(--muted); }
 span.ex.inline { display: inline; }
