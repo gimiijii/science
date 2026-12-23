@@ -27,17 +27,17 @@
 </header>
 <main class="wrap">
 <!-- ===== 여기부터 이 페이지 내용 ===== -->
-<div class="page-head"><div><h1>관리</h1><p>제출한 보고서를 읽고, 지정 주제를 적고, 학생 계정을 관리해요. 선생님 계정만 볼 수 있어요.</p></div></div>
+<div class="page-head"><div><h1>관리</h1><p>지정 주제와 번호를 정하고, 제출한 보고서를 읽고, 학생 계정을 관리해요. 선생님 계정만 볼 수 있어요.</p></div></div>
 
 <div id="rv-gate" class="box empty"><span class="e">🐥</span>선생님 계정인지 확인하는 중이에요…</div>
 
 <div id="rv-app" hidden>
   <div class="tabs" role="tablist" aria-label="선생님 화면">
-    <button class="tab" type="button" role="tab" data-tab="submissions">제출 보기</button>
     <button class="tab" type="button" role="tab" data-tab="topics">지정 주제</button>
+    <button class="tab" type="button" role="tab" data-tab="submissions">제출 보기</button>
     <button class="tab" type="button" role="tab" data-tab="students">학생 관리</button>
   </div>
-  <div data-panel="submissions">
+  <div data-panel="submissions" hidden>
   <div class="box">
     <div class="rv-bar">
       <div class="tabs" role="tablist" aria-label="페이지">
@@ -63,7 +63,7 @@
   <div id="rv-detail" hidden></div>
   </div>
 
-  <div data-panel="topics" hidden>
+  <div data-panel="topics">
   <section class="box rs-box" id="tp-box">
     <h2>지정 주제와 번호 정하기</h2>
     <p class="tip">아이들이 "＋ 새 보고서"에서 선생님 지정 주제를 고르면 여기 적은 주제가 나오고, 정한 번호로 열려요. 자유 주제는 여기에 없는 번호로 들어가요. 예) 1, 3, 5를 정해 두면 자유 주제는 2, 4, 6…</p>
@@ -118,6 +118,6 @@
 <script src="teacher.js?v=7"></script>
 <script src="reset.js?v=9"></script>
 <script src="topics.js?v=4"></script>
-<script src="tabs.js?v=1"></script>
+<script src="tabs.js?v=2"></script>
 </body>
 </html>
