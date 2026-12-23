@@ -73,6 +73,7 @@
   }
   function fill(d) {
     d = d || {};
+    lastBuilt = null;
     pain = d.pain && d.pain.title ? d.pain : null;
     drawPain();
     Array.prototype.forEach.call(f.elements, function (el) {
@@ -149,21 +150,32 @@
   f.qThing.addEventListener("input", drawJosa);
   f.qResult.addEventListener("input", drawJosa);
   var VERB = { "늘리면": "늘린다", "줄이면": "줄인다" };
-  document.getElementById("q-make").addEventListener("click", function () {
+  // 네 군데를 다 채우면 { t, d, r, q(질문), iv1 }, 아니면 null
+  function builtQuestion() {
     var t = f.qThing.value.trim(), d = f.qDir.value, r = f.qResult.value.trim(), e = f.qRes.value;
-    if (!t || !r) { toast(!t ? "조작 변인을 적어 주세요" : "종속 변인을 적어 주세요"); (t ? f.qResult : f.qThing).focus(); return; }
-    if (!d || !e) { toast(!d ? "늘리면/줄이면 중에 골라 주세요" : "늘어날까/줄어들까 중에 골라 주세요"); return; }
-    var q = t + josa(t, "을", "를") + " " + d + " " + r + josa(r, "은", "는") + " " + e;
-    if (f.question.value.trim() && f.question.value.trim() !== q && !confirm("지금 적힌 탐구 질문을 새 질문으로 바꿀까요?")) return;
-    f.question.value = q;
-    var filled = false;
-    if (!f.ivTerm.value.trim()) { f.ivTerm.value = t; filled = true; }
-    // 비어 있거나, 반대 방향으로 저절로 적힌 문장이면 새로 적어 줘요
-    var head = t + josa(t, "을", "를") + " ", other = head + VERB[d === "늘리면" ? "줄이면" : "늘리면"];
-    if (!f.iv1.value.trim() || f.iv1.value.trim() === other) { f.iv1.value = head + VERB[d]; filled = true; }
-    if (!f.dvTerm.value.trim()) { f.dvTerm.value = r; filled = true; }
-    save();
-    toast(filled ? "질문 완성! 2번 변인 칸에도 미리 적어 뒀어요 🐥" : "질문을 넣었어요 🐥");
+    if (!t || !r || !d || !e) return null;
+    var head = t + josa(t, "을", "를") + " ";
+    return { t: t, r: r, q: head + d + " " + r + josa(r, "은", "는") + " " + e, iv1: head + VERB[d] };
+  }
+  // 빈칸을 고칠 때마다 탐구 질문과 2번 변인 칸을 따라 바꿔요. 직접 쓰거나 고친 글은 건드리지 않아요.
+  var lastBuilt = null; // 바로 전에 저절로 만든 문장
+  function autoQuestion(force) {
+    var b = builtQuestion(), was = lastBuilt || {}; if (!b) return;
+    function follow(name, now, before) {
+      var v = f[name].value.trim();
+      if (!v || v === before) f[name].value = now;
+    }
+    if (force) f.question.value = b.q; else follow("question", b.q, was.q);
+    if (f.question.value !== b.q) return;
+    follow("ivTerm", b.t, was.t); follow("iv1", b.iv1, was.iv1); follow("dvTerm", b.r, was.r);
+  }
+  // 폼의 저장(save)보다 먼저 움직여요: 이 칸들에서 바로 듣고, 저장은 폼까지 올라간 다음에 해요
+  document.querySelectorAll("#st1 .qline").forEach(function (el) {
+    el.addEventListener("input", function () { autoQuestion(); });
+  });
+  document.getElementById("q-make").addEventListener("click", function () {
+    if (!confirm("지금 적힌 탐구 질문을 위 빈칸으로 만든 질문으로 바꿀까요?")) return;
+    autoQuestion(true); save(); f.question.focus();
   });
 
   // ---------- 1. 불편함 기록소에서 불러오기 ----------
@@ -172,12 +184,15 @@
   var FACES = { 1: "😐", 2: "😣", 3: "😫" };
   var pains = null, painLoading = false, painMe = {};
   function pid(k) { return document.getElementById("pain-" + k); }
-  // 고르는 상자는 하나예요. 탐구 정보를 열면 주제 칸 아래에, 탐구 질문을 열면 질문 칸 위에 보여요.
+  // 고르는 상자는 하나예요. 탐구 정보를 열면 주제 칸 아래에, 탐구 질문을 열면 맨 아래에 보여요.
   function inTopic() { return !!document.querySelector("#st0 #pain"); }
   function placePain(id) {
     var box = document.getElementById("pain");
     if (id === "st0") document.querySelector("#st0 > .done-bar").insertAdjacentElement("beforebegin", box);
-    if (id === "st1") document.querySelector("#st1 > .ask").insertAdjacentElement("afterend", box);
+    if (id === "st1") document.querySelector("#st1 > .done-bar").insertAdjacentElement("beforebegin", box);
+    // 고른 불편함: 탐구 질문에서는 맨 위에 보여요
+    if (id === "st1") document.querySelector("#st1 > h2").insertAdjacentElement("afterend", pid("pick"));
+    else box.prepend(pid("pick"));
     pid("panel").hidden = true;
     lockPain(); drawPain();
   }
@@ -201,10 +216,10 @@
     box.innerHTML = pain ? '<div><b class="pain-t">' + esc(pain.title) + "</b>" +
       (pain.place ? ' <span class="pain-tag">' + esc(pain.place) + "</span>" : "") +
       (pain.why ? '<p><b>왜?</b> ' + esc(pain.why) + "</p>" : "") +
-      (inTopic() ? "" : '<p class="ex">이 불편함에서 <b>바꿔 볼 수 있는 것</b>은 뭘까? 그러면 <b>무엇이 달라질까?</b></p>') + "</div>" +
+      "</div>" +
       '<button type="button" class="btn ghost small" id="pain-off">빼기</button>' : "";
     pid("help").hidden = !!pain;
-    pid("help").textContent = inTopic() ? "친구들과 내가 적은 불편함을 골라 탐구 주제로 정해요. (꼭 안 해도 돼요)" : "친구들과 내가 적은 불편함을 보면서 질문을 만들어요. (꼭 안 해도 돼요)";
+    pid("help").textContent = "친구들과 내가 적은 불편함을 골라 탐구 주제로 정해요. (꼭 안 해도 돼요)";
     painLabel();
   }
   function painLabel() {
@@ -291,7 +306,7 @@
     if (!painToTopic(x.title, before)) return;
     pain = { id: x.id, title: x.title, why: x.why, place: x.place };
     showPains(false); drawPain(); save();
-    document.getElementById("pain").scrollIntoView({ block: "center" });
+    pid("pick").scrollIntoView({ block: "center" });
     if (inTopic()) { f.topic.focus({ preventScroll: true }); toast("불편함을 가져왔어요. 주제는 고쳐 써도 돼요 🐥"); return; }
     f.qThing.focus({ preventScroll: true });
     toast("불편함을 가져왔어요. 이제 질문을 만들어 볼까요? 🐥");
@@ -375,7 +390,14 @@
   function refresh() {
     var q = f.question.value.trim();
     var qc = { dir: DIR.test(q), res: q.length > 10 && /(될까|달라|변할|할까|일까|질까|날까|들까)/.test(q), mark: /\?$/.test(q) };
-    document.querySelectorAll("#q-check li").forEach(function (li) { li.classList.toggle("ok", !!qc[li.dataset.k]); });
+    // 고칠 곳이 있을 때만 한 줄로 알려 줘요
+    document.getElementById("q-tip").textContent = !q ? "" :
+      !qc.dir ? "무엇을 어떻게 바꾸는지 넣어 볼까요? (늘리면, 줄이면, 높이면…)" :
+      !qc.res ? "그러면 무엇이 달라질지 넣어 볼까요? (늘어날까, 줄어들까…)" :
+      !qc.mark ? "물음표(?)로 끝내 볼까요?" : "";
+    var built = builtQuestion();
+    if (built) lastBuilt = built;
+    document.getElementById("q-make").hidden = !built || !q || q === built.q;
 
     var st = [
       ["1 질문", !!q],

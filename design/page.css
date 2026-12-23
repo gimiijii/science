@@ -7,25 +7,33 @@
 .progress .jump { display: flex; gap: 6px; flex-wrap: wrap; }
 .progress .jump a { text-decoration: none; padding: 0 10px; border-radius: 999px; background: #fff; border: 1px solid var(--line); }
 .progress .jump a.done { background: var(--mint); border-color: #69db7c; }
-.ask { color: var(--muted); margin: -6px 0 10px; }
+.ask { word-break: keep-all; color: var(--muted); margin: -6px 0 10px; }
 .grid5 { display: grid; grid-template-columns: .7fr 1fr 2fr; gap: 0 14px; }
 .grid5 .wide { grid-column: span 2; }
 @media (max-width: 640px) { .grid5 { grid-template-columns: 1fr; } .grid5 .wide { grid-column: auto; } }
-.builder { background: var(--bg); border-radius: 12px; padding: 16px 18px; }
-.builder .sent { margin-top: 14px; }
-.builder .sent > label { margin: 0 0 4px; }
-.sent-in { display: flex; align-items: center; gap: 8px; }
-.sent-in input { flex: 1; min-width: 0; }
-.sent-in span { flex: none; }
-.dir { position: relative; margin-top: 8px; }
-.dir label { background: #fff; font-weight: 700; padding: 6px 16px; }
-.dir label::before { content: "○ "; color: #b3a878; }
-.dir input:checked + label::before { content: "✔ "; color: var(--ink); }
-.check { list-style: none; padding: 0; margin: 8px 0 0; font-size: .92rem; }
-.check li { margin: 2px 0; color: var(--muted); }
-.check li::before { content: "○ "; color: #b3a878; }
-.check li.ok { color: var(--ink); }
-.check li.ok::before { content: "✅ "; }
+/* 1단계 탐구 질문 만들기: 상자 없이 줄로만 나누고, 문장을 읽듯이 채워요 */
+.qrow { display: grid; gap: 6px 24px; padding: 18px 0; border-top: 1px solid var(--line); }
+.qrow:first-child { border-top: 0; padding-top: 6px; }
+.qrow > label { margin: 0; }
+.qline { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.qword { display: flex; align-items: baseline; gap: 8px; flex: 1 1 240px; max-width: 460px; min-width: 0; font-size: 1.15rem; }
+.qword input[type=text] { flex: 1; min-width: 0; padding: 6px 4px; border: 0; border-bottom: 2px solid var(--line); border-radius: 0; background: none; font-weight: 600; }
+.qword input[type=text]::placeholder { font-weight: 400; }
+.qword input[type=text]:focus { border-color: var(--sun-deep); }
+.qword span { flex: none; min-width: 2.6em; }
+.qpick { position: relative; display: flex; flex: 0 0 224px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+.qpick input { position: absolute; opacity: 0; }
+.qpick label { flex: 1; margin: 0; padding: 8px 6px; text-align: center; white-space: nowrap; font-weight: 500; cursor: pointer; }
+.qpick label + input + label { border-left: 1px solid var(--line); }
+.qpick label:hover { background: var(--bg); }
+.qpick input:checked + label { background: var(--sun); font-weight: 700; }
+.qpick input:focus-visible + label { box-shadow: inset 0 0 0 2px var(--honey); }
+#design #g-q { display: block; min-height: 76px; font-size: 1.15rem; font-weight: 600; line-height: 1.6; }
+#g-q::placeholder { font-weight: 400; }
+.q-tip { margin: 6px 0 0; font-size: .92rem; color: var(--muted); }
+.q-tip:empty { display: none; }
+#q-make { margin-top: 8px; }
+@media screen and (min-width: 700px) { .qrow { grid-template-columns: 180px minmax(0, 1fr); align-items: center; } .qrow > label small { display: block; } .qrow:last-child { align-items: start; } }
 .vcard { margin-top: 12px; }
 .vcard h3 { padding-bottom: 6px; border-bottom: 1px solid var(--sun); }
 .vcard.dv h3 { border-color: #8ce99a; }
@@ -66,7 +74,7 @@ details.hint div { background: var(--bg); border-radius: 10px; padding: 10px 14p
 .selfcheck li small { display: block; color: var(--muted); }
 .print-only { display: none; }
 @media print {
-  .progress, .builder, .pick, details.hint, .proc .x, .tip, .ask, .check, #self { display: none !important; }
+  .progress, .pick, details.hint, .proc .x, .tip, .ask, #self { display: none !important; }
   .page-head, .ex { display: none !important; }
   ::placeholder { color: transparent; }
   .print-only { display: block; font-family: var(--font); font-weight: 700; font-size: 1.3rem; margin: 0 0 8px; }
@@ -226,7 +234,7 @@ details.hint div { background: var(--bg); border-radius: 10px; padding: 10px 14p
 
 /* 글 쓰는 칸은 크게 */
 @media screen {
-  #design .step textarea:not(.proc textarea):not(#g-iv3) { min-height: 120px; }
+  #design .step textarea:not(.proc textarea):not(#g-iv3):not(#g-q) { min-height: 120px; }
   #design .proc textarea { min-height: 60px; }
 }
 
@@ -237,3 +245,11 @@ details.hint div { background: var(--bg); border-radius: 10px; padding: 10px 14p
   main > .gm-join { margin-bottom: 20px; }
 }
 #st0 .pain { margin: 14px 0 0; }
+/* 1단계에서는 고른 불편함을 맨 위에 한 줄로, 찾아보기는 맨 아래에 조용히 */
+#st1 > .pain-pick { background: none; border-radius: 0; padding: 0 0 14px; margin: 0; border-bottom: 1px solid var(--line); }
+#st1 > .pain-pick .pain-t { font-size: 1rem; }
+#st1 > .pain-pick + .ask { margin-top: 14px; }
+#st1 .pain { margin: 10px 0 0; }
+#st1 #pain-open { border: 0; background: none; padding: 0; font-size: .92rem; color: var(--honey); }
+#st1 #pain-open:hover { text-decoration: underline; }
+#st1 #pain-help { display: none; }

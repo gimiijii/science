@@ -13,7 +13,7 @@
 <!-- 공통 디자인 (전체 디자인 담당) -->
 <link rel="stylesheet" href="../assets/style.css?v=19">
 <!-- 이 카테고리만의 디자인 -->
-<link rel="stylesheet" href="page.css?v=15">
+<link rel="stylesheet" href="page.css?v=16">
 </head>
 <body>
 <header class="top">
@@ -61,8 +61,43 @@
   <!-- 1. 탐구 질문 -->
   <section class="box step" id="st1">
     <h2>탐구 질문 만들기</h2>
-    <p class="ask">무엇을 어떻게 바꾸면 무엇이 어떻게 될까?</p>
-    <!-- 불편함 고르기: 탐구 주제(st0)를 열면 그 칸 아래로 옮겨 가요 (page.js의 placePain) -->
+    <p class="ask">빈칸을 채우면 탐구 질문이 저절로 만들어져요.</p>
+    <!-- 왼쪽 이름 · 오른쪽 쓰는 칸, 줄로만 나눠요. 네 군데를 다 채우면 page.js의 autoQuestion이 질문을 적어요 -->
+    <div class="qrows">
+      <div class="qrow no-print">
+        <label for="q-thing">조작 변인 <small>내가 바꾸는 것</small></label>
+        <div class="qline">
+          <span class="qword"><input type="text" id="q-thing" name="qThing" placeholder="예) 전압"><span id="q-j1">을/를</span></span>
+          <div class="qpick" role="radiogroup" aria-label="조작 변인을 어떻게 바꿀까?">
+            <input type="radio" name="qDir" id="q-d1" value="늘리면"><label for="q-d1">늘리면</label>
+            <input type="radio" name="qDir" id="q-d2" value="줄이면"><label for="q-d2">줄이면</label>
+          </div>
+        </div>
+      </div>
+      <div class="qrow no-print">
+        <label for="q-result">종속 변인 <small>그 결과로 달라지는 것</small></label>
+        <div class="qline">
+          <span class="qword"><input type="text" id="q-result" name="qResult" placeholder="예) 전류의 세기"><span id="q-j2">은/는</span></span>
+          <div class="qpick" role="radiogroup" aria-label="종속 변인은 어떻게 될까?">
+            <input type="radio" name="qRes" id="q-r1" value="늘어날까?"><label for="q-r1">늘어날까?</label>
+            <input type="radio" name="qRes" id="q-r2" value="줄어들까?"><label for="q-r2">줄어들까?</label>
+          </div>
+        </div>
+      </div>
+      <div class="qrow">
+        <label for="g-q">탐구 질문 <small class="no-print">고쳐 써도 돼요</small></label>
+        <div>
+          <textarea id="g-q" name="question" rows="2" placeholder="예) 전압을 늘리면 전류의 세기는 늘어날까?"></textarea>
+          <p class="q-tip no-print" id="q-tip" role="status"></p>
+          <button class="btn ghost small no-print" type="button" id="q-make" hidden>위 빈칸으로 다시 만들기</button>
+        </div>
+      </div>
+    </div>
+    <details class="hint"><summary>질문이 잘 안 떠오르면?</summary><div>
+      <b>바꿀 수 있는 것</b>(전압, 온도, 거리, 시간…)을 하나, 그래서 <b>달라질 것 같은 것</b>(빠르기, 밝기, 개수, 길이…)을 하나 골라요.<br>
+      예) 설탕의 양을 늘리면 다 녹는 데 걸리는 시간은 늘어날까?
+    </div></details>
+    <!-- 불편함 고르기: 탐구 주제(st0)를 열면 그 칸 아래로 옮겨 가요. 고른 불편함(#pain-pick)은 여기서는 맨 위에 보여요 (page.js의 placePain) -->
     <div class="pain no-print" id="pain">
       <div class="pain-pick" id="pain-pick" hidden></div>
       <div class="pain-bar">
@@ -79,43 +114,6 @@
         <p class="pain-st" id="pain-st" role="status"></p>
         <div class="pain-list" id="pain-list"></div>
       </div>
-    </div>
-    <div class="two">
-    <div class="builder no-print">
-      <b>빈칸을 채우면 질문이 만들어져요</b>
-      <div class="sent iv">
-        <label for="q-thing">조작 변인 <small>내가 바꾸는 것</small></label>
-        <div class="sent-in"><input type="text" id="q-thing" name="qThing" placeholder="예) 전압"><span id="q-j1">을/를</span></div>
-        <div class="chips dir" role="radiogroup" aria-label="조작 변인을 어떻게 바꿀까?">
-          <input type="radio" name="qDir" id="q-d1" value="늘리면"><label for="q-d1">늘리면</label>
-          <input type="radio" name="qDir" id="q-d2" value="줄이면"><label for="q-d2">줄이면</label>
-        </div>
-      </div>
-      <div class="sent dv">
-        <label for="q-result">종속 변인 <small>그 결과로 달라지는 것</small></label>
-        <div class="sent-in"><input type="text" id="q-result" name="qResult" placeholder="예) 전류의 세기"><span id="q-j2">은/는</span></div>
-        <div class="chips dir" role="radiogroup" aria-label="종속 변인은 어떻게 될까?">
-          <input type="radio" name="qRes" id="q-r1" value="늘어날까?"><label for="q-r1">늘어날까?</label>
-          <input type="radio" name="qRes" id="q-r2" value="줄어들까?"><label for="q-r2">줄어들까?</label>
-        </div>
-      </div>
-      <div class="row" style="margin-top:10px"><button class="btn small" type="button" id="q-make">탐구 질문 칸에 넣기</button><span class="ex inline">넣은 뒤에 자연스럽게 다듬어도 돼요.</span></div>
-    </div>
-    <div>
-    <label for="g-q">탐구 질문</label>
-    <textarea id="g-q" name="question" placeholder="예) 광원과 검정말 사이의 거리를 늘리면 1분 동안 나오는 기포 수는 줄어들까?"></textarea>
-    <ul class="check no-print" id="q-check">
-      <li data-k="dir">'어떻게'가 구체적이에요 (늘리면, 줄이면, 세지면, 약해지면 …)</li>
-      <li data-k="res">무엇이 달라지는지 들어 있어요</li>
-      <li data-k="mark">물음표(?)로 끝나는 질문이에요</li>
-    </ul>
-    <details class="hint"><summary>질문이 잘 안 떠오르면?</summary><div>
-      ① 내가 <b>바꿀 수 있는 것</b>(전압, 온도, 거리, 양, 시간…)을 하나 골라요.<br>
-      ② 그걸 바꾸면 <b>달라질 것 같은 것</b>(빠르기, 밝기, 개수, 길이…)을 하나 골라요.<br>
-      ③ "①을 늘리면/줄이면 ②는 늘어날까/줄어들까?"로 이어 붙여요.<br>
-      예) 물의 온도를 높이면 설탕이 다 녹는 데 걸리는 시간은 줄어들까?
-    </div></details>
-    </div>
     </div>
   </section>
 
@@ -263,7 +261,7 @@
 <script src="../assets/topics.js?v=2"></script>
 <script src="../assets/reports.js?v=12"></script>
 <script src="../assets/share.js?v=2"></script>
-<script src="page.js?v=15"></script>
+<script src="page.js?v=16"></script>
 <script src="../review/submit.js?v=10" data-page="design"></script>
 </body>
 </html>
