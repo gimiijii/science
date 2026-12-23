@@ -121,7 +121,7 @@ main > .dz-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 
 .q-tip:empty { display: none; }
 #q-make { margin-top: 8px; }
 /* 2단계 변인 정하기: 학습지와 같은 표 하나. 칸은 표의 줄로만 나누고 입력 칸에는 테두리를 두지 않아요 */
-.vt { font-size: .95rem; line-height: 1.5; border: 1px solid #cfc6a6; border-radius: var(--round); overflow: hidden; background: #fff; }
+.vt { max-width: 760px; font-size: .95rem; line-height: 1.5; border: 1px solid #cfc6a6; border-radius: var(--round); overflow: hidden; background: #fff; }
 .vt-head, .vt-cells { display: grid; grid-template-columns: 1.3fr 1fr .8fr; }
 .vt-head > * + *, .vt-cells > * + * { border-left: 1px solid var(--line); }
 .vt-head { background: var(--lemon); font-weight: 700; text-align: center; word-break: keep-all; }
