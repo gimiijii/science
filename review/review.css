@@ -76,3 +76,32 @@
 .tp-row label { flex: none; margin: 0; white-space: nowrap; }
 .tp-row input[type=number] { width: 72px; }
 .tp-row input[type=text] { flex: 1; min-width: 0; max-width: 520px; }
+
+/* 선생님 화면: 왼쪽 = 학생 화면 그대로(iframe), 오른쪽 = 칸별 피드백 */
+.rv-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 16px; align-items: start; }
+@media (max-width: 1000px) { .rv-split { grid-template-columns: 1fr; } }
+.rv-screen .tabs { align-items: center; margin-bottom: 8px; }
+.rv-screen iframe { display: block; width: 100%; min-height: 400px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; }
+.rv-side { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; }
+@media (max-width: 1000px) { .rv-side { position: static; max-height: none; } }
+.rv-side-h { margin: 4px 0 8px; font-size: 1.05rem; }
+.rv-side .rv-sec { padding: 8px 10px; margin-bottom: 8px; border-radius: 10px; }
+.rv-side .rv-sec h3 { font-size: .95rem; margin: 0 0 4px; }
+.rv-go { all: unset; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.rv-go:hover, .rv-go:focus-visible { color: var(--honey); }
+.rv-mute { color: var(--muted); font-weight: 400; }
+.rv-side .rv-send-bar { position: sticky; bottom: 0; border-radius: 14px; flex-wrap: wrap; padding: 8px; }
+.rv-overall-box { margin: 12px 0; }
+.rv-side #rv-secs { display: block; }
+.rv-side .rv-sec { margin: 0 0 8px; }
+
+/* 학생 화면: 초안 잠금 안내, 최종안 맨 위 카드 */
+.rv-hide-copy { display: none !important; }
+.rv-lock { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0; padding: 10px 14px; border-radius: 12px; background: #fff4e6; border: 1px solid #ffc078; font-weight: 600; }
+.rv-final { margin: 12px 0 16px; padding: 14px 18px; border-radius: 14px; background: #f4fce3; border: 1.5px solid #8ce99a; }
+.rv-final h3 { margin: 0 0 6px; font-size: 1.15rem; }
+.rv-final h3 small { font-weight: 400; color: var(--muted); font-size: .85rem; margin-left: 6px; }
+.rv-final .rv-notes li { grid-template-columns: minmax(120px, 210px) 1fr; background: #fff; }
+.rv-final .rv-guide { margin: 8px 0 12px; font-weight: 600; }
+.rv-copy-big { font-size: 1.1rem; padding: 12px 22px; }
+.rv-copy-big small { display: block; font-weight: 400; font-size: .8rem; opacity: .8; }

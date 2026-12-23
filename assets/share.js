@@ -4,7 +4,7 @@
 // 아이가 쓴 글은 절대 바꾸지 않아요. 비어 있는 칸, 또는 받은 그대로인 칸만 채우거나 새 내용으로 바꿔요.
 (function () {
   var T = window.scienceTopics;
-  if (window.GROUP_CODE || !T || !document.getElementById("design")) return;
+  if (window.REVIEW_VIEW || window.GROUP_CODE || !T || !document.getElementById("design")) return;
   var CELLS = [
     { k: "question", name: "탐구 질문", f: ["question"] },
     { k: "iv", name: "조작 변인", f: ["ivTerm", "ivTool", "ivUnit"] },

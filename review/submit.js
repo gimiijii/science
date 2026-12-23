@@ -7,14 +7,14 @@
   if (!page) return;
   // 탐구 고급(pro/)처럼 한 화면에 설계와 결과가 같이 있으면 data-into="#자리"를 적어요. 그 자리에 작은 상자로 들어가요.
   var into = me.dataset.into;
-  if (window.GROUP_CODE) return; // 조 모드에서는 조 글이 내 이름으로 제출되지 않게 상자를 띄우지 않아요
+  if (window.GROUP_CODE || window.REVIEW_VIEW) return; // 조 모드에서는 조 글이 내 이름으로 제출되지 않게 상자를 띄우지 않아요
   if (document.documentElement.classList.contains("rp-empty")) return; // 보고서를 모두 지웠으면 제출할 것이 없어요 (assets/reports.js)
   var base = new URL("./", me.src).href;
   var css = document.createElement("link");
-  css.rel = "stylesheet"; css.href = base + "review.css?v=8";
+  css.rel = "stylesheet"; css.href = base + "review.css?v=11";
   document.head.appendChild(css);
   var lib = document.createElement("script");
-  lib.src = base + "common-review.js?v=9";
+  lib.src = base + "common-review.js?v=10";
   lib.onload = start;
   document.head.appendChild(lib);
 
@@ -55,19 +55,24 @@
       var badge = $("rv-badge");
       var fresh = (st === "feedback" || st === "approved") && !sub.seen;
       badge.className = "rv-badge " + S[0] + (fresh ? " rv-new" : "");
-      badge.textContent = fresh ? (st === "approved" ? "통과했어요!" : "선생님이 되돌려 보냈어요!") : S[1];
+      var stage = R.stageOf(sub), done = R.draftDone(sub);
+      badge.textContent = !sub ? S[1] : fresh ? (st === "approved" ? (stage === "draft" ? "초안 통과! 최종안을 써요" : "최종안까지 통과했어요!") : "선생님이 되돌려 보냈어요!") : R.label(sub);
       $("rv-send").disabled = !F;
-      $("rv-send").textContent = sub ? "고친 내용 다시 제출하기" : "선생님께 제출하기";
+      $("rv-send").textContent = !sub ? "초안 제출하기" : !done ? "고친 초안 다시 제출하기" : stage === "draft" ? "최종안 제출하기" : "고친 최종안 다시 제출하기";
+      if (into) $("rv-send").textContent = sub ? "다시 제출하기" : "선생님께 제출하기";
       $("rv-when").textContent = sub ? "마지막 제출: " + R.when(sub.submittedAt) + (sub.count > 1 ? " (" + sub.count + "번째)" : "") : "";
       var msg = err || (
-        !sub ? "다 쓰면 선생님께 제출해요. 제출한 뒤에도 내 글은 그대로 있어서 계속 고칠 수 있어요." :
-        st === "feedback" ? "↩️ 선생님이 고쳐 오라고 되돌려 보냈어요. 피드백을 읽고 글을 고친 다음, 아래 버튼으로 다시 제출해 주세요." :
-        st === "approved" ? "✅ 선생님이 통과시켰어요! 더 고치고 싶으면 고친 다음 다시 제출해도 돼요." :
-        "선생님이 읽고 피드백을 보내 주실 거예요. 그동안에도 계속 고칠 수 있어요.");
+        !sub ? "초안을 다 쓰면 선생님께 제출해요. 선생님이 초안을 통과시키면 최종안을 써요." :
+        st === "feedback" ? (stage === "draft" ? "↩️ 선생님이 초안을 고쳐 오라고 되돌려 보냈어요. 피드백을 읽고 초안을 고친 다음, 다시 제출해 주세요." : "↩️ 선생님이 최종안을 고쳐 오라고 되돌려 보냈어요. 피드백을 읽고 최종안을 고친 다음, 다시 제출해 주세요.") :
+        st === "approved" && stage === "draft" ? "✅ 초안이 통과됐어요! 초안은 이제 고칠 수 없어요. '최종안' 탭에서 선생님 피드백을 보며 최종안을 쓰고 제출해 주세요." :
+        st === "approved" ? "🎉 최종안까지 통과했어요! 수고했어요." :
+        stage === "final" ? "최종안을 제출했어요. 선생님이 읽고 피드백을 보내 주실 거예요." :
+        "초안을 제출했어요. 선생님이 읽고 피드백을 보내 주실 거예요. 그동안에도 계속 고칠 수 있어요.");
       if (into && !err) msg = ""; // 탐구 고급에서는 안내 글을 빼요
       if (sub && !err && changedSinceSubmit()) msg += " ✏️ 제출한 뒤에 고친 내용이 있어요.";
       $("rv-msg").textContent = msg;
       drawFeedback();
+      flow();
     }
 
     // ---------- 피드백 보여 주기 ----------
@@ -139,17 +144,107 @@
     var redrawT;
     document.addEventListener("input", function () { clearTimeout(redrawT); redrawT = setTimeout(function () { if (sub) draw(); }, 800); });
 
+
+    // ---------- 초안 → 통과 → 최종안 (사용자 요청 2026-12-23) ----------
+    // 초안이 통과되면 초안 탭의 칸을 잠그고, 최종안 탭 맨 위에 선생님 피드백과 "초안 불러오기" 단추를 크게 보여 줘요.
+    // 화면만 잠가요(글은 그대로 남아요). 탐구 고급(into)은 한 화면이라 여기서는 안 해요.
+    var FIELDS = "#design input, #design textarea, #design select, form[data-autosave] input, form[data-autosave] textarea, form[data-autosave] select, #r-body input, #r-trials input";
+    var EDIT = "#q-make, #mat-fill, #proc-add, #to-results, #cv-pick button, #proc .x, #r-import, #r-add, #r-body .del-row, .frame, #csv-move, #csv-board, #pain button";
+    var locked = [], card = null, bar = null, flowT;
+    var COPY = page === "design" ? "g-copy" : "r-copy";
+    function tipEl() { return document.getElementById(page === "design" ? "ver-tip" : "r-ver-tip") || document.querySelector("[" + TAB + "]"); }
+    function unlock() {
+      locked.forEach(function (x) { if (x[1]) x[0].readOnly = false; else x[0].disabled = false; });
+      locked = [];
+      if (window.resultsTable && window.resultsTable.lock && page === "results") try { window.resultsTable.lock(false); } catch (e) {}
+    }
+    function lockDraft() {
+      document.querySelectorAll(FIELDS + ", " + EDIT).forEach(function (el) {
+        if (el.closest(".rv-box, .rv-final, #rp-bar")) return;
+        var ro = /^(text|date|number|search|url|email|tel)$/.test(el.type) || el.tagName === "TEXTAREA";
+        if (ro ? el.readOnly : el.disabled) return;
+        if (ro) el.readOnly = true; else el.disabled = true;
+        locked.push([el, ro]);
+      });
+      if (window.resultsTable && window.resultsTable.lock && page === "results") try { window.resultsTable.lock(true); } catch (e) {}
+    }
+    function place(el) {
+      var at = tipEl(); if (!at) return;
+      // 탭이 왼쪽 옆 칸(aside)에 있으면 좁아서 안 보여요 → 오른쪽 내용 맨 위에 둬요.
+      var side = at.closest("aside"), content = side && side.parentNode.querySelector(".content");
+      if (content) { var first = content.firstElementChild; if (first !== el && !(first && first.matches(".rv-lock, .rv-final") && first.nextElementSibling === el)) { var keep = content.querySelector(".rv-lock, .rv-final"); content.insertBefore(el, keep && keep !== el ? keep.nextSibling : content.firstChild); } return; }
+      var host = at.closest("[" + TAB + "]") ? at.parentNode : at; // 안내 글이 없으면 탭 줄 바로 아래
+      if (el.previousElementSibling !== host) host.insertAdjacentElement("afterend", el);
+    }
+    function flow() {
+      if (into || !document.querySelector("[" + TAB + "]")) return;
+      var v = curVer(), done = R.draftDone(sub);
+      unlock();
+      // 1) 초안이 통과됐으면: 초안 탭은 잠그고 안내
+      if (!bar) { bar = document.createElement("div"); bar.className = "rv-lock no-print"; }
+      if (done && v === "draft") {
+        lockDraft();
+        var bh = "🔒 초안은 선생님이 통과시켜서 더 고칠 수 없어요. 이제 최종안을 써요. " +
+          '<button type="button" class="btn small" data-rvgo="final">최종안 쓰러 가기 →</button>';
+        if (bar.innerHTML !== bh) bar.innerHTML = bh;
+        place(bar); bar.hidden = false;
+      } else bar.hidden = true;
+      // 2) 최종안 탭: 맨 위에 선생님 피드백 + 초안 불러오기
+      if (!card) { card = document.createElement("section"); card.className = "rv-final no-print"; card.id = "rv-final-card"; }
+      var orig = document.getElementById(COPY);
+      if (orig) orig.classList.add("rv-hide-copy"); // 원래 작은 단추 대신 아래 큰 단추를 써요
+      if (v !== "final") { card.hidden = true; return; }
+      var fb = done ? R.draftFeedback(sub) : null, fields = R.notes(fb), notes = [];
+      var secs = R.sections(page, {}), byKey = {}; secs.forEach(function (x) { byKey[x.fkey] = x; });
+      Object.keys(fields).forEach(function (k) { var n = String(fields[k] || "").trim(); if (n && byKey[k]) notes.push([byKey[k], n]); });
+      notes.sort(function (a, b) { return secs.indexOf(a[0]) - secs.indexOf(b[0]); });
+      var h = "";
+      if (done) {
+        h += '<h3>📌 선생님 피드백 <small>초안을 통과시키며 남긴 말이에요</small></h3>';
+        if (fb && String(fb.overall || "").trim()) h += '<p class="rv-overall">' + esc(fb.overall).replace(/\n/g, "<br>") + "</p>";
+        if (notes.length) h += '<ul class="rv-notes">' + notes.map(function (x) { return "<li><b>" + esc(x[0].label) + "</b><span>" + esc(x[1]).replace(/\n/g, "<br>") + "</span></li>"; }).join("") + "</ul>";
+        if (!(fb && String(fb.overall || "").trim()) && !notes.length) h += '<p class="rv-overall">선생님이 따로 남긴 말은 없어요. 초안을 다시 읽고 더 좋게 고쳐 봐요.</p>';
+        h += '<p class="rv-guide">✏️ 선생님 피드백을 반영해서 최종안을 써요. 처음이면 아래 단추로 초안을 불러와서 고쳐 쓰면 돼요.</p>';
+      } else {
+        h += '<h3>최종안 쓰기</h3><p class="rv-guide">' + (sub ? "선생님이 초안을 통과시키면 여기에 선생님 피드백이 보여요. 그때 최종안을 써요." : "먼저 초안을 써서 선생님께 제출해요. 선생님이 초안을 통과시키면 피드백을 보며 최종안을 써요.") + "</p>";
+      }
+      h += '<button type="button" class="btn rv-copy-big" data-rvcopy>📥 초안 내용 불러오기 <small>초안에서 시작해 고쳐 쓰기</small></button>';
+      if (card.dataset.h !== h) { card.innerHTML = h; card.dataset.h = h; }
+      place(card); card.hidden = false;
+      if (bar.parentNode && !bar.hidden) place(bar);
+    }
+    document.addEventListener("click", function (e) {
+      var g = e.target.closest("[data-rvgo]");
+      if (g) { var tab = document.querySelector("[" + TAB + '="' + g.dataset.rvgo + '"]'); if (tab) tab.click(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      if (e.target.closest("[data-rvcopy]")) { var o = document.getElementById(COPY); if (o) o.click(); else toast("초안 불러오기 단추를 찾지 못했어요"); return; }
+      if (e.target.closest("[" + TAB + "]")) { clearTimeout(flowT); flowT = setTimeout(flow, 80); }
+    });
+    // 탭을 바꾸면 페이지가 칸을 새로 그려서(실험 과정 줄, 결과 표) 다시 잠가요
+    if (!into) new MutationObserver(function (recs) {
+      if (!recs.some(function (r) { return !(r.target.closest && r.target.closest(".rv-lock, .rv-final, .rv-box")) && r.target !== (bar && bar.parentNode); })) return;
+      if (R.draftDone(sub) && curVer() === "draft") { clearTimeout(flowT); flowT = setTimeout(flow, 150); }
+    })
+      .observe(document.querySelector("main") || document.body, { childList: true, subtree: true });
+
+    // 새 보안 규칙(stage)을 게시하기 전이면 stage 없이 한 번 더 보내요 (예전 방식으로라도 제출되게)
+    function oldRules(x, again) { if (/permission/i.test(x.code || x.message || "")) return again(); throw x; }
     // ---------- 제출 ----------
     $("rv-send").addEventListener("click", function () {
       if (!F) { toast("로그인하면 제출할 수 있어요"); return; }
       // 지금 보이는 칸을 이 기기에 먼저 저장해요 (탐구 설계는 칸을 바꿀 때마다 저장돼요)
       var data = R.collect(page);
+      var stage = R.draftDone(sub) && !into ? "final" : "draft";
+      var has = function (v) { return R.sections(page, data).some(function (x) { return x.ver === v && String(x.html).replace(/<[^>]*>/g, "").trim(); }); };
+      if (stage === "final" && !has("final")) { toast("최종안에 쓴 내용이 없어요. '최종안' 탭에서 초안 불러오기를 누르고 고쳐 써요"); return; }
       if (!R.hasContent(page, data)) { toast("아직 적은 내용이 없어요"); return; }
       var json = JSON.stringify(data);
       if (sub && R.same(page, sub.json, json)) { toast("지난번 제출한 내용과 똑같아요. 고친 다음 다시 제출해 주세요"); return; }
       if (json.length > 150000) { toast("내용이 너무 길어서 제출할 수 없어요. 선생님께 말해 주세요"); return; }
       var what = page === "design" || data.ver === "final" ? "초안과 최종안을 모두" : "지금 내용을";
-      if (!confirm("No." + shown() + " 보고서예요. " + (sub ? "고친 내용으로 다시 제출할까요?" : "선생님께 제출할까요?") + "\n" + what + " 보내요. 제출한 뒤에도 내 글은 그대로 있어서 계속 고칠 수 있어요.")) return;
+      var ask = into ? (sub ? "고친 내용으로 다시 제출할까요?" : "선생님께 제출할까요?") + "\n" + what + " 보내요."
+        : stage === "final" ? (R.stageOf(sub) === "final" ? "고친 최종안을 다시 제출할까요?" : "최종안을 선생님께 제출할까요?")
+        : sub ? "고친 초안을 다시 제출할까요?" : "초안을 선생님께 제출할까요?\n선생님이 통과시키면 초안은 더 고칠 수 없고, 최종안을 써요.";
+      if (!confirm("No." + shown() + " 보고서예요. " + ask)) return;
       var photo = page === "results" ? String(store.get("photo", "") || "") : "";
       if (photo.length > 900000) { toast("사진이 너무 커요. 사진을 빼거나 다른 사진으로 바꿔 주세요"); return; }
       var btn = $("rv-send"); btn.disabled = true;
@@ -167,17 +262,18 @@
         // 학번·이름·학년도는 내 users 문서와 똑같이 적어야 해요 (보안 규칙이 확인해요)
         job = sendPhoto.then(function () { return F.fs.getDoc(F.fs.doc(F.db, "users", F.user.uid)); }).then(function (u) {
           var p = u.exists() ? u.data() : (F.profile || {});
-          return F.fs.setDoc(ref, { uid: F.user.uid, sid: String(p.sid || ""), name: String(p.name || ""), year: p.year || 0, page: page,
-            json: json, count: 1, status: "submitted", submittedAt: F.fs.serverTimestamp() });
+          var o = { uid: F.user.uid, sid: String(p.sid || ""), name: String(p.name || ""), year: p.year || 0, page: page,
+            json: json, count: 1, status: "submitted", stage: "draft", submittedAt: F.fs.serverTimestamp() };
+          return F.fs.setDoc(ref, o).catch(function (x) { return oldRules(x, function () { delete o.stage; return F.fs.setDoc(ref, o); }); });
         });
       } else {
         job = sendPhoto.then(function () {
-          return F.fs.updateDoc(ref, { json: json, prevJson: sub.json, count: (sub.count || 1) + 1, status: "resubmitted",
-            submittedAt: F.fs.serverTimestamp() });
+          var o = { json: json, prevJson: sub.json, count: (sub.count || 1) + 1, status: "resubmitted", stage: stage, submittedAt: F.fs.serverTimestamp() };
+          return F.fs.updateDoc(ref, o).catch(function (x) { return oldRules(x, function () { delete o.stage; return F.fs.updateDoc(ref, o); }); });
         });
       }
       job.then(function () {
-        toast(photoFailed ? "글은 제출했지만 사진은 못 보냈어요. 선생님께 알려 주세요" : !first ? "다시 제출했어요! 🐥" : "선생님께 제출했어요! 📮");
+        toast(photoFailed ? "글은 제출했지만 사진은 못 보냈어요. 선생님께 알려 주세요" : stage === "final" ? "최종안을 제출했어요! 🐥" : !first ? "초안을 다시 제출했어요! 🐥" : "초안을 선생님께 제출했어요! 📮");
         // 임시저장도 같이 해 두면 다른 기기에서도 똑같이 이어 써요
         var save = document.querySelector("[data-save]") || document.getElementById("r-save");
         if (save) setTimeout(function () { save.click(); }, 1900);

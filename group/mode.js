@@ -5,6 +5,7 @@
 //   혼자 쓴 글(이 기기의 myStore, 내 계정 임시저장)은 불러올 때 읽기만 하고 절대 바꾸지 않아요.
 // - 페이지는 평소처럼 store.get/set만 쓰면 돼요. set은 바뀐 칸만 찾아 저장하고, 조원이 고친 칸은 화면에 넣어요.
 (function () {
+  if (window.REVIEW_VIEW) return; // 선생님이 제출본을 보는 화면(review/teacher.js)에서는 조 상자를 안 띄워요
   var S = window.groupSync, code = window.GROUP_CODE;
   var page = /\/design\//.test(location.pathname) ? "design" : "results";
   var here = document.currentScript.src;

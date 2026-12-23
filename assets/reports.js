@@ -6,7 +6,7 @@
 // 지운 번호는 새 보고서에 다시 써요. cut(마지막으로 지운 시각)이 이 기기 것보다 나중이면, 이 기기에 남은 그 번호의 글은
 // 지우기 전 글이라 버려요. 그래서 옛 글이 새 보고서에 섞이거나 지운 번호가 되살아나지 않아요.
 (function () {
-  if (window.GROUP_CODE) return; // 조 모드에서는 조 보고서 하나만 써요
+  if (window.REVIEW_VIEW || window.GROUP_CODE) return; // 조 모드에서는 조 보고서 하나만 써요
   var NO = window.REPORT_NO, MAX = window.REPORT_MAX;
   var PAGES = ["design", "results"]; // 한 보고서에 들어가는 계정 저장·제출 종류
   var list = [];

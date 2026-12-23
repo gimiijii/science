@@ -99,7 +99,7 @@
     $("rv-none").hidden = list.length > 0;
     $("rv-list").innerHTML = list.map(function (d) {
       var S = R.STATUS[d.status] || R.STATUS.none;
-      var label = d.status === "feedback" ? "↩️ 되돌려 보냄" + (d.seen ? " · 학생이 읽음" : "") : d.status === "approved" ? "✅ 통과" + (d.seen ? " · 학생이 읽음" : "") : S[1].replace(" · 선생님 확인 중", "");
+      var label = R.label(d) + ((d.status === "feedback" || d.status === "approved") && d.seen ? " · 학생이 읽음" : "");
       return '<tr class="' + (todo(d) ? "rv-todo" : "") + '"><td>' + esc(d.sid) + "</td><td>" + esc(d.name) + "</td><td>" + (d.num ? "No." + d.num : "…") + '</td><td><span class="rv-badge ' + S[0] + '">' + label + "</span></td><td>" +
         esc(R.when(d.submittedAt)) + "</td><td>" + (d.count || 1) + '</td><td><button class="btn small" type="button" data-open="' + esc(d.id) + '">' + (todo(d) ? "읽고 피드백 ✍️" : "보기") + "</button></td></tr>";
     }).join("");
@@ -121,67 +121,125 @@
     var data = parse(d.json), prev = d.prevJson ? parse(d.prevJson) : null;
     var secs = R.sections(page, data), before = prev ? R.sections(page, prev) : null;
     var fb = d.feedback || {}, ff = R.notes(fb);
-    // 학생이 고쳐서 다시 냈으면 피드백 칸은 비워 두고, 지난번 피드백은 작게 보여 줘요
-    var fresh = d.status === "resubmitted";
+    var stage = R.stageOf(d);
+    // 학생이 고쳐서 다시 냈거나 최종안을 새로 냈으면 피드백 칸은 비워 두고, 지난번 피드백은 작게 보여 줘요
+    var fresh = d.status === "resubmitted" || d.status === "submitted";
     var h = '<div class="box"><div class="rv-detail-head"><h2>' + esc(d.sid) + " " + esc(d.name) + ' · <span id="rv-num">No.' + (d.num || "…") + "</span></h2>" +
-      '<span class="rv-badge ' + (R.STATUS[d.status] || R.STATUS.none)[0] + '">' + (R.STATUS[d.status] || R.STATUS.none)[1] + "</span>" +
+      '<span class="rv-badge ' + (R.STATUS[d.status] || R.STATUS.none)[0] + '">' + esc(R.label(d)) + "</span>" +
       '<span class="rv-when">' + esc(R.when(d.submittedAt)) + " 제출 · " + (d.count || 1) + "번째</span>" +
       '<button class="btn ghost small" type="button" id="rv-close" style="margin-left:auto">✖ 목록으로</button></div>' +
-      (prev ? '<p class="tip">빨간 테두리 칸은 지난번 제출과 달라진 곳이에요. "지난번 내용"을 눌러 비교할 수 있어요.</p>' : "") +
+      '<p class="tip">' + (stage === "draft" ? "지금은 <b>초안</b>을 보는 차례예요. 통과시키면 학생은 초안을 더 못 고치고, 피드백을 보며 최종안을 써요."
+        : "초안은 통과했고, 지금은 <b>최종안</b>을 보는 차례예요. 최종안에서 초안과 달라진 곳은 학생 화면처럼 빨간색으로 보여요.") +
+      (prev ? " 오른쪽 칸 목록의 빨간 표시는 지난번 제출과 달라진 칸이에요." : "") + "</p>" +
       '<p class="tip" id="rv-newer" hidden>이 학생이 방금 다시 제출했어요. <button class="btn small" type="button" id="rv-reload">새 제출 보기</button></p>' +
       "</div>";
-    var hasFinal = R.hasFinal(page, data);
-    h += '<div class="tabs" role="tablist" aria-label="초안과 최종안">' +
-      '<button class="tab" type="button" role="tab" data-v="final" aria-selected="' + hasFinal + '">최종안</button>' +
-      '<button class="tab" type="button" role="tab" data-v="draft" aria-selected="' + !hasFinal + '">초안</button></div>';
-    h += '<div class="box" id="rv-secs">';
+    h += '<div class="rv-split"><div class="rv-screen">' +
+      '<div class="tabs" role="tablist" aria-label="초안과 최종안">' +
+      '<button class="tab" type="button" role="tab" data-v="draft">초안' + (R.draftDone(d) ? " ✅" : "") + '</button>' +
+      '<button class="tab" type="button" role="tab" data-v="final">최종안</button>' +
+      '<span class="rv-when">아래는 학생 화면 그대로예요 (고칠 수는 없어요)</span></div>' +
+      '<iframe id="rv-frame" title="학생이 낸 보고서 화면" loading="eager"></iframe></div>' +
+      '<aside class="rv-side"><h3 class="rv-side-h">칸별 피드백</h3><div id="rv-secs">';
     secs.forEach(function (s, i) {
       var empty = !plain(s.html), changed = before && plain(before[i].html) !== plain(s.html) ? before[i] : null;
       h += '<div class="rv-sec' + (empty ? " rv-empty" : "") + (changed ? " rv-changed" : "") + '"' + (s.ver ? ' data-ver="' + s.ver + '"' : "") + ">" +
-        "<h3>" + esc(s.label) + (changed ? '<span class="rv-tag">지난 제출과 달라짐</span>' : "") + "</h3>" +
-        '<div class="rv-content">' + (empty ? "<i>(비어 있어요)</i>" : s.html) + "</div>" +
+        '<h3><button type="button" class="rv-go" data-go="' + i + '" title="학생 화면에서 이 칸 보기">' + esc(s.label) + "</button>" + (empty ? ' <small class="rv-mute">(비어 있음)</small>' : "") + (changed ? '<span class="rv-tag">지난 제출과 달라짐</span>' : "") + "</h3>" +
         (changed ? '<details class="rv-prev"><summary>지난번 내용</summary>' + (plain(changed.html) ? changed.html : "<i>(비어 있었어요)</i>") + "</details>" : "") +
         (fresh && ff[s.fkey] ? '<p class="rv-old">지난번 피드백: ' + esc(ff[s.fkey]) + "</p>" : "") +
         '<textarea data-fkey="' + s.fkey + '" rows="1" placeholder="이 칸 피드백 (비워 두면 안 보내요)" aria-label="' + esc(s.label) + ' 피드백">' + (fresh ? "" : esc(ff[s.fkey] || "")) + "</textarea></div>";
     });
     h += "</div>";
-    h += '<div class="box"><h2>전체 피드백</h2><div class="rv-quick">' +
+    h += '<div class="rv-overall-box"><h3 class="rv-side-h">전체 피드백</h3><div class="rv-quick">' +
       QUICK.map(function (q) { return '<button type="button" class="btn ghost small" data-quick="' + esc(q) + '">' + esc(q) + "</button>"; }).join("") +
       '</div><textarea id="rv-overall" rows="3" placeholder="예) 탐구 질문이 아주 구체적이에요! 통제 변인을 두 개만 더 찾아볼까요?">' + (fresh ? "" : esc(fb.overall || "")) + "</textarea>" + (fresh && fb.overall ? '<p class="rv-old">지난번 전체 피드백: ' + esc(fb.overall) + "</p>" : "") + "</div>";
     h += '<div class="rv-send-bar"><button class="btn" type="button" id="rv-sendfb" data-st="feedback">↩️ 고쳐 오도록 되돌려 보내기</button>' +
-      '<button class="btn rv-ok" type="button" id="rv-approve" data-st="approved">✅ 통과시키기</button>' +
+      '<button class="btn rv-ok" type="button" id="rv-approve" data-st="approved">' + (stage === "draft" ? "✅ 초안 통과 (최종안 쓰게 하기)" : "✅ 최종안 통과") + "</button>" +
       '<span class="rv-when" id="rv-sendmsg">' + (d.feedbackAt ? "지난 피드백: " + esc(R.when(d.feedbackAt)) + (d.seen ? " · 학생이 읽음 ✅" : "") : "") + "</span>" +
-      '<button class="btn ghost small" type="button" id="rv-next" style="margin-left:auto">다음 보고서 →</button></div>';
+      '<button class="btn ghost small" type="button" id="rv-next">다음 보고서 →</button></div>';
+    h += "</aside></div>";
     var box = $("rv-detail");
     box.innerHTML = h; box.hidden = false; $("rv-listbox").hidden = true;
-    showVer(hasFinal ? "final" : "draft");
+    open.secs = secs; open.stage = stage;
+    showVer(stage);
     box.querySelectorAll("textarea").forEach(grow);
-    loadPhoto(id);
+    loadPhoto(id).then(function (photo) { showScreen(id, data, photo, stage); });
     window.scrollTo({ top: box.offsetTop - 80, behavior: "smooth" });
   }
-  // 결과 정리 사진: submissionPhotos/{제출 id} 문서에서 불러와요
+
+  // ---------- 학생 화면 그대로 보기 (iframe) ----------
+  // 제출본을 학생 페이지의 저장 모양으로 바꿔 localStorage "science:rvview"에 넣고, 학생 페이지를 "?rvview=1"로 열어요(assets/common.js).
+  // 그 페이지는 메모리 저장 공간만 써서 선생님 기기·계정에는 아무것도 저장하지 않아요. 여기서는 모든 칸을 읽기 전용으로 잠가요.
+  var HIDE = ".top, .foot, .menu-btn, .toast, #rp-bar, .rv-box, .save-top, [data-save], .save-fab, #r-save-fab, #r-save, .cloud-banner, #g-copy, #r-copy, .rv-final-card, .rv-lock, #rv-final-card { display: none !important; }" +
+    " body { padding-left: 0 !important; background: #fff; } .wrap { padding-top: 14px !important; padding-bottom: 24px !important; max-width: none !important; }";
+  function frameDoc() { var f = $("rv-frame"); try { return f && f.contentDocument; } catch (e) { return null; } }
+  function showScreen(id, data, photo, ver) {
+    if (!open || open.id !== id) return;
+    var f = $("rv-frame");
+    localStorage.setItem("science:rvview", JSON.stringify({ at: Date.now(), store: R.viewStore(page, data, photo) }));
+    f.onload = function () {
+      var doc = frameDoc(); if (!doc) return;
+      var st = doc.createElement("style"); st.textContent = HIDE; doc.head.appendChild(st);
+      lockFrame();
+      new MutationObserver(function () { clearTimeout(lockT); lockT = setTimeout(lockFrame, 80); }).observe(doc.body, { childList: true, subtree: true });
+      doc.addEventListener("click", function () { setTimeout(lockFrame, 80); }, true);
+      setTimeout(function () { frameVer(open && open.ver || ver); fit(); }, 300);
+      if (window.ResizeObserver) new ResizeObserver(fit).observe(doc.body);
+      setTimeout(fit, 1200);
+      localStorage.removeItem("science:rvview"); // 다 읽었으니 지워요
+    };
+    f.src = "../" + page + "/index.html?no=" + R.noOf(id) + "&rvview=1";
+  }
+  var lockT;
+  function lockFrame() {
+    var doc = frameDoc(); if (!doc) return;
+    doc.querySelectorAll("input, textarea, select, button").forEach(function (el) {
+      if (el.matches("[data-ver], [data-rver], [role=tab], .g-pick, .g-pick *, summary")) return;
+      if (/^(text|date|number|search|url|email|tel)$/.test(el.type) || el.tagName === "TEXTAREA") el.readOnly = true; else el.disabled = true;
+    });
+    var w = $("rv-frame").contentWindow;
+    if (w && w.resultsTable && w.resultsTable.lock) try { w.resultsTable.lock(true); } catch (e) {}
+  }
+  function fit() {
+    var f = $("rv-frame"), doc = frameDoc(); if (!f || !doc || !doc.documentElement) return;
+    f.style.height = Math.max(400, doc.documentElement.scrollHeight) + "px";
+  }
+  // 학생 화면의 초안/최종안 탭도 같이 바꿔요
+  function frameVer(v) {
+    var doc = frameDoc(); if (!doc) return;
+    var b = doc.querySelector('[data-ver="' + v + '"], [data-rver="' + v + '"]');
+    if (b && b.getAttribute("aria-selected") !== "true") b.click();
+    setTimeout(function () { lockFrame(); fit(); }, 150);
+  }
+  function goField(s) {
+    var doc = frameDoc(); if (!doc) return;
+    if (s.ver) frameVer(s.ver);
+    setTimeout(function () {
+      var el = doc.querySelector(s.go); if (!el) { toast("학생 화면에서 그 칸을 찾지 못했어요"); return; }
+      var w = $("rv-frame").contentWindow;
+      if (w.designReveal) w.designReveal(el);
+      setTimeout(function () {
+        var r = el.getBoundingClientRect(), fr = $("rv-frame").getBoundingClientRect();
+        window.scrollTo({ top: window.scrollY + fr.top + r.top - 120, behavior: "smooth" });
+        el.classList.add("rv-flag"); setTimeout(function () { el.classList.remove("rv-flag"); }, 2500);
+        fit();
+      }, 120);
+    }, 200);
+  }
+
+  // 결과 정리 사진: submissionPhotos/{제출 id} 문서에서 불러와요 (학생 화면 보기에 넣어요)
   function loadPhoto(id) {
     document.querySelectorAll("#rv-secs .rv-prev .rv-photo").forEach(function (el) { el.textContent = "(지난번 사진은 따로 남기지 않아요)"; });
-    var slots = document.querySelectorAll("#rv-secs .rv-content .rv-photo"); // 초안과 최종안이 같은 사진을 써요
-    if (!slots.length) return;
-    function say(msg) { slots.forEach(function (el) { el.textContent = msg; }); }
-    F.fs.getDoc(F.fs.doc(F.db, "submissionPhotos", id)).then(function (s) {
-      if (!open || open.id !== id) return;
+    if (page !== "results") return Promise.resolve("");
+    return F.fs.getDoc(F.fs.doc(F.db, "submissionPhotos", id)).then(function (s) {
       var src = s.exists() ? String(s.data().photo || "") : "";
-      if (!/^data:image\//.test(src)) { say("사진을 찾지 못했어요. 학생에게 다시 제출해 달라고 해 주세요."); return; }
-      slots.forEach(function (slot) {
-        slot.innerHTML = '<img alt="학생이 붙인 실험 사진" title="누르면 크게 / 작게">';
-        slot.firstChild.src = src;
-        slot.firstChild.addEventListener("click", function () { slot.classList.toggle("rv-big"); });
-      });
-    }, function (e) {
-      console.warn("사진 불러오기 실패", e);
-      say("사진을 불러오지 못했어요 (" + (e.code || e.message) + ")");
-    });
+      return /^data:image\//.test(src) ? src : "";
+    }, function (e) { console.warn("사진 불러오기 실패", e); return ""; });
   }
   function showVer(v) {
+    if (open) open.ver = v;
     document.querySelectorAll("#rv-detail [data-v]").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.v === v ? "true" : "false"); });
     document.querySelectorAll("#rv-secs .rv-sec").forEach(function (s) { s.hidden = s.dataset.ver && s.dataset.ver !== v; });
+    frameVer(v);
   }
   function grow(ta) { ta.style.height = "auto"; ta.style.height = Math.max(44, ta.scrollHeight + 4) + "px"; }
   function closeDetail() {
@@ -201,6 +259,7 @@
     if (t.id === "rv-close") { if (!dirty || confirm("보내지 않은 피드백이 있어요. 그래도 목록으로 갈까요?")) closeDetail(); return; }
     if (t.id === "rv-reload") { openDetail(open.id); return; }
     if (t.dataset.v) { showVer(t.dataset.v); return; }
+    var g = t.closest && t.closest(".rv-go"); if (g) { goField(open.secs[+g.dataset.go]); return; }
     if (t.dataset.quick) {
       var o = $("rv-overall"); o.value = (o.value.trim() ? o.value.trim() + "\n" : "") + t.dataset.quick; grow(o); dirty = true; o.focus(); return;
     }
@@ -220,12 +279,20 @@
     var overall = $("rv-overall").value.trim().slice(0, 4000);
     if (status !== "approved" && !overall && !Object.keys(fields).length) { toast("어디를 고치면 좋을지 피드백을 한 칸 이상 적어 주세요"); return; }
     btn.disabled = true;
-    F.fs.updateDoc(F.fs.doc(F.db, "submissions", open.id), {
-      feedback: { overall: overall, fields: fields }, feedbackAt: F.fs.serverTimestamp(), status: status, seen: false
+    var fbk = { overall: overall, fields: fields }, draftOk = status === "approved" && open.stage === "draft";
+    var up = { feedback: fbk, feedbackAt: F.fs.serverTimestamp(), status: status, seen: false };
+    // 초안 통과: 학생은 초안을 더 못 고치고, 이 피드백이 최종안 맨 위에 보여요
+    if (draftOk) { up.draftApproved = true; up.draftFeedback = fbk; up.draftApprovedAt = F.fs.serverTimestamp(); }
+    var dref = F.fs.doc(F.db, "submissions", open.id);
+    F.fs.updateDoc(dref, up).catch(function (x) {
+      // 새 보안 규칙 게시 전: 초안 통과 표시 없이 보내요. 학생 화면은 "통과"를 초안 통과로 봐요(common-review.js draftDone)
+      if (!draftOk || !/permission/i.test(x.code || x.message || "")) throw x;
+      delete up.draftApproved; delete up.draftFeedback; delete up.draftApprovedAt;
+      return F.fs.updateDoc(dref, up);
     }).then(function () {
       dirty = false;
-      toast(status === "approved" ? "통과시켰어요! 🎉" : "학생에게 되돌려 보냈어요 ↩️");
-      $("rv-sendmsg").textContent = status === "approved" ? "방금 통과시켰어요 ✅" : "방금 되돌려 보냈어요. 학생이 고쳐서 다시 내면 '확인할 것'에 다시 떠요.";
+      toast(draftOk ? "초안을 통과시켰어요! 이제 학생이 최종안을 써요 🎉" : status === "approved" ? "최종안을 통과시켰어요! 🎉" : "학생에게 되돌려 보냈어요 ↩️");
+      $("rv-sendmsg").textContent = draftOk ? "방금 초안을 통과시켰어요 ✅ 학생 화면에 최종안을 쓰라는 안내가 떠요." : status === "approved" ? "방금 통과시켰어요 ✅" : "방금 되돌려 보냈어요. 학생이 고쳐서 다시 내면 '확인할 것'에 다시 떠요.";
     }, function (e) {
       console.warn(e);
       toast(/permission/i.test(e.code || e.message || "") ? "보내지 못했어요: Firestore 보안 규칙을 확인해 주세요" : "보내지 못했어요. 인터넷 연결을 확인해 주세요");

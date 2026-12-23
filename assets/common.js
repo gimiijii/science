@@ -105,10 +105,28 @@
   // 내 계정 임시저장(scienceCloud)의 키: "design", "design_2", …
   window.reportKey = function (k, no) { no = no || NO; return no > 1 ? k + "_" + no : k; };
   window.myStore = window.store = storeOf(NO);
+  // 선생님 화면(review/teacher.js)이 학생이 낸 보고서를 학생 화면 그대로 보여 줄 때: "?rvview=1"로 iframe에서 열어요.
+  // 저장 공간은 선생님이 넣어 둔 제출본(localStorage "science:rvview")을 담은 메모리만 쓰고, 이 기기·계정에는 아무것도 저장하지 않아요.
+  if (onReport && query.get("rvview") && window.parent !== window) {
+    window.REVIEW_VIEW = true;
+    var snap = {}; try { snap = JSON.parse(localStorage.getItem("science:rvview") || "{}").store || {}; } catch (e) {}
+    var vmem = {};
+    Object.keys(snap).forEach(function (k) { vmem[k] = JSON.stringify(snap[k]); });
+    var vstore = {
+      get: function (k, d) { return k in vmem ? JSON.parse(vmem[k]) : d; },
+      set: function (k, v) { vmem[k] = JSON.stringify(v); },
+      of: function () { return vstore; }, wipe: function () {}
+    };
+    window.myStore = window.store = vstore;
+    // 계정 임시저장도 막아요 (auth.js가 나중에 넣는 scienceCloud는 무시)
+    var noCloud = { user: function () { return null; }, save: function () { return Promise.resolve(); }, load: function () { return Promise.resolve(null); }, onChange: function () {} };
+    try { Object.defineProperty(window, "scienceCloud", { get: function () { return noCloud; }, set: function () {}, configurable: true }); } catch (e) {}
+    document.documentElement.classList.add("rv-view");
+  }
   // 조 모드: 탐구 설계·결과 정리를 "?g=공유코드"로 열면 혼자 쓴 글은 읽지도 바꾸지도 않아요.
   // 여기서는 빈 임시 공간만 주고, group/mode.js가 조 보고서와 이어 줘요.
   var g = (query.get("g") || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
-  if (g.length === 6 && onReport && !/\/pro\//.test(location.pathname)) { // 탐구 고급은 혼자 쓰는 화면이에요
+  if (g.length === 6 && onReport && !window.REVIEW_VIEW && !/\/pro\//.test(location.pathname)) { // 탐구 고급은 혼자 쓰는 화면이에요
     window.GROUP_CODE = g;
     var mem = {};
     window.store = {
@@ -116,7 +134,7 @@
       set: function (k, v) { mem[k] = JSON.stringify(v); }
     };
   }
-  if (onReport && !window.GROUP_CODE) {
+  if (onReport && !window.GROUP_CODE && !window.REVIEW_VIEW) {
     store.set("report:cur", NO);
     // 새로고침하거나 설계와 결과 사이를 오가도 같은 번호가 열리게 주소에 적어 둬요
     query.set("no", NO); history.replaceState(null, "", location.pathname + "?" + query + location.hash);
