@@ -22,7 +22,7 @@
     var R = window.scienceReview, NO = window.REPORT_NO || 1; // 저장 자리. 화면에는 shown()을 보여 줘요
     function shown() { return window.scienceTopics ? window.scienceTopics.label() : NO; }
     var box = document.createElement("section");
-    box.className = "box rv-box no-print";
+    box.className = "box rv-box no-print rv-quiet"; // rv-quiet: 아직 낸 적이 없고 알릴 것도 없어요 (탐구 설계는 이때 상자를 숨겨요)
     box.id = into ? "rv-box-" + page : "rv-box";
     box.setAttribute("aria-live", "polite");
     box.innerHTML =
@@ -44,7 +44,7 @@
       ref = x.fs.doc(x.db, "submissions", R.docId(x.user.uid, page, NO));
       x.fs.onSnapshot(ref, function (s) { sub = s.exists() ? s.data() : null; draw(); },
         function (e) { console.warn("제출 상태 불러오기 실패", e); sub = null; draw("제출 상태를 불러오지 못했어요. 새로고침해 보세요."); });
-    }).catch(function (e) { console.warn(e); $("rv-badge").textContent = "로그인하면 제출할 수 있어요"; });
+    }).catch(function (e) { console.warn(e); box.classList.remove("rv-quiet"); $("rv-badge").textContent = "로그인하면 제출할 수 있어요"; });
 
     function changedSinceSubmit() {
       if (!sub || !sub.json) return false;
@@ -54,6 +54,7 @@
       var st = sub ? sub.status : "none", S = R.STATUS[st] || R.STATUS.none;
       var badge = $("rv-badge");
       var fresh = (st === "feedback" || st === "approved") && !sub.seen;
+      box.classList.toggle("rv-quiet", !sub && !err);
       badge.className = "rv-badge " + S[0] + (fresh ? " rv-new" : "");
       var stage = R.stageOf(sub), done = R.draftDone(sub);
       badge.textContent = !sub ? S[1] : fresh ? (st === "approved" ? (stage === "draft" ? "초안 통과! 최종안을 써요" : "최종안까지 통과했어요!") : "선생님이 되돌려 보냈어요!") : R.label(sub);
