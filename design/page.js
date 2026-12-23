@@ -195,6 +195,8 @@
     f.topic.value = title;
     return true;
   }
+  // 손으로 쓴 것처럼 알려서, 위쪽 보고서 목록의 제목도 새 주제로 바로 바뀌게 해요 (assets/reports.js가 document의 input을 들어요)
+  function savePain() { save(); document.dispatchEvent(new Event("input")); }
   function drawPain() {
     var box = pid("pick");
     box.hidden = !pain;
@@ -290,7 +292,7 @@
     var before = pain ? pain.title : "";
     if (!painToTopic(x.title, before)) return;
     pain = { id: x.id, title: x.title, why: x.why, place: x.place };
-    showPains(false); drawPain(); save();
+    showPains(false); drawPain(); savePain();
     document.getElementById("pain").scrollIntoView({ block: "center" });
     if (inTopic()) { f.topic.focus({ preventScroll: true }); toast("불편함을 가져왔어요. 주제는 고쳐 써도 돼요 🐥"); return; }
     f.qThing.focus({ preventScroll: true });
@@ -299,7 +301,7 @@
   pid("pick").addEventListener("click", function (e) {
     if (e.target.id !== "pain-off") return;
     if (f.topic.value.trim() === pain.title && !f.topic.readOnly) f.topic.value = ""; // 불편함에서 온 주제도 같이 빼요
-    pain = null; drawPain(); save(); pid("open").focus();
+    pain = null; drawPain(); savePain(); pid("open").focus();
   });
 
   // ---------- 3. 통제 변인 아이디어 ----------
