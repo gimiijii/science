@@ -21,7 +21,7 @@
   function setPage(p) {
     if (dirty && !confirm("보내지 않은 피드백이 있어요. 그래도 다른 페이지로 갈까요?")) return;
     page = p; closeDetail();
-    history.replaceState(null, "", "?page=" + p);
+    history.replaceState(null, "", "?page=" + p + location.hash);
     document.querySelectorAll("[data-page]").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.page === p ? "true" : "false"); });
     if (unsub) unsub();
     docs = []; drawList();

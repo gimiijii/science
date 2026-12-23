@@ -61,11 +61,6 @@
 #rv-app .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .rv-old { font-size: .88rem; color: var(--muted); margin: 0 0 4px; }
 /* 🔑 비밀번호 초기화 (rs-) */
-.rs-box summary { cursor: pointer; list-style: none; }
-.rs-box summary::-webkit-details-marker { display: none; }
-.rs-box summary h2 { display: inline; margin: 0; }
-.rs-box summary h2::after { content: " ▾"; font-size: .9rem; color: var(--muted); }
-.rs-box[open] summary h2::after { content: " ▴"; }
 .rs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
 .rs-row input, .rs-row select { width: auto; min-width: 140px; flex: 0 1 200px; }
 .rs-found { background: var(--bg); border: 1px dashed var(--accent-line); border-radius: 12px; padding: 8px 14px; margin-top: 10px; }
