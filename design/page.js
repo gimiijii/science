@@ -172,15 +172,39 @@
   var FACES = { 1: "😐", 2: "😣", 3: "😫" };
   var pains = null, painLoading = false, painMe = {};
   function pid(k) { return document.getElementById("pain-" + k); }
+  // 고르는 상자는 하나예요. 탐구 정보를 열면 주제 칸 아래에, 탐구 질문을 열면 질문 칸 위에 보여요.
+  function inTopic() { return !!document.querySelector("#st0 #pain"); }
+  function placePain(id) {
+    var box = document.getElementById("pain");
+    if (id === "st0") document.querySelector("#st0 > .done-bar").insertAdjacentElement("beforebegin", box);
+    if (id === "st1") document.querySelector("#st1 > .ask").insertAdjacentElement("afterend", box);
+    pid("panel").hidden = true;
+    lockPain(); drawPain();
+  }
+  // 선생님이 정한 주제는 바꿀 수 없으니 주제 칸 아래에서는 숨겨요 (질문 칸에서는 볼 수 있어요)
+  function lockPain() { document.getElementById("pain").hidden = inTopic() && f.topic.readOnly; }
+  document.addEventListener("topics:change", lockPain);
+  // 고른 불편함을 탐구 주제에 적어요. 직접 쓴 주제는 물어보고 바꿔요.
+  function painToTopic(title, before) {
+    var now = f.topic.value.trim();
+    if (f.topic.readOnly || now === title) return true;
+    if (now && now !== before) {
+      if (!inTopic()) return true; // 질문 칸에서 고를 때는 직접 쓴 주제를 그대로 둬요
+      if (!confirm("지금 적힌 탐구 주제를 고른 불편함으로 바꿀까요?")) return false;
+    }
+    f.topic.value = title;
+    return true;
+  }
   function drawPain() {
     var box = pid("pick");
     box.hidden = !pain;
     box.innerHTML = pain ? '<div><b class="pain-t">' + esc(pain.title) + "</b>" +
       (pain.place ? ' <span class="pain-tag">' + esc(pain.place) + "</span>" : "") +
       (pain.why ? '<p><b>왜?</b> ' + esc(pain.why) + "</p>" : "") +
-      '<p class="ex">이 불편함에서 <b>바꿔 볼 수 있는 것</b>은 뭘까? 그러면 <b>무엇이 달라질까?</b></p></div>' +
+      (inTopic() ? "" : '<p class="ex">이 불편함에서 <b>바꿔 볼 수 있는 것</b>은 뭘까? 그러면 <b>무엇이 달라질까?</b></p>') + "</div>" +
       '<button type="button" class="btn ghost small" id="pain-off">빼기</button>' : "";
     pid("help").hidden = !!pain;
+    pid("help").textContent = inTopic() ? "친구들과 내가 적은 불편함을 골라 탐구 주제로 정해요. (꼭 안 해도 돼요)" : "친구들과 내가 적은 불편함을 보면서 질문을 만들어요. (꼭 안 해도 돼요)";
     painLabel();
   }
   function painLabel() {
@@ -263,14 +287,18 @@
   pid("list").addEventListener("click", function (e) {
     var b = e.target.closest("[data-pain]"); if (!b) return;
     var x = pains.filter(function (p) { return p.id === b.dataset.pain; })[0]; if (!x) return;
+    var before = pain ? pain.title : "";
+    if (!painToTopic(x.title, before)) return;
     pain = { id: x.id, title: x.title, why: x.why, place: x.place };
     showPains(false); drawPain(); save();
     document.getElementById("pain").scrollIntoView({ block: "center" });
+    if (inTopic()) { f.topic.focus({ preventScroll: true }); toast("불편함을 가져왔어요. 주제는 고쳐 써도 돼요 🐥"); return; }
     f.qThing.focus({ preventScroll: true });
     toast("불편함을 가져왔어요. 이제 질문을 만들어 볼까요? 🐥");
   });
   pid("pick").addEventListener("click", function (e) {
     if (e.target.id !== "pain-off") return;
+    if (f.topic.value.trim() === pain.title && !f.topic.readOnly) f.topic.value = ""; // 불편함에서 온 주제도 같이 빼요
     pain = null; drawPain(); save(); pid("open").focus();
   });
 
@@ -494,6 +522,7 @@
   });
   function openSec(id, focusEl) {
     openId = id; f.dataset.open = id; ov.hidden = true;
+    placePain(id);
     document.body.classList.add("editing");
     var sec = document.getElementById(id);
     window.scrollTo({ top: Math.max(0, sec.getBoundingClientRect().top + window.scrollY - 90), behavior: "auto" });
@@ -606,7 +635,13 @@
   if (fromQ) {
     if (ver !== "draft") setVer("draft");
     var picked = store.get("records:topic", null); // 게시판에서 고른 불편함도 같이 보여 줘요
-    if (!pain && picked && picked.title && picked.question === fromQ) { pain = { id: picked.id || "", title: picked.title, why: "", place: "" }; drawPain(); save(); }
+    if (!pain && picked && picked.title && picked.question === fromQ) {
+      // 불편함은 탐구 주제에, 거기서 만든 질문은 탐구 질문에 넣어요 (이미 쓴 칸은 그대로)
+      pain = { id: picked.id || "", title: picked.title, why: "", place: "" };
+      painToTopic(picked.title, "");
+      if (!f.question.value.trim()) f.question.value = fromQ;
+      drawPain(); save(); toast("불편함 기록소에서 주제와 질문을 가져왔어요 🐥");
+    }
     if (!f.topic.value.trim()) { f.topic.value = fromQ; save(); toast("불편함 기록을 탐구 주제로 가져왔어요 🐥"); }
     history.replaceState(null, "", location.pathname + "?no=" + window.REPORT_NO);
   }
