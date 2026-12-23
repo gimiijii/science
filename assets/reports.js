@@ -62,8 +62,8 @@
   var bar = document.createElement("section");
   bar.className = "box rp-bar no-print"; bar.id = "rp-bar";
   bar.innerHTML = '<h2>내 탐구 보고서</h2><div class="rp-list" id="rp-list"></div>' +
-    '<button class="btn ghost small" type="button" id="rp-new">＋ 새 보고서</button>' +
-    '<p class="ex">번호를 누르면 그 보고서를 이어서 써요. 같은 번호의 탐구 설계와 결과 정리는 한 보고서예요. 내가 정한 주제로 쓰려면 "＋ 새 보고서"를 눌러요.</p>';
+    '<button class="btn ghost small" type="button" id="rp-new">＋ 새 보고서</button><div class="rp-pick" id="rp-pick" hidden></div>' +
+    '<p class="ex">번호를 누르면 그 보고서를 이어서 써요. 같은 번호의 탐구 설계와 결과 정리는 한 보고서예요.</p>';
   document.querySelector("main .page-head").insertAdjacentElement("afterend", bar);
   // 결과 정리: 같은 번호의 탐구 설계를 불러온다는 것을 버튼에도 적어 줘요
   var imp = document.getElementById("r-import");
@@ -71,31 +71,39 @@
   function draw() {
     addAll(store.get("reports", [])); // 이 기기의 다른 탭에서 만들거나 지운 번호
     readTitles(); store.set("reports", list);
-    // 아직 시작하지 않은 선생님 주제도 번호 자리에 같이 보여 줘요
-    var rows = live().map(function (r) {
-      var t = T.of(r.title) || (!r.title && T.at(r.no)); // 이름이 바뀐 주제, 아직 안 쓴 선생님 주제
-      return { no: r.no, html: mine(r, t ? t.title : r.title) };
-    }).concat(T.list().filter(function (t) { return !started(t); }).map(function (t) {
-      var used = live().some(function (r) { return r.no === t.no; }); // 이 번호를 이미 자기 주제로 썼으면 빈 번호로 열려요
-      return { no: t.no + .5, html: '<div class="rp-row"><button type="button" class="rp-item rp-topic" data-topic="' + t.no + '"><b>' + (used ? "새 주제" : "No." + t.no) + "</b><span>" + esc(t.title) + "</span><em>시작하기</em></button></div>" };
-    }));
-    function mine(r, title) {
+    document.getElementById("rp-list").innerHTML = live().map(function (r) {
+      var t = T.of(r.title) || (!r.title && T.at(r.no)), title = t ? t.title : r.title; // 이름이 바뀐 주제, 아직 안 쓴 선생님 주제
       return '<div class="rp-row"><a class="rp-item" href="?no=' + r.no + '" data-no="' + r.no + '"' + (r.no === NO ? ' aria-current="true"' : "") + "><b>No." + r.no + "</b><span>" + (esc(title) || "<i>아직 제목이 없어요</i>") + "</span></a>" +
         '<button class="btn ghost small rp-del" type="button" data-del="' + r.no + '" aria-label="No.' + r.no + ' 보고서 삭제">삭제</button></div>';
-    }
-    document.getElementById("rp-list").innerHTML = rows.sort(function (a, b) { return a.no - b.no; }).map(function (x) { return x.html; }).join("") || '<p class="rp-none">보고서가 없어요. 아래 단추를 눌러 새로 시작해요.</p>';
+    }).join("") || '<p class="rp-none">보고서가 없어요. 아래 단추를 눌러 새로 시작해요.</p>';
+    drawPick();
     document.getElementById("rp-new").hidden = live().length >= MAX;
   }
 
-  // 이 선생님 주제로 쓰는 보고서가 있나요?
-  // 정한 번호인데 주제 칸이 비어 있으면 그 주제예요(열면 저절로 채워져요. assets/topics.js)
-  function started(t) {
-    return live().some(function (r) {
+  // ---------- 새 보고서: 선생님 지정 주제 / 자유 주제 고르기 ----------
+  var pick = ""; // "" 닫힘, "kind" 둘 중 고르기, "topic" 선생님 주제 고르기
+  // 이 선생님 주제로 쓰는 보고서. 정한 번호인데 주제 칸이 비어 있으면 그 주제예요(열면 저절로 채워져요. assets/topics.js)
+  function using(t) {
+    return live().filter(function (r) {
       if (T.of(r.title) === t) return true;
       if (r.no !== t.no) return false;
       var s = store.of(r.no), topic = ["final", "draft"].map(function (v) { return text((s.get("design:" + v, null) || {}).topic); }).filter(Boolean)[0];
       return !topic && !(r.title && r.no !== NO);
-    });
+    })[0];
+  }
+  function drawPick() {
+    var box = document.getElementById("rp-pick"), had = box.contains(document.activeElement) && document.activeElement.dataset.key;
+    if (pick && !T.list().length) pick = "";
+    box.hidden = !pick;
+    document.getElementById("rp-new").setAttribute("aria-expanded", String(!!pick));
+    box.innerHTML = !pick ? "" : '<p class="rp-ask">어떤 주제로 쓸까요?</p><div class="rp-kinds">' +
+      '<button type="button" class="rp-item" data-kind="topic" data-key="topic" aria-expanded="' + (pick === "topic") + '"><b>선생님 지정 주제</b><span>선생님이 정해 둔 주제에서 골라요</span></button>' +
+      '<button type="button" class="rp-item" data-kind="own" data-key="own"><b>자유 주제</b><span>내가 궁금한 것을 정해서 써요</span></button></div>' +
+      (pick !== "topic" ? "" : '<div class="rp-topics">' + T.list().map(function (t) {
+        var r = using(t), taken = !r && live().some(function (x) { return x.no === t.no; }); // 이 번호를 이미 자기 주제로 썼으면 빈 번호로 열려요
+        return '<button type="button" class="rp-item" data-topic="' + t.no + '" data-key="t' + t.no + '"><b>' + (r ? "No." + r.no : taken ? "새 번호" : "No." + t.no) + "</b><span>" + esc(t.title) + "</span><em>" + (r ? r.no === NO ? "지금 쓰는 중" : "이어서 쓰기" : "시작하기") + "</em></button>";
+      }).join("") + "</div>");
+    if (had) { var el = box.querySelector('[data-key="' + had + '"]'); if (el) el.focus(); }
   }
   document.addEventListener("topics:change", function () { if (!leaving) draw(); });
 
@@ -112,11 +120,24 @@
     var a = e.target.closest("[data-no]"), del = e.target.closest("[data-del]");
     if (del) return remove(+del.dataset.del, del);
     var tp = e.target.closest("[data-topic]");
-    if (tp) return create(T.at(+tp.dataset.topic));
+    if (tp) {
+      var t = T.at(+tp.dataset.topic), r = using(t);
+      if (!r) return create(t, true);
+      if (r.no !== NO) go(r.no); else { pick = ""; draw(); }
+      return;
+    }
+    var kind = e.target.closest("[data-kind]");
+    if (kind) {
+      if (kind.dataset.kind === "own") return create(null, true);
+      pick = pick === "topic" ? "kind" : "topic"; draw(); return;
+    }
     if (a) {
       if (e.ctrlKey || e.metaKey || e.shiftKey) return; // 새 탭으로 열기
       e.preventDefault(); if (+a.dataset.no !== NO) go(+a.dataset.no);
-    } else if (e.target.id === "rp-new") create();
+    } else if (e.target.id === "rp-new") {
+      if (!T.list().length) return create(); // 선생님이 정한 주제가 없으면 바로 만들어요
+      pick = pick ? "" : "kind"; draw();
+    }
   });
 
   // ---------- 내 계정과 맞추기 ----------
@@ -143,13 +164,13 @@
       if (!only1 && JSON.stringify(list) !== before) return c.save("reports", { list: list });
     }).catch(function (e) { console.warn("보고서 목록 맞추기 실패", e); });
   }
-  // topic: 선생님이 정한 주제. 없으면 스스로 정하는 보고서예요. auto: 누르지 않았는데 저절로 만들 때(불편함 기록소에서 넘어옴)
+  // topic: 선생님이 정한 주제. 없으면 스스로 정하는 보고서예요. auto: 다시 묻지 않고 만들어요(주제를 골라서 눌렀거나 불편함 기록소에서 넘어옴)
   function create(topic, auto) {
     var c = cloud();
     if (!c) { toast("로그인이 끝나면 다시 눌러 주세요"); return; }
-    if (!empty && !auto && !confirm((topic ? "\"" + topic.title + "\" 보고서를 시작할까요?" : "내가 정한 주제로 새 탐구 보고서를 만들까요?") + "\n지금 쓰던 No." + NO + " 보고서는 그대로 남아 있어요.")) return;
+    if (!empty && !auto && !confirm("새 탐구 보고서를 만들까요?\n지금 쓰던 No." + NO + " 보고서는 그대로 남아 있어요.")) return;
     var btn = document.getElementById("rp-new"), made;
-    btn.disabled = true;
+    btn.disabled = true; document.getElementById("rp-pick").inert = true;
     function clear(no) { return Promise.all(PAGES.map(function (p) { return c.save(window.reportKey(p, no), {}); })); }
     // 선생님 주제는 정한 번호에, 스스로 정한 주제는 선생님 번호를 뺀 가장 작은 빈 번호에 만들어요.
     // 정한 번호를 이미 다른 보고서로 썼으면 선생님 주제도 빈 번호에 만들어요.
@@ -180,7 +201,7 @@
       add(made); store.set("reports", list); go(made.no, true);
     }, function (e) {
       if (leaving) return;
-      console.warn(e); draw(); btn.disabled = false;
+      console.warn(e); draw(); btn.disabled = false; document.getElementById("rp-pick").inert = false;
       toast(e.message === "full" ? "보고서는 " + MAX + "개까지 만들 수 있어요" : "새 보고서를 만들지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요");
     });
   }

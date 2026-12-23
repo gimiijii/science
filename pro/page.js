@@ -155,7 +155,8 @@
       var newR = r && r.at > store.get("results:savedAt", 0) && r.at !== store.get("results:skipAt", 0);
       var newD = d && +d.time > store.get("design:savedAt", 0) && d.time !== store.get("design:skipAt", 0);
       $("r-cloud").hidden = true;
-      if (!newR && !newD) return;
+      function checked() { document.dispatchEvent(new Event("design:checked")); }
+      if (!newR && !newD) { checked(); return; }
       function bring() {
         if (newD) { store.set("design:draft", d.draft || {}); store.set("design:final", d.final || {}); store.set("design:savedAt", d.time); }
         if (newR) { store.set("results:savedAt", r.at); store.set("results:savedWhere", "cloud"); }
@@ -172,11 +173,14 @@
         if (newR) store.set("results:skipAt", r.at);
         if (newD) store.set("design:skipAt", d.time);
         $("r-cloud").hidden = true;
+        checked();
       };
     }
   };
 
   fill();
+  // 선생님이 나눠 준 내용이 빈칸에 채워졌을 때 (assets/share.js)
+  document.addEventListener("design:refill", function () { fill(); link(); });
   // results/page.js가 다 준비된 다음에 이어요
   document.addEventListener("DOMContentLoaded", function () {
     var reps = parseInt(get(main()).reps, 10), rows = store.get("rows", []);
