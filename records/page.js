@@ -302,13 +302,16 @@
   var opened = {}; // 펼친 카드 id
   function cardBody(d, f, mine, admin) {
     var open = !!opened[d.id];
+    var passed = f && (mine || admin) && f.status === "approved";
     var head = '<div class="rc-body" data-view="' + esc(d.id) + '" title="' + (open ? "눌러서 접기" : "눌러서 펼치기") + '">' +
+      (passed ? '<span class="rc-passed">✅ 통과</span>' : "") +
       "<h3>" + (faces[d.level] || "😣") + " " + esc(d.title) + "</h3>" +
       '<p class="meta"><span class="tag">' + esc(d.place) + "</span>" +
       (d.year ? '<span class="tag">' + d.year + "</span>" : "") +
       (mine ? '<span class="tag rc-mine">내 글</span>' : "") +
       '<span class="rc-who">' + esc((d.sid ? d.sid + " " : "") + (d.name || "")) + "</span> · " + when(d.time) + (d.edited ? " · 고침" : "") + "</p>";
-    var fb = f && (mine || admin) ? fbBox(d, f, mine && !admin) : "";
+    // 통과한 글은 맨 위 초록 표시로 보여 주고, 아래 상자는 펼쳤을 때 선생님 말이 있을 때만
+    var fb = f && (mine || admin) && (!passed || (open && f.text)) ? fbBox(d, f, mine && !admin) : "";
     if (!open) return head +
       (d.hmw ? '<p class="rc-why rc-hmw"><b>해결 질문</b> ' + esc(d.hmw) + "</p>" : d.why ? '<p class="rc-why"><b>왜?</b> ' + esc(d.why) + "</p>" : "") +
       fb + openBtn(d) + "</div>";

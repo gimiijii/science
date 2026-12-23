@@ -154,3 +154,7 @@
 .rc-board .note:not(.rc-expanded) .rc-why:has(~ .rc-fbbox) { -webkit-line-clamp: 1; }
 .rc-board .note:not(.rc-expanded) .rc-fbbox { -webkit-line-clamp: 1; }
 .rc-board .note:not(.rc-expanded) .rc-fbbox { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 통과한 글: 카드 맨 위 초록 표시 */
+.rc-passed { display: inline-block; background: #2f9e44; color: #fff; font-weight: 700; font-size: .78rem; border-radius: 999px; padding: 1px 10px; margin: 0 0 4px; }
+.rc-board .note:has(.rc-passed) { border-color: #8ce99a; }
+.rc-board .note:not(.rc-expanded) .rc-passed ~ h3 { -webkit-line-clamp: 1; }
