@@ -198,8 +198,8 @@
   // 선생님이 초안을 통과시키면 draftApproved = true, 그때의 피드백은 draftFeedback에 남아 최종안 맨 위에 보여요.
   // 이 기능 전에 통과된 제출(stage 없음, status approved)도 초안이 통과된 것으로 봐요.
   function stageOf(sub) { return sub && sub.stage === "final" ? "final" : "draft"; }
-  function draftDone(sub) { return !!(sub && (sub.draftApproved || sub.stage === "final" || (sub.status === "approved" && !sub.stage))); }
-  function draftFeedback(sub) { return sub ? sub.draftFeedback || (!sub.stage && sub.status === "approved" ? sub.feedback : null) : null; }
+  function draftDone(sub) { return !!(sub && (sub.draftApproved || sub.stage === "final" || sub.status === "approved")); }
+  function draftFeedback(sub) { return sub ? sub.draftFeedback || (sub.stage !== "final" && sub.status === "approved" ? sub.feedback : null) : null; }
   var STAGE_LABEL = {
     draft: { submitted: "초안 제출함", resubmitted: "초안 다시 제출함", feedback: "초안 되돌려 보냄", approved: "초안 통과 · 최종안 쓸 차례" },
     final: { submitted: "최종안 제출함", resubmitted: "최종안 다시 제출함", feedback: "최종안 되돌려 보냄", approved: "최종안 통과 🎉" }
