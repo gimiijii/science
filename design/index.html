@@ -13,7 +13,7 @@
 <!-- 공통 디자인 (전체 디자인 담당) -->
 <link rel="stylesheet" href="../assets/style.css?v=19">
 <!-- 이 카테고리만의 디자인 -->
-<link rel="stylesheet" href="page.css?v=22">
+<link rel="stylesheet" href="page.css?v=23">
 </head>
 <body>
 <header class="top">
@@ -119,7 +119,7 @@
   <section class="box step" id="st2">
     <div class="dz-l">
     <h2>변인 정하기</h2>
-    <p class="ask">무엇을 바꾸고, 무엇을 측정할까?</p>
+    <p class="ask">무엇을 바꾸고, 무엇을 측정할까? <br>조작 변인은 <b>딱 한 가지</b>! 종속 변인은 <b>숫자로 잴 수 있게</b> 정해요.</p>
     <details class="hint"><summary>자주 쓰는 도구와 단위</summary><div>
       길이 → 자, 줄자 (cm, mm) · 무게 → 전자저울 (g) · 시간 → 초시계 (초, 분)<br>
       온도 → 온도계 (℃) · 부피 → 눈금실린더 (mL) · 전압 → 전압계 (V) · 전류 → 전류계 (A, mA)<br>
@@ -165,7 +165,6 @@
       <div class="vq-one"><label for="g-dvh" class="vq-t" id="ask-dv"></label>
         <input type="text" id="g-dvh" name="dvHow" placeholder="예) 스위치를 켜고 10초 뒤에 전류계 눈금을 읽는다"></div>
     </div>
-    <div class="tip">조작 변인은 <b>딱 한 가지</b>! 종속 변인은 <b>숫자로 잴 수 있게</b> 정하면 결과 정리가 쉬워요.</div>
     </div>
   </section>
 
@@ -213,30 +212,27 @@
     <div class="dz-r">
     <div class="two">
     <div>
-    <label for="g-mat">준비물 <small>실험에 필요한 재료와 도구를 모두 적어 볼까?</small></label>
+    <div class="lb"><label for="g-mat">준비물 <small>필요한 재료와 도구를 모두 적어 볼까?</small></label><button class="btn ghost small no-print" type="button" id="mat-fill">2번에 적은 도구 가져오기</button></div>
     <textarea id="g-mat" name="materials" placeholder="예) 검정말, 비커, 스탠드, 스마트폰(조도 측정), 줄자"></textarea>
-    <div class="row no-print" style="margin-top:6px"><button class="btn ghost small" type="button" id="mat-fill">2번에 적은 도구 가져오기</button></div>
 
-    <label>실험 과정 <small>친구가 읽고 그대로 따라 할 수 있게 순서대로 써 볼까?</small></label>
+    <div class="lb"><label>실험 과정 <small>친구가 읽고 그대로 따라 할 수 있게 순서대로 써 볼까?</small></label></div>
     <ol class="proc" id="proc"></ol>
-    <div class="row no-print" style="margin-top:4px"><button class="btn ghost small" type="button" id="proc-add">과정 한 줄 더</button></div>
+    <button class="btn ghost small no-print" type="button" id="proc-add">과정 한 줄 더</button>
 
     </div>
     <div>
-    <label for="g-reps">반복 횟수</label>
-    <div class="row" style="margin-top:0">
+    <div class="lb reps"><label for="g-reps">반복 횟수</label>
       <span>조건마다</span>
-      <select id="g-reps" name="reps" style="width:auto">
+      <select id="g-reps" name="reps">
         <option value="1">1회</option><option value="2">2회</option><option value="3">3회</option><option value="4">4회</option><option value="5">5회</option>
       </select>
-      <span class="ex inline">여러 번 해서 평균을 내면 더 믿을 수 있어요.</span>
+      <span class="ex inline">평균을 내면 더 믿을 수 있어요.</span>
     </div>
 
-    <label>결과 기록표 미리보기</label>
+    <div class="lb"><label>결과 기록표 미리보기</label><button class="btn ghost small no-print" type="button" id="to-results">결과 정리로 보내기</button></div>
     <div class="preview" id="preview"></div>
-    <div class="row no-print" style="margin-top:8px"><button class="btn ghost small" type="button" id="to-results">이 표를 결과 정리 페이지로 보내기</button></div>
 
-    <label>안전 약속</label>
+    <div class="lb"><label>안전 약속</label></div>
     <div class="chips" id="safety">
       <input type="checkbox" id="s1" name="safe" value="s1"><label for="s1">보안경 쓰기</label>
       <input type="checkbox" id="s2" name="safe" value="s2"><label for="s2">장갑 끼기</label>
@@ -245,7 +241,7 @@
       <input type="checkbox" id="s5" name="safe" value="s5"><label for="s5">약품 맛보거나 직접 냄새 맡지 않기</label>
       <input type="checkbox" id="s6" name="safe" value="s6"><label for="s6">끝나면 정리하기</label>
     </div>
-    <input type="text" name="safetyEtc" aria-label="그 밖에 조심할 점" placeholder="그 밖에 조심할 점" style="margin-top:8px">
+    <input type="text" name="safetyEtc" aria-label="그 밖에 조심할 점" placeholder="그 밖에 조심할 점">
     </div>
     </div>
     </div>
@@ -272,9 +268,9 @@
 <script src="../group/mode.js?v=8"></script>
 <script src="../assets/topics.js?v=3"></script>
 <script src="../assets/reports.js?v=15"></script>
-<script src="../assets/share.js?v=5"></script>
+<script src="../assets/share.js?v=6"></script>
 <script src="../assets/diff.js?v=1"></script>
-<script src="page.js?v=23"></script>
-<script src="../review/submit.js?v=18" data-page="design"></script>
+<script src="page.js?v=25"></script>
+<script src="../review/submit.js?v=19" data-page="design"></script>
 </body>
 </html>
