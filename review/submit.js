@@ -11,7 +11,7 @@
   if (document.documentElement.classList.contains("rp-empty")) return; // 보고서를 모두 지웠으면 제출할 것이 없어요 (assets/reports.js)
   var base = new URL("./", me.src).href;
   var css = document.createElement("link");
-  css.rel = "stylesheet"; css.href = base + "review.css?v=13";
+  css.rel = "stylesheet"; css.href = base + "review.css?v=15";
   document.head.appendChild(css);
   var lib = document.createElement("script");
   lib.src = base + "common-review.js?v=13";
@@ -36,6 +36,24 @@
     if (into) document.querySelector(into).appendChild(box);
     else if (head) head.insertAdjacentElement("afterend", box); else document.querySelector("main").prepend(box);
     var $ = function (id) { return box.querySelector('[data-rv="' + id + '"]'); };
+    // 선생님 피드백은 제출 상자 밖, 바로 아래로 꺼내서 화면을 내려도 맨 위에 붙어 있게 해요 (사용자 요청)
+    var fbBox = $("rv-fb");
+    if (!into) { fbBox.classList.add("rv-pin"); box.insertAdjacentElement("afterend", fbBox); }
+    var fbOpen = true; try { fbOpen = sessionStorage.getItem("science:rvpin") !== "0"; } catch (e) {}
+    // 위에 붙는 머리 줄(사이트 맨 위 줄, 탐구 설계 윗줄, 결과 정리 탭 줄) 바로 아래에 붙여요
+    function pinTop() {
+      var t = 0;
+      document.querySelectorAll(".top, main > .dz-top, .res .r-ver").forEach(function (el) {
+        var cs = getComputedStyle(el);
+        if (cs.display === "none" || (cs.position !== "sticky" && cs.position !== "fixed")) return;
+        if (el.offsetHeight > innerHeight * 0.4 || el.getBoundingClientRect().width < innerWidth * 0.5) return; // 옆 메뉴처럼 길쭉한 것은 빼요
+        t = Math.max(t, (parseFloat(cs.top) || 0) + el.offsetHeight);
+      });
+      if (fbBox.style.top !== t + "px") fbBox.style.top = t + "px";
+    }
+    var pinRaf = 0;
+    function pinSoon() { if (!pinRaf) pinRaf = requestAnimationFrame(function () { pinRaf = 0; if (!fbBox.hidden) pinTop(); }); }
+    if (!into) { window.addEventListener("resize", pinSoon); window.addEventListener("scroll", pinSoon, { passive: true }); setTimeout(pinTop, 300); }
 
     var F = null, sub = null, ref = null;
     R.ready().then(function (x) {
@@ -80,12 +98,17 @@
     var fbList = [], flagged = [];
     function clearFlags() { flagged.forEach(function (el) { el.classList.remove("rv-flag"); el.removeAttribute("title"); }); flagged = []; }
     function drawFeedback() {
-      var fb = sub && sub.feedback, box = $("rv-fb");
+      var box = fbBox, st = sub && sub.status;
       clearFlags();
       fbList = [];
-      var ok = sub && sub.status === "approved";
+      var ok = st === "approved", fb, title;
+      // 지금 고칠 때 봐야 하는 피드백을 골라요
+      if (st === "feedback") { fb = sub.feedback; title = "↩️ 고쳐 오도록 되돌아왔어요"; }
+      else if (ok && (into || R.stageOf(sub) === "final")) { fb = sub.feedback; title = "🎉 통과했어요!"; }
+      else if (!into && R.draftDone(sub)) { fb = R.draftFeedback(sub); title = "📌 선생님 피드백 <small>초안을 통과시키며 남긴 말 · 최종안에 반영해요</small>"; }
+      else { fb = sub && sub.feedback; title = "선생님 피드백"; }
       var fields = R.notes(fb);
-      if (!ok && (!fb || (!String(fb.overall || "").trim() && !Object.keys(fields).length))) { box.hidden = true; return; }
+      if (!ok && (!fb || (!String(fb.overall || "").trim() && !Object.keys(fields).length))) { box.hidden = true; box.innerHTML = ""; return; }
       fb = fb || {};
       var secs = R.sections(page, {});
       var byKey = {}; secs.forEach(function (s) { byKey[s.fkey] = s; });
@@ -94,7 +117,9 @@
         if (note && byKey[k]) fbList.push({ s: byKey[k], note: note });
       });
       fbList.sort(function (a, b) { return secs.indexOf(a.s) - secs.indexOf(b.s); });
-      var h = '<h3>' + (ok ? "통과했어요!" : sub.status === "feedback" ? "↩️ 고쳐 오도록 되돌아왔어요" : "선생님 피드백") + ' <small>' + esc(R.when(sub.feedbackAt)) + "</small></h3>";
+      var h = '<h3>' + title + ' <small>' + esc(R.when(sub.feedbackAt)) + "</small>" +
+        (into ? "" : '<button type="button" class="btn ghost small rv-pin-t" data-rvpin aria-expanded="' + fbOpen + '">' + (fbOpen ? "접기 ▲" : "펴기 ▼") + "</button>") + "</h3>";
+      h += '<div class="rv-pin-body"' + (!into && !fbOpen ? " hidden" : "") + ">";
       if (String(fb.overall || "").trim()) h += '<p class="rv-overall">' + esc(fb.overall).replace(/\n/g, "<br>") + "</p>";
       if (fbList.length) {
         h += '<ul class="rv-notes">' + fbList.map(function (f, i) {
@@ -103,7 +128,9 @@
         }).join("") + "</ul>";
       }
       if ((sub.status === "feedback" || sub.status === "approved") && !sub.seen) h += '<button type="button" class="btn small" data-rv="rv-seen">✅ ' + (ok ? "확인했어요" : "피드백 읽었어요") + '</button>';
+      h += "</div>";
       box.innerHTML = h; box.hidden = false;
+      if (!into) pinTop();
       flagFields();
       popup();
     }
@@ -136,7 +163,7 @@
         if (!b || b.dataset.pop === "later") return;
         F.fs.updateDoc(ref, { seen: true }).catch(function (x) { console.warn(x); });
         if (draftOk) { var t = document.querySelector("[" + TAB + '="final"]'); if (t) t.click(); window.scrollTo({ top: 0, behavior: "smooth" }); }
-        else if (!ok) $("rv-fb").scrollIntoView({ behavior: "smooth", block: "center" });
+        else if (!ok) fbBox.scrollIntoView({ behavior: "smooth", block: "center" });
       });
     }
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && pop) pop.querySelector('[data-pop="later"]').click(); });
@@ -156,7 +183,8 @@
         if (el) { flagged.push(el); el.classList.add("rv-flag"); el.title = "선생님: " + f.note; }
       });
     }
-    $("rv-fb").addEventListener("click", function (e) {
+    fbBox.addEventListener("click", function (e) {
+      if (e.target.closest("[data-rvpin]")) { fbOpen = !fbOpen; try { sessionStorage.setItem("science:rvpin", fbOpen ? "1" : "0"); } catch (x) {} drawFeedback(); return; }
       if (e.target.dataset.rv === "rv-seen") {
         F.fs.updateDoc(ref, { seen: true }).then(function () { toast("피드백을 읽었다고 표시했어요 🐥"); }, function (x) { console.warn(x); toast("표시하지 못했어요. 다시 눌러 주세요"); });
         return;
@@ -196,7 +224,7 @@
     }
     function lockDraft() {
       document.querySelectorAll(FIELDS + ", " + EDIT).forEach(function (el) {
-        if (el.closest(".rv-box, .rv-final, #rp-bar")) return;
+        if (el.closest(".rv-box, .rv-final, .rv-pin, #rp-bar")) return;
         var ro = /^(text|date|number|search|url|email|tel)$/.test(el.type) || el.tagName === "TEXTAREA";
         if (ro ? el.readOnly : el.disabled) return;
         if (ro) el.readOnly = true; else el.disabled = true;
@@ -239,11 +267,8 @@
       notes.sort(function (a, b) { return secs.indexOf(a[0]) - secs.indexOf(b[0]); });
       var h = "";
       if (done) {
-        h += '<h3>📌 선생님 피드백 <small>초안을 통과시키며 남긴 말이에요</small></h3>';
-        if (fb && String(fb.overall || "").trim()) h += '<p class="rv-overall">' + esc(fb.overall).replace(/\n/g, "<br>") + "</p>";
-        if (notes.length) h += '<ul class="rv-notes">' + notes.map(function (x) { return "<li><b>" + esc(x[0].label) + "</b><span>" + esc(x[1]).replace(/\n/g, "<br>") + "</span></li>"; }).join("") + "</ul>";
-        if (!(fb && String(fb.overall || "").trim()) && !notes.length) h += '<p class="rv-overall">선생님이 따로 남긴 말은 없어요. 초안을 다시 읽고 더 좋게 고쳐 봐요.</p>';
-        h += '<p class="rv-guide">✏️ 선생님 피드백을 반영해서 최종안을 써요. 처음이면 아래 단추로 초안을 불러와서 고쳐 쓰면 돼요.</p>';
+        h += '<h3>✏️ 최종안 쓰기</h3>';
+        h += '<p class="rv-guide">' + (fb && (String(fb.overall || "").trim() || notes.length) ? "위에 붙어 있는 선생님 피드백을 보며 최종안을 고쳐 써요." : "선생님이 따로 남긴 말은 없어요. 초안을 다시 읽고 더 좋게 고쳐 봐요.") + " 처음이면 아래 단추로 초안을 불러와서 고쳐 쓰면 돼요.</p>";
         h += '<p class="rv-guide">📮 다 쓰면 맨 위의 노란 <b>최종안 제출하기</b> 단추를 눌러요.</p>';
       } else {
         h += '<h3>최종안 쓰기</h3><ol class="rv-steps">' +
@@ -265,7 +290,7 @@
     });
     // 탭을 바꾸면 페이지가 칸을 새로 그려서(실험 과정 줄, 결과 표) 다시 잠가요
     if (!into) new MutationObserver(function (recs) {
-      if (!recs.some(function (r) { return !(r.target.closest && r.target.closest(".rv-lock, .rv-final, .rv-box")) && r.target !== (bar && bar.parentNode); })) return;
+      if (!recs.some(function (r) { return !(r.target.closest && r.target.closest(".rv-lock, .rv-final, .rv-box, .rv-pin")) && r.target !== (bar && bar.parentNode); })) return;
       if (R.draftDone(sub) && curVer() === "draft") { clearTimeout(flowT); flowT = setTimeout(flow, 150); }
     })
       .observe(document.querySelector("main") || document.body, { childList: true, subtree: true });
