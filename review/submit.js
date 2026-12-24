@@ -11,7 +11,7 @@
   if (document.documentElement.classList.contains("rp-empty")) return; // 보고서를 모두 지웠으면 제출할 것이 없어요 (assets/reports.js)
   var base = new URL("./", me.src).href;
   var css = document.createElement("link");
-  css.rel = "stylesheet"; css.href = base + "review.css?v=12";
+  css.rel = "stylesheet"; css.href = base + "review.css?v=13";
   document.head.appendChild(css);
   var lib = document.createElement("script");
   lib.src = base + "common-review.js?v=13";
@@ -105,7 +105,41 @@
       if ((sub.status === "feedback" || sub.status === "approved") && !sub.seen) h += '<button type="button" class="btn small" data-rv="rv-seen">✅ ' + (ok ? "확인했어요" : "피드백 읽었어요") + '</button>';
       box.innerHTML = h; box.hidden = false;
       flagFields();
+      popup();
     }
+    // ---------- 통과·피드백이 오면 팝업으로 알려 줘요 (사용자 요청) ----------
+    // "확인했어요"를 누르면 읽음(seen)으로 표시해서 다시 안 떠요. "닫기"는 이 창을 닫을 때까지만 안 떠요.
+    var pop = null;
+    function popKey() { return "science:rvpop:" + (ref && ref.id) + ":" + ((sub && sub.feedbackAt && sub.feedbackAt.seconds) || ""); }
+    function popup() {
+      var fresh = sub && (sub.status === "feedback" || sub.status === "approved") && !sub.seen;
+      if (!fresh) { if (pop) { pop.remove(); pop = null; } return; }
+      try { if (sessionStorage.getItem(popKey())) return; } catch (e) {}
+      if (pop || document.querySelector(".rv-pop")) return; // 한 번에 하나만 (탐구 고급은 상자가 둘이에요)
+      var ok = sub.status === "approved", draftOk = ok && R.stageOf(sub) === "draft" && !into;
+      var fb = sub.feedback || {}, all = String(fb.overall || "").trim();
+      var title = draftOk ? "🎉 초안이 통과됐어요!" : ok ? "🎉 " + (into ? "" : "최종안까지 ") + "통과했어요!" : "↩️ 선생님 피드백이 왔어요";
+      var guide = draftOk ? "이제 초안은 고칠 수 없어요. 최종안 탭에서 선생님 피드백을 보며 최종안을 써요."
+        : ok ? "수고했어요!" : "선생님이 고쳐 오라고 되돌려 보냈어요. 피드백을 읽고 고친 다음 다시 제출해요.";
+      var go = draftOk ? "최종안 쓰러 가기 →" : ok ? "확인했어요" : "피드백 보고 고치기";
+      pop = document.createElement("div"); pop.className = "rv-pop no-print"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-modal", "true");
+      pop.innerHTML = '<div class="rv-pop-card"><h2>' + title + '</h2><p class="rv-pop-sub">' + esc(page === "design" ? "탐구 설계" : "탐구 결과 정리") + " No." + esc(shown()) + "</p>" +
+        (all ? '<p class="rv-pop-fb"><b>선생님:</b> ' + esc(all).replace(/\n/g, "<br>") + "</p>" : "") +
+        (fbList.length ? '<p class="rv-pop-n">칸별 피드백 ' + fbList.length + "개가 있어요.</p>" : "") +
+        "<p>" + guide + '</p><div class="rv-pop-btns"><button type="button" class="btn ghost" data-pop="later">닫기</button><button type="button" class="btn" data-pop="go">' + go + "</button></div></div>";
+      document.body.appendChild(pop);
+      pop.querySelector('[data-pop="go"]').focus();
+      pop.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-pop]"); if (!b && e.target !== pop) return;
+        try { sessionStorage.setItem(popKey(), "1"); } catch (x) {}
+        pop.remove(); pop = null;
+        if (!b || b.dataset.pop === "later") return;
+        F.fs.updateDoc(ref, { seen: true }).catch(function (x) { console.warn(x); });
+        if (draftOk) { var t = document.querySelector("[" + TAB + '="final"]'); if (t) t.click(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+        else if (!ok) $("rv-fb").scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    }
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && pop) pop.querySelector('[data-pop="later"]').click(); });
     // 초안·최종안 탭: 탐구 설계는 data-ver, 결과 정리는 data-rver (탐구 고급에는 둘 다 있어요)
     var TAB = page === "design" ? "data-ver" : "data-rver";
     function curVer() {
