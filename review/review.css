@@ -36,6 +36,7 @@
 /* ---------- 선생님 화면 ---------- */
 .rv-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .rv-bar select { width: auto; }
+.rv-bar input[type=search] { width: 170px; padding: 10px 14px; border: 1px solid var(--line, #e7e1c8); border-radius: 12px; font: inherit; background: #fff; }
 .rv-bar .tabs { margin: 0; }
 .rv-count { margin-left: auto; color: var(--muted); }
 .rv-list td, .rv-list th { text-align: left; padding: 8px 10px; }

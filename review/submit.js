@@ -11,7 +11,7 @@
   if (document.documentElement.classList.contains("rp-empty")) return; // 보고서를 모두 지웠으면 제출할 것이 없어요 (assets/reports.js)
   var base = new URL("./", me.src).href;
   var css = document.createElement("link");
-  css.rel = "stylesheet"; css.href = base + "review.css?v=13";
+  css.rel = "stylesheet"; css.href = base + "review.css?v=14";
   document.head.appendChild(css);
   var lib = document.createElement("script");
   lib.src = base + "common-review.js?v=13";

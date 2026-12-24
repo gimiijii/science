@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../assets/style.css?v=19">
 <!-- 이 카테고리만의 디자인 -->
 <link rel="stylesheet" href="../results/graph.css?v=3">
-<link rel="stylesheet" href="review.css?v=13">
+<link rel="stylesheet" href="review.css?v=14">
 <!-- 선생님 화면은 글씨를 조금 작게 (사용자 요청) -->
 <style>html { font-size: 87.5%; }</style>
 <meta name="robots" content="noindex">
@@ -52,6 +52,9 @@
         <option value="feedback">되돌려 보낸 것</option>
         <option value="approved">통과한 것</option>
       </select>
+      <select id="rv-report" aria-label="보고서별로 보기"><option value="">모든 보고서</option></select>
+      <select id="rv-class" aria-label="반별로 보기"><option value="">모든 반</option></select>
+      <input type="search" id="rv-search" placeholder="이름·학번 검색" aria-label="이름이나 학번으로 찾기" autocomplete="off">
       <span class="rv-count" id="rv-count"></span>
     </div>
   </div>
@@ -117,7 +120,7 @@
 <script src="../assets/topics.js?v=3"></script>
 <script src="../results/graph.js?v=1"></script>
 <script src="common-review.js?v=13"></script>
-<script src="teacher.js?v=9"></script>
+<script src="teacher.js?v=10"></script>
 <script src="reset.js?v=9"></script>
 <script src="topics.js?v=4"></script>
 <script src="tabs.js?v=2"></script>

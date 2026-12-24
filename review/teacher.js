@@ -80,11 +80,33 @@
   $("rv-year").addEventListener("change", drawList);
   $("rv-filter").addEventListener("change", drawList);
 
+  $("rv-report").addEventListener("change", drawList);
+  $("rv-class").addEventListener("change", drawList);
+  $("rv-search").addEventListener("input", drawList);
+  // 반: 학번 5자리면 첫 자리 = 학년, 다음 두 자리 = 반 (예: 30215 → 3학년 2반)
+  function classOf(d) { var s = String(d.sid || ""); return /^[0-9]{5}$/.test(s) ? s[0] + "-" + Number(s.slice(1, 3)) : ""; }
+  function className(k) { if (!k) return "반 모름"; var a = k.split("-"); return a[0] + "학년 " + a[1] + "반"; }
+  function reportName(n) { var t = T && T.at(Number(n)); return "No." + n + " · " + (t ? t.title : "자유 주제"); }
+  function fillSel(id, keys, name, sort) {
+    var sel = $(id), cur = sel.value, first = sel.options[0].outerHTML;
+    keys = keys.filter(function (k, i) { return keys.indexOf(k) === i; }).sort(sort);
+    var h = first + keys.map(function (k) { return '<option value="' + esc(k) + '">' + esc(name(k)) + "</option>"; }).join("");
+    if (sel.dataset.h !== h) { sel.innerHTML = h; sel.dataset.h = h; sel.value = keys.indexOf(cur) >= 0 ? cur : ""; }
+  }
+  function drawPickers(base) {
+    fillSel("rv-report", base.filter(function (d) { return d.num; }).map(function (d) { return String(d.num); }), reportName, function (a, b) { return a - b; });
+    fillSel("rv-class", base.map(classOf), className, function (a, b) { return String(a).localeCompare(String(b), "ko", { numeric: true }); });
+  }
   function todo(d) { return d.status === "submitted" || d.status === "resubmitted"; }
   function shown() {
-    var y = $("rv-year").value, f = $("rv-filter").value;
-    return docs.filter(function (d) {
-      if (y !== "" && String(d.year || 0) !== y) return false;
+    var y = $("rv-year").value, f = $("rv-filter").value, rp = $("rv-report").value, cl = $("rv-class").value;
+    var q = $("rv-search").value.trim().toLowerCase().replace(/\s+/g, "");
+    var base = docs.filter(function (d) { return y === "" || String(d.year || 0) === y; });
+    drawPickers(base); rp = $("rv-report").value; cl = $("rv-class").value;
+    return base.filter(function (d) {
+      if (rp && String(d.num) !== rp) return false;
+      if (cl && classOf(d) !== cl) return false;
+      if (q && (String(d.name || "") + String(d.sid || "")).toLowerCase().replace(/\s+/g, "").indexOf(q) < 0) return false;
       if (f === "todo") return todo(d);
       if (f === "feedback") return d.status === "feedback";
       if (f === "approved") return d.status === "approved";
