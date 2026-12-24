@@ -196,8 +196,8 @@
   function frameDoc() { var f = $("rv-frame"); try { return f && f.contentDocument; } catch (e) { return null; } }
   function showScreen(id, data, photo, ver) {
     if (!open || open.id !== id) return;
-    var f = $("rv-frame");
-    localStorage.setItem("science:rvview", JSON.stringify({ at: Date.now(), store: R.viewStore(page, data, photo) }));
+    var f = $("rv-frame"), d = docs.filter(function (x) { return x.id === id; })[0] || {};
+    localStorage.setItem("science:rvview", JSON.stringify({ at: Date.now(), who: { sid: d.sid, name: d.name, year: d.year }, store: R.viewStore(page, data, photo) }));
     f.onload = function () {
       var doc = frameDoc(); if (!doc) return;
       var st = doc.createElement("style"); st.textContent = HIDE; doc.head.appendChild(st);
@@ -215,7 +215,7 @@
   function lockFrame() {
     var doc = frameDoc(); if (!doc) return;
     doc.querySelectorAll("input, textarea, select, button").forEach(function (el) {
-      if (el.matches("[data-ver], [data-rver], [role=tab], .g-pick, .g-pick *, summary")) return;
+      if (el.matches("[data-ver], [data-rver], [role=tab], .g-pick, .g-pick *, summary, [data-view-ok]")) return; // data-view-ok: 인쇄·복사처럼 글을 바꾸지 않는 단추
       if (/^(text|date|number|search|url|email|tel)$/.test(el.type) || el.tagName === "TEXTAREA") el.readOnly = true; else el.disabled = true;
     });
     var w = $("rv-frame").contentWindow;

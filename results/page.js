@@ -627,6 +627,7 @@
 
   // ── 작성자: 로그인 정보(학년도·학번·이름)를 그대로 보여 줘요
   function showWho(p) {
+    p = window.REVIEW_WHO || p; // 선생님이 볼 때는 보고서를 쓴 학생
     var el = $("r-who");
     if (!p || (!p.sid && !p.name)) { el.textContent = "🐣 로그인하면 학번과 이름이 나와요"; el.classList.add("none"); return; }
     el.textContent = [p.year ? p.year + "학년도" : "", p.sid, p.name].filter(Boolean).join(" ");
