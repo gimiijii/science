@@ -105,3 +105,6 @@
 .rv-final .rv-guide { margin: 8px 0 12px; font-weight: 600; }
 .rv-copy-big { font-size: 1.1rem; padding: 12px 22px; }
 .rv-copy-big small { display: block; font-weight: 400; font-size: .8rem; opacity: .8; }
+.rv-final .rv-steps { margin: 8px 0 10px; padding-left: 22px; display: grid; gap: 4px; color: var(--muted, #6b6b6b); }
+.rv-final .rv-steps li.ok { color: inherit; }
+.rv-final .rv-steps li.now { color: inherit; font-weight: 700; }

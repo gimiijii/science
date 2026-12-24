@@ -11,10 +11,10 @@
   if (document.documentElement.classList.contains("rp-empty")) return; // 보고서를 모두 지웠으면 제출할 것이 없어요 (assets/reports.js)
   var base = new URL("./", me.src).href;
   var css = document.createElement("link");
-  css.rel = "stylesheet"; css.href = base + "review.css?v=11";
+  css.rel = "stylesheet"; css.href = base + "review.css?v=12";
   document.head.appendChild(css);
   var lib = document.createElement("script");
-  lib.src = base + "common-review.js?v=12";
+  lib.src = base + "common-review.js?v=13";
   lib.onload = start;
   document.head.appendChild(lib);
 
@@ -182,6 +182,9 @@
       if (into || !document.querySelector("[" + TAB + "]")) return;
       var v = curVer(), done = R.draftDone(sub);
       unlock(done && v === "draft");
+      // 최종안 탭에서는 단추 글도 최종안에 맞춰요 (통과 전이면 누를 때 까닭을 알려 줘요)
+      if (v === "final" && !done) $("rv-send").textContent = "최종안 제출하기 (초안 통과 뒤에)";
+      else if (v === "final" && sub && sub.status === "approved" && R.stageOf(sub) === "final") $("rv-send").textContent = "최종안 다시 제출하기";
       // 1) 초안이 통과됐으면: 초안 탭은 잠그고 안내
       if (!bar) { bar = document.createElement("div"); bar.className = "rv-lock no-print"; }
       if (done && v === "draft") {
@@ -207,8 +210,13 @@
         if (notes.length) h += '<ul class="rv-notes">' + notes.map(function (x) { return "<li><b>" + esc(x[0].label) + "</b><span>" + esc(x[1]).replace(/\n/g, "<br>") + "</span></li>"; }).join("") + "</ul>";
         if (!(fb && String(fb.overall || "").trim()) && !notes.length) h += '<p class="rv-overall">선생님이 따로 남긴 말은 없어요. 초안을 다시 읽고 더 좋게 고쳐 봐요.</p>';
         h += '<p class="rv-guide">✏️ 선생님 피드백을 반영해서 최종안을 써요. 처음이면 아래 단추로 초안을 불러와서 고쳐 쓰면 돼요.</p>';
+        h += '<p class="rv-guide">📮 다 쓰면 맨 위의 노란 <b>최종안 제출하기</b> 단추를 눌러요.</p>';
       } else {
-        h += '<h3>최종안 쓰기</h3><p class="rv-guide">' + (sub ? "선생님이 초안을 통과시키면 여기에 선생님 피드백이 보여요. 그때 최종안을 써요." : "먼저 초안을 써서 선생님께 제출해요. 선생님이 초안을 통과시키면 피드백을 보며 최종안을 써요.") + "</p>";
+        h += '<h3>최종안 쓰기</h3><ol class="rv-steps">' +
+          '<li class="' + (sub ? "ok" : "now") + '">' + (sub ? "✅ 초안 제출했어요" : "👉 <b>초안</b> 탭에서 초안을 다 쓰고 <b>초안 제출하기</b>를 눌러요") + "</li>" +
+          '<li class="' + (sub ? "now" : "") + '">' + (sub ? "⏳ 선생님이 초안을 읽고 통과시키기를 기다려요" : "선생님이 초안을 읽고 통과시켜요") + "</li>" +
+          "<li>선생님이 통과시키면 여기에 피드백이 뜨고, <b>최종안 제출하기</b> 단추를 누를 수 있어요</li></ol>" +
+          '<p class="rv-guide">기다리는 동안 최종안을 미리 써 둬도 돼요.' + (sub ? "" : ' <button type="button" class="btn small" data-rvgo="draft">초안 쓰러 가기 →</button>') + "</p>";
       }
       h += '<button type="button" class="btn rv-copy-big" data-rvcopy>📥 초안 내용 불러오기 <small>초안에서 시작해 고쳐 쓰기</small></button>';
       if (card.dataset.h !== h) { card.innerHTML = h; card.dataset.h = h; }
@@ -235,6 +243,10 @@
       if (!F) { toast("로그인하면 제출할 수 있어요"); return; }
       // 지금 보이는 칸을 이 기기에 먼저 저장해요 (탐구 설계는 칸을 바꿀 때마다 저장돼요)
       var data = R.collect(page);
+      if (!into && !R.draftDone(sub) && curVer() === "final") {
+        toast(sub ? "최종안은 선생님이 초안을 통과시킨 뒤에 제출할 수 있어요. 조금만 기다려요 ⏳" : "먼저 '초안' 탭에서 초안을 제출해요. 선생님이 통과시키면 최종안을 제출해요");
+        return;
+      }
       var stage = R.draftDone(sub) && !into ? "final" : "draft";
       var has = function (v) { return R.sections(page, data).some(function (x) { return x.ver === v && String(x.html).replace(/<[^>]*>/g, "").trim(); }); };
       if (stage === "final" && !has("final")) { toast("최종안에 쓴 내용이 없어요. '최종안' 탭에서 초안 불러오기를 누르고 고쳐 써요"); return; }
