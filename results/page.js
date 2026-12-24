@@ -452,6 +452,16 @@
       ta.focus(); if (p >= 0) ta.setSelectionRange(p, p + 4);
     });
   });
+  // 빈칸 [  ]을 누르면 통째로 골라져서, 바로 쓰면 그 자리가 바뀌어요.
+  ["r-what", "r-con"].forEach(function (id) {
+    var ta = $(id);
+    ta.addEventListener("click", function () {
+      var s = ta.selectionStart, e = ta.selectionEnd, re = /\[ *\]/g, m;
+      while ((m = re.exec(ta.value))) {
+        if (s >= m.index && e <= re.lastIndex) { ta.setSelectionRange(m.index, re.lastIndex); return; }
+      }
+    });
+  });
 
   // ── 가설 비교
   var tips = {
