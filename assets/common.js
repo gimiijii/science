@@ -11,6 +11,7 @@
     ["pro/index.html", "탐구 고급"],
     ["group/index.html", "조별 탐구"],
     null,   // 얇은 구분선
+    ["future/index.html", "내가 그리는 미래"],
     ["games/index.html", "과학 게임"]
   ];
   var here = location.href.split(/[?#]/)[0].replace(/index\.html$/, "");
