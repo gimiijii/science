@@ -9,7 +9,7 @@
   };
   // 학번·이름은 로그인 정보에서 가져와요
   function me() {
-    var u = (window.scienceCloud && window.scienceCloud.user && window.scienceCloud.user()) || (window.siteAuth && window.siteAuth.who && window.siteAuth.who()) || {};
+    var u = window.REVIEW_WHO || (window.scienceCloud && window.scienceCloud.user && window.scienceCloud.user()) || (window.siteAuth && window.siteAuth.who && window.siteAuth.who()) || {};
     return { sid: String(u.sid || "").trim(), name: String(u.name || "").trim() };
   }
   function meText() { var m = me(); return [m.sid, m.name].filter(Boolean).join(" "); }
