@@ -1,0 +1,78 @@
+/* 이 카테고리만의 디자인. 공통 디자인은 ../assets/style.css */
+.wrap { padding-top: 24px; }
+.ft-top, .ft-tabs, .ft-paper, #ft-list { max-width: 1180px; margin-left: auto; margin-right: auto; }
+.ft-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 14px; }
+.ft-top h1 { margin: 0 auto 0 0; font-size: 1.45rem; }
+.ft-state { font-size: .87rem; color: var(--muted); }
+.ft-state.bad { color: #c92a2a; }
+.ft-paper { padding: 26px 30px 30px; }
+.ft-who { display: none; }
+.ft-part + .ft-part { margin-top: 28px; padding-top: 26px; border-top: 1px solid var(--line); }
+.ft-part h2 { margin: 0; font-size: 1.2rem; line-height: 1.4; word-break: keep-all; }
+.ft-ask { margin: 4px 0 12px; font-size: .92rem; color: var(--muted); word-break: keep-all; }
+.ft-paper label { font-size: .9rem; font-weight: 600; }
+.ft-paper textarea { display: block; min-height: 0; resize: none; overflow: hidden; line-height: 1.55; }
+.ft-paper ::placeholder { color: #77705b; opacity: 1; font-weight: 400; }
+.ft-paper .ft-goal { font-size: 1.15rem; font-weight: 600; padding: 12px 14px; }
+
+/* 길: 세 장면을 선으로 이어요 */
+.ft-road { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 26px; margin-top: 18px; }
+.ft-scene { position: relative; min-width: 0; padding-top: 24px; }
+.ft-scene::before { content: ""; position: absolute; top: 6px; left: 0; right: -26px; border-top: 2px solid var(--sun-deep); }
+.ft-scene:last-child::before { right: auto; width: 0; }
+.ft-scene::after { content: ""; position: absolute; top: 0; left: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--sun); border: 2px solid var(--sun-deep); box-sizing: border-box; }
+.ft-scene:last-child::after { width: 20px; height: 20px; top: -3px; border: 0; border-radius: 0; background: var(--heart) center / contain no-repeat; }
+/* 세 장면의 같은 질문이 같은 높이에 오게 줄을 맞춰요 (제목 + 질문·칸 다섯 쌍 = 11줄) */
+@media print, (min-width: 861px) {
+  .ft-paper .ft-scene { display: grid; grid-row: span 11; grid-template-rows: subgrid; align-items: start; }
+}
+.ft-scene h3 { margin: 0; font-size: 1.05rem; }
+@media screen and (max-width: 860px) {
+  .ft-paper { padding: 18px 16px 22px; }
+  .ft-road { grid-template-columns: minmax(0, 1fr); }
+  .ft-scene { padding: 0 0 26px 28px; }
+  .ft-scene:last-child { padding-bottom: 0; }
+  .ft-scene::before { top: 8px; bottom: -8px; left: 6px; right: auto; border-top: 0; border-left: 2px solid var(--sun-deep); }
+  .ft-scene:last-child::before { display: none; }
+  .ft-scene::after { top: 6px; }
+  .ft-scene:last-child::after { top: 4px; left: -3px; }
+  .ft-top h1 { flex: 1 0 100%; }
+}
+
+/* 선생님: 학생들이 쓴 미래 */
+.ft-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.ft-bar select, .ft-bar input { width: auto; padding: 6px 10px; font: inherit; font-size: .92rem; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.ft-rows { padding: 4px 20px; }
+.ft-rows details + details { border-top: 1px solid var(--line); }
+.ft-rows summary { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) auto; gap: 14px; padding: 12px 0; cursor: pointer; list-style: none; }
+.ft-rows summary::-webkit-details-marker { display: none; }
+.ft-rows summary:hover b { color: var(--honey); }
+.ft-rows summary:focus-visible { outline: 2px solid var(--honey); }
+.ft-rows summary span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ft-rows details[open] summary span { white-space: normal; overflow-wrap: anywhere; font-weight: 600; }
+.ft-rows summary i { font-style: normal; font-size: .85rem; color: var(--muted); }
+.ft-read { padding: 0 0 20px; overflow-wrap: anywhere; }
+.ft-read p { margin: 0; white-space: pre-wrap; }
+.ft-read dl { margin: 0; }
+.ft-read dt { margin-top: 8px; font-size: .85rem; color: var(--muted); }
+.ft-read dd { margin: 0; white-space: pre-wrap; }
+.ft-read .ft-road { margin-top: 20px; }
+@media (max-width: 640px) { .ft-rows summary { grid-template-columns: minmax(0, 1fr) auto; } .ft-rows summary span { grid-column: 1 / -1; grid-row: 2; } }
+
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  body { font-size: 12px; }
+  .wrap { padding: 0; }
+  .ft-top { margin: 0 0 4px; } .ft-top > :not(h1), .ft-tabs { display: none; }
+  .ft-who { display: block; margin: 0 0 8px; }
+  .ft-paper { border: 0; padding: 0; break-inside: auto; }
+  .ft-paper ::placeholder { color: transparent; }
+  .ft-road { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ft-ask { display: none; }
+  .ft-paper label { margin: 6px 0 2px; font-size: 11px; }
+  .ft-paper textarea, .ft-paper input { padding: 5px 8px; }
+  .ft-paper textarea { height: auto !important; field-sizing: content; min-height: 44px; }
+  .ft-paper .ft-goal { padding: 6px 8px; min-height: 0; }
+  .ft-part + .ft-part { margin-top: 12px; padding-top: 12px; }
+  .ft-bar { display: none; }
+}

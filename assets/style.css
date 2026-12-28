@@ -61,7 +61,7 @@ h1, h2, h3, .brand, .btn, .tab { font-family: var(--font); font-weight: 700; let
   .brand { margin: 0 0 16px; padding: 0 16px; font-size: 17px; line-height: 1.4; white-space: normal; word-break: keep-all; text-align: center; } /* 좁으니 두 줄로 */
   .menu-btn { display: none; }
   .menu { display: flex; flex: none; padding: 0; }
-  .menu a { padding: 7px 8px 7px 26px; }
+  .menu a { padding: 7px 0 7px 26px; white-space: nowrap; }
   .menu a[aria-current="page"]::before { left: 9px; }
   .top .user-chip { order: 3; margin-top: auto; font-size: 13px; flex-wrap: wrap; justify-content: space-between; border-radius: 12px; padding: 8px 10px; }
   .toast { margin-left: calc(var(--nav) / 2); }
@@ -85,7 +85,7 @@ h1, h2, h3, .brand, .btn, .tab { font-family: var(--font); font-weight: 700; let
 
 /* 카테고리 카드 */
 .cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 20px; word-break: keep-all; }
-@media (min-width: 900px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } } /* 카드 여섯 장: 세 장씩 두 줄 */
+@media (min-width: 900px) { .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } } /* 카드 일곱 장: 네 장 + 세 장 */
 .cards a { display: flex; flex-direction: column; gap: 4px; height: 100%; text-decoration: none; background: var(--paper); border: 1px solid var(--line); border-radius: var(--round); padding: 24px; }
 .cards a:hover { border-color: var(--accent-line); }
 .cards strong { font: 700 1.1rem/1.5 var(--font); }
