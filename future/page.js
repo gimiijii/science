@@ -1,16 +1,19 @@
 // 내가 그리는 미래: 어른이 되어 가지고 싶은 것과, 그 과정에서 보고 듣고 느낄 것을 적어요.
-// - 이 기기: store "future" = { at, base, dirty, data }. data = { goal, why, s1_when, s1_do, s1_see, s1_hear, s1_feel, s2_…, s3_… }
-//   base = 마지막으로 계정과 맞춘 글의 at, dirty = 아직 계정에 못 보낸 글이 있음
-// - 내 계정: scienceCloud "future"(users/{uid}/saves/future) = { at, data }. 보안 규칙에 따라 본인과 선생님만 읽어요.
+// - 이 기기: store "future" = { at, base, dirty, done, data }. data = { goal, why, s1_when, s1_do, s1_see, s1_hear, s1_feel, s2_…, s3_… }
+//   base = 마지막으로 계정과 맞춘 글의 at, dirty = 아직 계정에 못 보낸 글이 있음, done = "다 썼어요"를 누름(읽기 모양으로 보여요)
+// - 내 계정: scienceCloud "future"(users/{uid}/saves/future) = { at, done, data }. 보안 규칙에 따라 본인과 선생님만 읽어요.
+// - 선생님 통과: users/{uid}/saves/future_ok = { of: 통과시킨 글의 at }. 글을 고치면 at이 달라져서 통과가 저절로 풀리고, 선생님이 다시 통과시켜요.
+// - 삭제: 보안 규칙상 저장 문서는 선생님만 지울 수 있어서, 학생이 삭제하면 글을 빈 내용으로 덮어써요. 전에 쓴 글은 남지 않아요.
 // - 선생님(관리자) 계정으로 열면 학생들이 쓴 글 목록이 먼저 보여요.
 (function () {
-  var KEY = "future", WAIT = 4000; // 글쓰기를 멈추고 4초 뒤에 계정에 저장해요
+  var KEY = "future", OK = "future_ok", WAIT = 4000; // 글쓰기를 멈추고 4초 뒤에 계정에 저장해요
   var $ = function (id) { return document.getElementById(id); };
   var form = $("ft-form"), fields = [].slice.call(form.querySelectorAll("[name]"));
   var ASKS = [["do", "하고 있는 일"], ["see", "보이는 것"], ["hear", "들리는 것"], ["feel", "느끼는 것"]];
   var SCENES = [].map.call(form.querySelectorAll(".ft-scene h3"), function (h) { return h.textContent; });
   var local = store.get(KEY, null) || { at: 0, base: 0, dirty: false, data: {} };
-  var timer = null, saving = null, loaded = false;
+  var timer = null, saving = null, loaded = false, rev = 0;   // rev = 이 화면에서 글이 바뀐 횟수
+  var ready = false, editing = false, passOf = 0;             // editing = 다 쓴 글에서 "수정"을 누름
 
   function state(msg, bad) { $("ft-state").textContent = msg; $("ft-state").classList.toggle("bad", !!bad); }
   function clock(t) { var d = new Date(t); return d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2); }
@@ -23,11 +26,31 @@
   function growAll() { fields.forEach(grow); }
   function fill() { fields.forEach(function (el) { el.value = local.data[el.name] || ""; }); growAll(); }
   function keep() { store.set(KEY, local); }
+  function wrote(d) { return Object.keys(d).some(function (k) { return String(d[k] || "").trim(); }); }
+  function touch() { local.dirty = true; rev++; keep(); }
+
+  // 다 썼거나 통과한 글은 읽기 모양으로 보여 주고, "수정"을 누르면 다시 쓸 수 있어요
+  function buttons() {
+    var has = wrote(local.data), passed = has && passOf && passOf === local.at;
+    var lock = has && !editing && (local.done || passed);
+    form.classList.toggle("ft-locked", !!lock);
+    fields.forEach(function (el) { el.readOnly = !!lock; });
+    $("ft-edit").hidden = !lock; $("ft-del").hidden = !has;
+    $("ft-save").hidden = $("ft-done").hidden = !!lock;
+    $("ft-save").disabled = !ready; $("ft-done").disabled = !ready || !has;
+    $("ft-pass").hidden = !(has && passOf);
+    $("ft-pass").classList.toggle("again", !passed);
+    $("ft-pass").textContent = passed ? "선생님이 통과시켰어요. 잘했어요!" : "통과한 뒤에 고친 글이에요. 선생님이 다시 확인해요.";
+    growAll();
+  }
 
   form.addEventListener("submit", function (e) { e.preventDefault(); });
   form.addEventListener("input", function (e) {
     local.data[e.target.name] = e.target.value;
-    local.at = Date.now(); local.dirty = true; keep(); grow(e.target);
+    var had = !$("ft-del").hidden, was = local.done;
+    if (local.done || passOf === local.at) editing = true;
+    local.at = Date.now(); local.done = false; touch(); grow(e.target);
+    if (was || passOf || had !== wrote(local.data)) buttons();
     if (!loaded) return;
     state("쓰는 중이에요…");
     clearTimeout(timer); timer = setTimeout(save, WAIT);
@@ -36,15 +59,16 @@
   // 계정에 있는 글과 이 기기의 글을 맞춰요. 둘 다 바뀌었으면 나중에 쓴 글을 따르고, 빈칸은 다른 쪽 글로 채워요.
   function meet(cloud) {
     if (!cloud || !cloud.data) return;
-    if (!local.dirty) { local = { at: cloud.at, base: cloud.at, dirty: false, data: cloud.data }; return; }
+    if (!local.dirty) { local = { at: cloud.at, base: cloud.at, dirty: false, done: !!cloud.done, data: cloud.data }; return; }
     if (cloud.at === local.base) return;
     var late = local.at >= cloud.at ? local.data : cloud.data, early = late === local.data ? cloud.data : local.data, both = {};
     fields.forEach(function (el) { both[el.name] = late[el.name] || early[el.name] || ""; });
-    local = { at: Date.now(), base: cloud.at, dirty: true, data: both };
+    local = { at: Date.now(), base: cloud.at, dirty: true, done: false, data: both };
   }
   function load() {
     return window.scienceCloud.load(KEY).then(function (cloud) {
       meet(cloud); loaded = true; keep(); fill();
+      window.scienceCloud.load(OK).then(function (o) { passOf = (o && o.of) || 0; buttons(); }, function (e) { console.warn("통과 확인 실패", e); });
       if (local.dirty) return save();
       state(local.at ? "계정에 저장되어 있어요" : "쓰면 저절로 저장돼요");
     });
@@ -52,11 +76,11 @@
   function save() {
     clearTimeout(timer);
     if (saving) return saving.then(function () { return local.dirty ? save() : undefined; });
-    var at = local.at;
+    var at = local.at, n = rev;
     state("저장하는 중이에요…");
-    saving = window.scienceCloud.save(KEY, { at: at, data: local.data }).then(function () {
+    saving = window.scienceCloud.save(KEY, { at: at, done: !!local.done, data: local.data }).then(function () {
       local.base = at;
-      if (local.at === at) { local.dirty = false; state("계정에 저장했어요 · " + clock(Date.now())); }
+      if (rev === n) { local.dirty = false; state(wrote(local.data) ? "계정에 저장했어요 · " + clock(Date.now()) : "쓰면 저절로 저장돼요"); }
       keep(); return true;
     }, function (e) {
       console.warn(e); state("계정에 저장하지 못했어요. 인터넷 연결을 확인하고 임시저장을 눌러 주세요", true); return false;
@@ -64,11 +88,24 @@
     return saving;
   }
   function saveNow() {
-    if ($("ft-save").disabled) return;
+    if (!ready) return;
     if (!loaded) { load().then(function () { toast("저장했어요"); }, offline); return; }
-    if (!local.at) { toast("아직 쓴 글이 없어요"); return; }
+    if (!wrote(local.data) && !local.dirty) { toast("아직 쓴 글이 없어요"); return; }
     save().then(function (ok) { if (ok !== false) toast("저장했어요"); });
   }
+  $("ft-done").addEventListener("click", function () {
+    if (!local.done) { local.done = true; touch(); }
+    editing = false; buttons(); window.scrollTo(0, 0); $("ft-edit").focus();
+    saveNow();
+  });
+  $("ft-edit").addEventListener("click", function () { editing = true; buttons(); $("ft-goal").focus(); });
+  $("ft-del").addEventListener("click", function () {
+    if (!ready || !confirm("내가 쓴 미래를 모두 삭제할까요?\n삭제하면 되돌릴 수 없어요.")) return;
+    local.data = {}; local.done = false; local.at = Date.now(); touch();
+    editing = false; passOf = 0; fill(); buttons(); $("ft-goal").focus();
+    if (!loaded) { offline("삭제한 것을 아직 계정에 못 보냄"); return; }
+    save().then(function (ok) { if (ok !== false) toast("삭제했어요"); });
+  });
   function offline(e) {
     console.warn(e);
     state("계정을 불러오지 못했어요. 지금은 이 기기에만 저장돼요. 임시저장을 누르면 다시 해 봐요", true);
@@ -88,7 +125,7 @@
     var p = a.profile;
     $("ft-who").textContent = [p.year ? p.year + "학년도" : "", p.sid, p.name].filter(Boolean).join(" ");
     if (!p.year) teacher(a);
-    return load().catch(function (e) { fill(); offline(e); }).then(function () { form.inert = false; $("ft-save").disabled = false; });
+    return load().catch(function (e) { fill(); offline(e); }).then(function () { form.inert = false; ready = true; buttons(); });
   });
 
   // ---------- 선생님: 학생들이 쓴 미래 ----------
@@ -109,7 +146,7 @@
     function show(t) {
       document.querySelectorAll("[data-ft]").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.ft === t)); });
       form.hidden = t === "list"; $("ft-list").hidden = t !== "list";
-      ["ft-state", "ft-save", "ft-print"].forEach(function (id) { $(id).hidden = t === "list"; });
+      document.querySelector(".ft-top").classList.toggle("ft-only", t === "list");
       growAll();
     }
     $("ft-tabs").addEventListener("click", function (e) { var b = e.target.closest("[data-ft]"); if (b) show(b.dataset.ft); });
@@ -123,7 +160,12 @@
           return fs.getDoc(fs.doc(db, "users", u.id, "saves", KEY)).then(function (s) {
             var saved = null;
             if (s.exists()) try { saved = JSON.parse(s.data().json); } catch (e) { console.warn(e); }
-            return { sid: String(u.data().sid || ""), name: u.data().name || "", at: saved && saved.at, data: (saved && saved.data) || {} };
+            var r = { uid: u.id, sid: String(u.data().sid || ""), name: u.data().name || "", year: u.data().year || 0, at: saved && saved.at, done: !!(saved && saved.done), of: 0, data: (saved && saved.data) || {} };
+            if (!wrote(r.data)) return r;
+            return fs.getDoc(okRef(r)).then(function (o) {
+              if (o.exists()) try { r.of = JSON.parse(o.data().json).of || 0; } catch (e) { console.warn(e); }
+              return r;
+            });
           });
         }));
       }).then(function (list) {
@@ -142,24 +184,43 @@
       sel.innerHTML = '<option value="">모든 반</option>' + names.map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("");
       sel.value = names.indexOf(cur) >= 0 ? cur : "";
     }
-    function wrote(r) { return Object.keys(r.data).some(function (k) { return String(r.data[k] || "").trim(); }); }
+    function okRef(r) { return fs.doc(db, "users", r.uid, "saves", OK); }
+    function passed(r) { return !!r.of && r.of === r.at; }
+    // 통과(on)·통과 취소. 지금 화면에서 읽은 글에만 통과를 붙여서, 그사이 학생이 고쳤으면 통과가 되지 않아요
+    function pass(r, on, btn) {
+      var of = on ? r.at : 0, now = Date.now();
+      btn.disabled = true;
+      fs.setDoc(okRef(r), { json: JSON.stringify({ of: of }), time: now, savedAt: fs.serverTimestamp(), sid: r.sid, name: r.name, year: r.year, page: OK }).then(function () {
+        r.of = of; draw(); toast(r.name + (on ? " 학생 글을 통과시켰어요" : " 학생 글의 통과를 취소했어요"));
+      }, function (e) { console.warn(e); btn.disabled = false; toast("저장하지 못했어요. 다시 눌러 주세요"); });
+    }
+    $("ft-rows").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-pass]"); if (!b) return;
+      e.preventDefault(); // 줄이 펼쳐지지 않게
+      var r = rows.filter(function (x) { return x.uid === b.dataset.uid; })[0];
+      if (r) pass(r, b.dataset.pass === "1", b);
+    });
     function text(v) { return v ? esc(v) : "–"; }
     function draw() {
       var c = $("ft-class").value, q = $("ft-search").value.replace(/\s/g, "").toLowerCase();
       var list = rows.filter(function (r) { return (!c || classOf(r) === c) && (!q || (r.sid + r.name).replace(/\s/g, "").toLowerCase().indexOf(q) >= 0); });
-      var done = list.filter(wrote), not = list.filter(function (r) { return !wrote(r); });
-      $("ft-count").textContent = "학생 " + list.length + "명 중 " + done.length + "명이 썼어요";
+      var done = list.filter(function (r) { return wrote(r.data); }), not = list.filter(function (r) { return !wrote(r.data); });
+      var opened = [].map.call($("ft-rows").querySelectorAll("details[open]"), function (d) { return d.dataset.id; }); // 펼쳐 둔 줄은 그대로
+      $("ft-count").textContent = "학생 " + list.length + "명 중 " + done.length + "명이 썼고, " + done.filter(passed).length + "명이 통과했어요";
       $("ft-rows").innerHTML = (done.map(function (r) {
         var d = r.data, when = r.at ? new Date(r.at) : null;
-        return "<details><summary><b>" + esc(r.sid + " " + r.name) + "</b><span>" + (d.goal ? esc(d.goal) : "가지고 싶은 것은 아직 안 썼어요") + "</span><i>" +
-          (when ? (when.getMonth() + 1) + "월 " + when.getDate() + "일" : "") + '</i></summary><div class="ft-read"><dl><dt>왜 가지고 싶을까</dt><dd>' + text(d.why) + '</dd></dl><div class="ft-road">' +
+        var id = ' data-uid="' + esc(r.uid) + '"', open = opened.indexOf(r.uid) >= 0 ? " open" : "";
+        return '<details data-id="' + esc(r.uid) + '"' + open + "><summary><b>" + esc(r.sid + " " + r.name) + "</b><span>" + (d.goal ? esc(d.goal) : "가지고 싶은 것은 아직 안 썼어요") + "</span><i>" +
+          (r.of && !passed(r) ? '<em class="ft-again">통과 뒤에 고침</em> · ' : r.done || passed(r) ? "" : "쓰는 중 · ") +
+          (when ? (when.getMonth() + 1) + "월 " + when.getDate() + "일" : "") + "</i>" +
+          (passed(r) ? '<em class="ft-ok">통과</em>' : '<button class="btn small" type="button" data-pass="1"' + id + ' aria-label="' + esc(r.name) + ' 글 통과시키기">통과시키기</button>') + '</summary><div class="ft-read"><dl><dt>왜 가지고 싶을까</dt><dd>' + text(d.why) + '</dd></dl><div class="ft-road">' +
           SCENES.map(function (name, i) {
             var s = "s" + (i + 1) + "_";
             return '<section class="ft-scene"><h3>' + esc(name) + "</h3><dl><dt>언제쯤</dt><dd>" + text(d[s + "when"]) + "</dd>" +
               ASKS.map(function (k) { return "<dt>" + k[1] + "</dt><dd>" + text(d[s + k[0]]) + "</dd>"; }).join("") + "</dl></section>";
-          }).join("") + "</div></div></details>";
+          }).join("") + "</div>" + (passed(r) ? '<div class="row"><button class="btn ghost small" type="button" data-pass="0"' + id + ">통과 취소</button></div>" : "") + "</div></details>";
       }).join("") || '<p class="empty"><span class="e">🐥</span>아직 쓴 학생이 없어요.</p>') +
-        (not.length ? "<details><summary><b>아직 안 쓴 학생</b><span>" + not.length + '명</span></summary><p class="ft-read">' + not.map(function (r) { return esc(r.sid + " " + r.name); }).join(", ") + "</p></details>" : "");
+        (not.length ? '<details data-id="none"' + (opened.indexOf("none") >= 0 ? " open" : "") + "><summary><b>아직 안 쓴 학생</b><span>" + not.length + '명</span></summary><p class="ft-read">' + not.map(function (r) { return esc(r.sid + " " + r.name); }).join(", ") + "</p></details>" : "");
     }
     $("ft-year").addEventListener("change", read);
     $("ft-reload").addEventListener("click", read);

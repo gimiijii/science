@@ -3,6 +3,7 @@
 .ft-top, .ft-tabs, .ft-paper, #ft-list { max-width: 1180px; margin-left: auto; margin-right: auto; }
 .ft-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 14px; }
 .ft-top h1 { margin: 0 auto 0 0; font-size: 1.45rem; }
+.ft-only > :not(h1) { display: none; }
 .ft-state { font-size: .87rem; color: var(--muted); }
 .ft-state.bad { color: #c92a2a; }
 .ft-paper { padding: 26px 30px 30px; }
@@ -14,6 +15,14 @@
 .ft-paper textarea { display: block; min-height: 0; resize: none; overflow: hidden; line-height: 1.55; }
 .ft-paper ::placeholder { color: #77705b; opacity: 1; font-weight: 400; }
 .ft-paper .ft-goal { font-size: 1.15rem; font-weight: 600; padding: 12px 14px; }
+
+/* 다 쓴 글은 읽기 모양으로 보여요. "수정"을 누르면 다시 칸이 돼요 */
+.ft-locked textarea, .ft-locked input { background: #fff; border-color: transparent; border-bottom-color: var(--line); border-radius: 0; padding-left: 0; padding-right: 0; cursor: default; }
+.ft-locked textarea:focus, .ft-locked input:focus { border-color: transparent; border-bottom-color: var(--sun-deep); }
+.ft-locked .ft-goal { padding-left: 0; padding-right: 0; }
+.ft-locked ::placeholder { color: transparent; }
+.ft-pass { margin: 0 0 18px; padding: 8px 14px; border-radius: 8px; background: #ebfbee; color: #1b6e2f; font-weight: 600; }
+.ft-pass.again { background: var(--lemon); color: var(--ink); }
 
 /* 길: 세 장면을 선으로 이어요 */
 .ft-road { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 26px; margin-top: 18px; }
@@ -44,26 +53,32 @@
 .ft-bar select, .ft-bar input { width: auto; padding: 6px 10px; font: inherit; font-size: .92rem; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 .ft-rows { padding: 4px 20px; }
 .ft-rows details + details { border-top: 1px solid var(--line); }
-.ft-rows summary { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) auto; gap: 14px; padding: 12px 0; cursor: pointer; list-style: none; }
+.ft-rows summary { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 10px 0; cursor: pointer; list-style: none; }
 .ft-rows summary::-webkit-details-marker { display: none; }
 .ft-rows summary:hover b { color: var(--honey); }
 .ft-rows summary:focus-visible { outline: 2px solid var(--honey); }
 .ft-rows summary span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ft-rows details[open] summary span { white-space: normal; overflow-wrap: anywhere; font-weight: 600; }
 .ft-rows summary i { font-style: normal; font-size: .85rem; color: var(--muted); }
+.ft-rows em { font-style: normal; }
+.ft-ok, .ft-rows .btn { white-space: nowrap; }
+.ft-ok { font-weight: 700; font-size: .9rem; color: #fff; background: #2b8a3e; border-radius: 999px; padding: 4px 12px; }
+.ft-again { color: var(--honey); font-weight: 600; }
+.ft-read .row { margin-top: 18px; }
 .ft-read { padding: 0 0 20px; overflow-wrap: anywhere; }
 .ft-read p { margin: 0; white-space: pre-wrap; }
 .ft-read dl { margin: 0; }
 .ft-read dt { margin-top: 8px; font-size: .85rem; color: var(--muted); }
 .ft-read dd { margin: 0; white-space: pre-wrap; }
 .ft-read .ft-road { margin-top: 20px; }
-@media (max-width: 640px) { .ft-rows summary { grid-template-columns: minmax(0, 1fr) auto; } .ft-rows summary span { grid-column: 1 / -1; grid-row: 2; } }
+@media (max-width: 640px) { .ft-rows summary { grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 10px; } .ft-rows summary span { grid-column: 1 / -1; grid-row: 2; } }
 
 @media print {
   @page { size: A4 landscape; margin: 10mm; }
   body { font-size: 12px; }
   .wrap { padding: 0; }
   .ft-top { margin: 0 0 4px; } .ft-top > :not(h1), .ft-tabs { display: none; }
+  .ft-pass { display: none; }
   .ft-who { display: block; margin: 0 0 8px; }
   .ft-paper { border: 0; padding: 0; break-inside: auto; }
   .ft-paper ::placeholder { color: transparent; }
