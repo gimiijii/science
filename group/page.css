@@ -51,10 +51,16 @@
 .gp-chip:hover, .gp-chip:focus-visible { border-color: var(--accent-line); background: var(--bg); outline: none; }
 .gp-chip.hit { border-color: var(--accent-line); background: var(--lemon); }
 .gp-chip b { font-size: 1.12rem; letter-spacing: .06em; margin-left: 6px; }
-.gp-chip small { display: block; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gp-chip small { display: block; color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
 .gp-chip .gp-bar { height: 4px; margin: 5px 0 0; }
 .gp-rbtns { display: flex; gap: 6px; }
 .gp-set .gp-set-edit { grid-column: 1 / -1; margin: 4px 0; }
+.gp-names h4 { margin: 0 0 10px; font-size: 1.05rem; }
+.gp-names h4 small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+.gp-names-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 10px 16px; }
+.gp-names-grid label { margin: 0; }
+.gp-crew { margin: 0; overflow-wrap: anywhere; }
+.gp-crew .btn { margin-top: 6px; }
 .gp-dels { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
 @media (max-width: 760px) {
   .gp-set { grid-template-columns: 1fr auto; padding: 12px 14px; }

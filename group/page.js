@@ -2,6 +2,7 @@
 //
 // Firestore groups/{공유코드 6글자}
 //   { cls: "3학년 1반", name: "1조", task: 선생님이 정한 탐구 주제, set: 같이 만든 조 묶음, year, open(쓰기 열림), createdAt,
+//     names: 선생님이 적은 조원 이름 "김민준, 이서연" (보안 규칙 때문에 학생은 못 고쳐요),
 //     uids: [조원 uid], members: { uid: { sid, name, year } },
 //     f: { 칸: { v: 글, u: 마지막으로 쓴 uid, t: 시각 } }, rev: 저장 횟수, at: 마지막 저장,
 //     here: { uid: { k: 지금 쓰는 칸, t } }, say: 선생님 한마디 }
@@ -40,6 +41,12 @@
   ];
   var MAIN = []; SECTIONS.forEach(function (s) { s.fields.forEach(function (f) { MAIN.push(f.k); }); });
 
+  // 조원 이름: 선생님이 적은 이름 + 들어온 학생 중에 거기 없는 이름
+  function tidyNames(t) { return String(t || "").split(/[,，、\n]+/).map(function (x) { return x.trim().replace(/\s+/g, " "); }).filter(Boolean).join(", "); }
+  function roster(g) {
+    var wrote = g.names || "";
+    return (wrote ? [wrote] : []).concat(people(g).map(function (p) { return p.name; }).filter(function (n) { return wrote.indexOf(n) < 0; })).join(", ");
+  }
   function msg(t) { $("gp-msg").textContent = t || ""; }
   function hasTable(g) { return Object.keys(g.f || {}).some(function (k) { return /^c\d+_[1-9]/.test(k) && fv(g, k).trim(); }); }
   function percent(g) {
@@ -105,7 +112,7 @@
     });
   }
   function card(g) {
-    var p = percent(g), names = people(g).map(function (m) { return m.name; }).join(", ");
+    var p = percent(g), names = roster(g);
     return '<div class="gp-card"><h3>' + esc(g.name) + (g.open ? "" : " 🔒") + "</h3>" +
       ("<p>" + esc(g.year) + "학년도 " + esc(g.cls) + (g.task ? " · " + esc(g.task) : "") + "</p>") +
       "<p>" + (names ? esc(names) : "아직 들어온 사람이 없어요") + "</p>" +
@@ -139,7 +146,7 @@
   function matcher() {
     var ws = $("gp-find").value.toLowerCase().trim().split(/\s+/).filter(Boolean);
     return ws.length && function (g) {
-      var m = g.cls.match(/^(\d)학년 (\d+)반$/), hay = " " + [g.task, g.cls, m ? m[1] + "-" + m[2] + " " : "", g.name, g.code].concat(people(g).map(function (p) { return p.name + " " + p.sid; })).join(" ").toLowerCase() + " ";
+      var m = g.cls.match(/^(\d)학년 (\d+)반$/), hay = " " + [g.task, g.cls, m ? m[1] + "-" + m[2] + " " : "", g.name, g.code].concat(g.names || "", people(g).map(function (p) { return p.name + " " + p.sid; })).join(" ").toLowerCase() + " ";
       return ws.every(function (w) {
         for (var i = hay.indexOf(w); i >= 0; i = hay.indexOf(w, i + 1)) {
           if (!(/^\d/.test(w) && /\d/.test(hay[i - 1])) && !(/^\d-\d+$/.test(w) && /\d/.test(hay[i + w.length]))) return true;
@@ -149,16 +156,19 @@
     };
   }
   function chip(g, hit) {
-    var ps = people(g), p = percent(g);
-    return '<button type="button" class="gp-chip' + (hit ? " hit" : "") + '" data-go="' + esc(g.code) + '" title="보고서 보기' + (ps.length ? ": " + esc(ps.map(function (x) { return x.name; }).join(", ")) : "") + '"><span>' + esc(g.name) + (g.open ? "" : " 🔒") + '<b class="gp-codeview">' + esc(g.code) + "</b></span>" +
-      "<small>" + (ps.length ? esc(ps.map(function (x) { return x.name; }).join(", ")) : "아직 아무도 없어요") + '</small><div class="gp-bar" aria-label="' + p + '% 씀"><i style="width:' + p + '%"></i></div></button>';
+    var n = people(g).length, names = roster(g), p = percent(g);
+    return '<button type="button" class="gp-chip' + (hit ? " hit" : "") + '" data-go="' + esc(g.code) + '" title="보고서 보기' + (names ? ": " + esc(names) : "") + '"><span>' + esc(g.name) + (g.open ? "" : " 🔒") + '<b class="gp-codeview">' + esc(g.code) + "</b></span>" +
+      "<small>" + (names ? esc(names) : "아직 아무도 없어요") + "</small>" + (g.names ? "<small>" + (n ? n + "명 들어옴" : "아직 안 들어옴") + "</small>" : "") + '<div class="gp-bar" aria-label="' + p + '% 씀"><i style="width:' + p + '%"></i></div></button>';
   }
   function row(id, hits) {
     var gs = sets[id], g = gs[0];
     return '<div class="gp-set" data-set="' + esc(id) + '"><h3>' + esc(g.cls) + "<small>" + gs.length + '개 조</small></h3><div class="gp-chips">' +
       gs.map(function (x) { return chip(x, hits && hits.length < gs.length && hits.indexOf(x) >= 0); }).join("") + "</div>" +
-      '<div class="gp-rbtns"><button class="btn ghost small" type="button" data-copyall aria-label="' + esc(g.cls) + ' 코드 복사">복사</button><button class="btn ghost small" type="button" data-edit>고치기</button></div>' +
-      '<form class="box gp-set-edit" hidden><div class="gp-make-row">' +
+      '<div class="gp-rbtns"><button class="btn ghost small" type="button" data-copyall aria-label="' + esc(g.cls) + ' 코드 복사">복사</button><button class="btn ghost small" type="button" data-names>조원 이름</button><button class="btn ghost small" type="button" data-edit>고치기</button></div>' +
+      '<form class="box gp-set-edit gp-names" hidden><h4>조원 이름 <small>쉼표(,)로 나눠 적어요. 선생님만 고칠 수 있고, 아이들에게는 보이기만 해요.</small></h4><div class="gp-names-grid">' +
+      gs.map(function (x) { return "<label>" + esc(x.name) + '<input type="text" maxlength="200" data-namesof="' + esc(x.code) + '" value="' + esc(x.names || "") + '" placeholder="예) 김민준, 이서연, 박지우" autocomplete="off"></label>'; }).join("") +
+      '</div><div class="row"><button class="btn" type="submit">이름 저장하기</button><button class="btn ghost" type="button" data-names>닫기</button></div><p class="gp-err" role="alert"></p></form>' +
+      '<form class="box gp-set-edit gp-change" hidden><div class="gp-make-row">' +
       '<div class="gp-w-year"><label>학년도<select name="year">' + yearOptions(g.year) + "</select></label></div>" +
       '<div><label>탐구 주제<input type="text" name="task" maxlength="60" value="' + esc(g.task || "") + '"></label></div>' +
       '<div><label>반 이름<input type="text" name="cls" maxlength="20" value="' + esc(g.cls) + '"></label></div>' +
@@ -191,7 +201,7 @@
     }).join("") || (total ? "" : '<div class="empty"><span class="e">🐣</span>' + (year ? year + "학년도에 " : "") + "아직 만든 조가 없어요. <b>새 코드 만들기</b>를 눌러 주세요.</div>");
   }
   function codeText(ids) {
-    return ids.map(function (id) { var gs = sets[id]; return "[" + gs[0].cls + "]\n" + gs.map(function (g) { return g.name + ": " + g.code; }).join("\n"); }).join("\n\n");
+    return ids.map(function (id) { var gs = sets[id]; return "[" + gs[0].cls + "]\n" + gs.map(function (g) { return g.name + ": " + g.code + (g.names ? " (" + g.names + ")" : ""); }).join("\n"); }).join("\n\n");
   }
   $("gp-find").addEventListener("input", drawTopics);
   $("gp-showcls").addEventListener("change", drawTopics);
@@ -221,7 +231,7 @@
   }
   function askDelete(gs) {
     var full = gs.filter(written), some = gs.filter(function (g) { return !written(g) && people(g).length; });
-    var line = function (g) { var n = people(g).map(function (p) { return p.name; }).join(", "); return "· " + g.name + (n ? " (" + n + ")" : ""); };
+    var line = function (g) { var n = roster(g); return "· " + g.name + (n ? " (" + n + ")" : ""); };
     var names = gs.map(function (g) { return g.name; }).join(", ");
     if (full.length) return confirm("아이들이 쓴 보고서가 있는 조예요!\n" + full.map(line).join("\n") + "\n\n" + names + "의 코드를 지우면 이 보고서도 함께 사라지고, 되돌릴 수 없어요.\n정말 지울까요?");
     if (some.length) return confirm("아직 쓴 글은 없지만 들어온 학생이 있어요.\n" + some.map(line).join("\n") + "\n\n" + names + "의 코드를 지울까요? 되돌릴 수 없어요.");
@@ -267,8 +277,22 @@
     Promise.all(gs.map(function (g) { return retitle(g.code, task, g.cls, g.year); })).then(function () { toast("주제를 바꿨어요 🐥"); unfold(gs[0].year, task); return loadList(); })
       .catch(function (x) { toast(why(x)); btn.disabled = false; });
   }
+  // 바뀐 조만 저장해요
+  function saveNames(form) {
+    var btn = form.querySelector("[type=submit]"), b = fs.writeBatch(db), n = 0, all = {};
+    sets[setBox(form).dataset.set].forEach(function (g) { all[g.code] = g; });
+    form.querySelectorAll("[data-namesof]").forEach(function (el) {
+      var g = all[el.dataset.namesof], names = tidyNames(el.value);
+      if (names !== (g.names || "")) { b.update(ref(g.code), { names: names }); n++; }
+    });
+    if (!n) { form.hidden = true; return; }
+    btn.disabled = true;
+    b.commit().then(function () { toast("조원 이름을 저장했어요 🐥"); return loadList(); })
+      .catch(function (x) { console.warn(x); form.querySelector(".gp-err").textContent = "저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."; btn.disabled = false; });
+  }
   $("gp-list").addEventListener("submit", function (e) {
     e.preventDefault();
+    if (e.target.classList.contains("gp-names")) return saveNames(e.target);
     if (e.target.classList.contains("gp-rename")) return renameTopic(e.target);
     var form = e.target, err = form.querySelector(".gp-err"), id = setBox(form).dataset.set, old = sets[id];
     var task = form.task.value.trim(), cls = form.cls.value.trim(), year = +form.year.value, n = Math.round(+form.n.value), btn = form.querySelector("[type=submit]");
@@ -304,8 +328,9 @@
       return copy(g0.year + "학년도 " + (g0.task || "조별 탐구") + "\n\n" + codeText(ids));
     }
     if (!setBox(b)) return;
-    var box = setBox(b), gs = sets[box.dataset.set], form = box.querySelector("form");
-    if ("edit" in b.dataset) { form.hidden = !form.hidden; if (!form.hidden) form.task.focus(); }
+    var box = setBox(b), gs = sets[box.dataset.set], form = box.querySelector(".gp-change"), names = box.querySelector(".gp-names");
+    if ("edit" in b.dataset) { names.hidden = true; form.hidden = !form.hidden; if (!form.hidden) form.task.focus(); }
+    else if ("names" in b.dataset) { form.hidden = true; names.hidden = !names.hidden; if (!names.hidden) names.querySelector("input").focus(); }
     else if ("copyall" in b.dataset) copy((gs[0].task ? gs[0].task + "\n" : "") + codeText([box.dataset.set]));
     else if ("delset" in b.dataset) del(gs.map(function (g) { return g.code; }));
     else if (b.dataset.delcode) del([b.dataset.delcode]);
@@ -448,6 +473,7 @@
     msg(""); $("gp-room").hidden = false;
     $("gp-side").innerHTML = '<div class="box"><p style="margin:0"><a href="' + location.pathname + '" id="gp-back">← 목록으로</a></p><h2 id="gp-title"></h2>' +
       '<div class="gp-side-code"><span class="gp-codeview">' + esc(r.code) + '</span><button class="btn ghost small" type="button" id="gp-copy">복사</button></div>' +
+      '<div id="gp-crewbox"><h3>조원</h3>' + (admin ? '<form class="gp-crew" id="gp-crewform" onsubmit="return false"><textarea id="gp-crewin" rows="2" maxlength="200" aria-label="조원 이름" placeholder="예) 김민준, 이서연"></textarea><button class="btn ghost small" type="submit">이름 저장</button></form>' : '<p class="gp-crew" id="gp-crew"></p>') + "</div>" +
       '<h3>함께 쓰는 사람</h3><ul class="gp-people" id="gp-people"></ul>' +
       '<h3>보고서 순서</h3><ul class="gp-nav">' + SECTIONS.map(function (s) { return '<li><a href="#' + s.id + '"><span>' + s.title + '</span><span data-done="' + s.id + '"></span></a></li>'; }).join("") + "</ul>" +
       '<h3>같은 조로 자세히 쓰기</h3><div class="gp-btns" style="margin-top:0"><a class="btn small" href="../design/index.html?g=' + r.code + '">탐구 설계</a><a class="btn small" href="../results/index.html?g=' + r.code + '">결과 정리</a></div>' +
@@ -470,6 +496,11 @@
     var fail = function (e) { console.warn(e); toast("하지 못했어요. 다시 눌러 주세요."); };
     $("gp-sayin").value = r.g.say || "";
     $("gp-sayform").onsubmit = function () { fs.updateDoc(ref(r.code), { say: $("gp-sayin").value.trim() }).then(function () { toast("보냈어요 💌"); }, fail); return false; };
+    $("gp-crewin").value = r.g.names || "";
+    $("gp-crewform").onsubmit = function () {
+      var names = tidyNames($("gp-crewin").value); $("gp-crewin").value = names;
+      fs.updateDoc(ref(r.code), { names: names }).then(function () { toast("조원 이름을 저장했어요 🐥"); }, fail); return false;
+    };
     $("gp-lock").onclick = function () { fs.updateDoc(ref(r.code), { open: !r.g.open }).catch(fail); };
     $("gp-del").onclick = function () {
       fresh([r.code]).then(function (gs) { if (gs.length && askDelete(gs)) return removeAll(gs); }).catch(function (e) { toast(why(e)); });
@@ -536,7 +567,8 @@
     var g = r.g, ps = people(g), who = ps.map(function (p) { return p.uid; }).join();
     $("gp-title").textContent = g.cls + " " + g.name + (g.task ? " · " + g.task : "");
     $("gp-ptitle").textContent = g.cls + " " + g.name + " 탐구 보고서" + (g.task ? ": " + g.task : "");
-    $("gp-pnames").textContent = g.year + "학년도 · 함께 쓴 사람: " + ps.map(function (p) { return p.sid + " " + p.name; }).join(", ");
+    $("gp-pnames").textContent = g.year + "학년도 · " + (g.names ? "조원: " + g.names + " · " : "") + "함께 쓴 사람: " + ps.map(function (p) { return p.sid + " " + p.name; }).join(", ");
+    if (!admin) { $("gp-crewbox").hidden = !g.names; $("gp-crew").textContent = g.names || ""; }
     if (r.who !== who) {
       r.who = who;
       var focus = focusKey();
