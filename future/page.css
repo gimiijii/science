@@ -22,6 +22,8 @@
 .ft-locked .ft-goal { padding-left: 0; padding-right: 0; }
 .ft-locked ::placeholder { color: transparent; }
 .ft-pass { margin: 0 0 18px; padding: 8px 14px; border-radius: 8px; background: #ebfbee; color: #1b6e2f; font-weight: 600; }
+.ft-end { margin-top: 26px; }
+.ft-locked .ft-end { display: none; }
 .ft-pass.again { background: var(--lemon); color: var(--ink); }
 
 /* 길: 세 장면을 선으로 이어요 */
