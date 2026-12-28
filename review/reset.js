@@ -165,6 +165,18 @@
         throw x;
       });
     })
+    // 내가 그리는 미래: 게시판에 낸 글(futures)과 통과(futurePass)도 문서 id(uid)만 바꿔 옮겨요.
+    .then(function () {
+      return Promise.all(["futures", "futurePass"].map(function (c) {
+        return fs.getDoc(fs.doc(db, c, oldUid)).then(function (s) {
+          if (!s.exists()) return;
+          return fs.setDoc(fs.doc(db, c, newUid), c === "futures" ? moved(s.data()) : s.data()).then(function () { return fs.deleteDoc(s.ref); });
+        });
+      })).catch(function (x) {
+        if (/permission/i.test(x.code || x.message || "")) { console.warn("미래 글은 옮기지 못했어요 (보안 규칙 게시 전)", x); return; }
+        throw x;
+      });
+    })
     // 조별 탐구: 조원 목록(uids, members, here)의 예전 uid를 새 uid로 바꿔요.
     .then(function () {
       return fs.getDocs(fs.query(fs.collection(db, "groups"), fs.where("uids", "array-contains", oldUid))).then(function (snap) {
