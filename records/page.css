@@ -158,3 +158,9 @@
 .rc-passed { display: inline-block; background: #2f9e44; color: #fff; font-weight: 700; font-size: .78rem; border-radius: 999px; padding: 1px 10px; margin: 0 0 4px; }
 .rc-board .note:has(.rc-passed) { border-color: #8ce99a; }
 .rc-board .note:not(.rc-expanded) .rc-passed ~ h3 { -webkit-line-clamp: 1; }
+/* 내 글만 보기, 언제든 고치기 */
+.rc-minebox { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 700; font-size: .85rem; cursor: pointer; white-space: nowrap; border: 1.5px solid var(--line); border-radius: 10px; padding: 4px 10px; background: #fff; }
+.rc-minebox input { width: 16px; height: 16px; margin: 0; accent-color: #f59f00; }
+.rc-minebox:has(input:checked) { background: var(--sun); border-color: var(--sun-deep); }
+.rc-board .rc-acts button.rc-editbtn { background: #fff; font-weight: 600; }
+.rc-board .rc-acts button.rc-editbtn.rc-editneed { background: var(--sun); border-color: var(--sun-deep); font-weight: 700; }

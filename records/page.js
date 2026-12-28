@@ -130,10 +130,10 @@
   }
   yearSel.addEventListener("change", function () { yearPicked = true; draw(); });
   function visible() {
-    var f = filter.value, y = yearSel.value, s = me && me.admin ? fbFilter.value : "";
+    var f = filter.value, y = yearSel.value, s = me && me.admin ? fbFilter.value : "", mineOnly = $("rc-mineonly").checked;
     return items.filter(function (d) {
       var st = fbs[d.id] ? fbs[d.id].status : "none";
-      return (!f || d.place === f) && (!y || String(d.year || "") === y) && (!s || st === s);
+      return (!mineOnly || isMine(d)) && (!f || d.place === f) && (!y || String(d.year || "") === y) && (!s || st === s);
     });
   }
 
@@ -156,13 +156,14 @@
         '<button type="button" data-like="' + esc(d.id) + '" aria-pressed="' + (liked[d.id] ? "true" : "false") + '" title="나도 불편해요!">나도 ' + (d.likes || 0) + "</button>" +
         (admin || (mine && f && f.status === "feedback") ? "" : '<button type="button" data-explore="' + esc(d.id) + '" title="이 불편함으로 탐구 질문 만들기">탐구</button>') +
         (admin ? '<button type="button" class="rc-fbbtn" data-fb="' + esc(d.id) + '">피드백</button>' : "") +
-        (mine && !admin && f && f.status === "feedback" ? '<button type="button" class="rc-editbtn" data-edit="' + esc(d.id) + '" title="피드백을 읽고 고쳐서 다시 올리기">고치기</button>' : "") +
+        (mine && !admin && db ? '<button type="button" class="rc-editbtn' + (f && f.status === "feedback" ? " rc-editneed" : "") + '" data-edit="' + esc(d.id) + '" title="' + (f && f.status === "feedback" ? "피드백을 읽고 고쳐서 다시 올리기" : "내 글 고치기") + '">고치기</button>' : "") +
         (mine || (me && me.admin) ? '<button type="button" class="rc-del" data-del="' + esc(d.id) + '" title="지우기" aria-label="지우기">🗑️</button>' : "") +
         "</div></article>";
     }).join("");
   }
   filter.addEventListener("change", draw);
   fbFilter.addEventListener("change", draw);
+  $("rc-mineonly").addEventListener("change", function () { yearPicked = true; if (this.checked) yearSel.value = ""; draw(); });
   sort.addEventListener("change", draw);
   $("rc-reload").addEventListener("click", function () { location.reload(); });
 
@@ -238,13 +239,14 @@
   $("rc-cancel").addEventListener("click", stopEdit);
   function resubmit(id, d, btn) {
     var old = items.filter(function (x) { return x.id === id; })[0];
+    var back = fbs[id] && fbs[id].status === "feedback";
     if (old && ["title", "why", "who", "want", "hmw", "place"].every(function (k) { return old[k] === d[k]; }) && Number(old.level) === d.level) {
-      btn.disabled = false; toast("고친 곳이 없어요. 피드백을 보고 고친 다음 올려 주세요 ✏️"); return;
+      btn.disabled = false; toast(back ? "고친 곳이 없어요. 피드백을 보고 고친 다음 올려 주세요 ✏️" : "고친 곳이 없어요 ✏️"); return;
     }
     var b = fs.writeBatch(db);
     b.update(fs.doc(db, "discomforts", id), { title: d.title, place: d.place, level: d.level, why: d.why, who: d.who, want: d.want, hmw: d.hmw, editedAt: fs.serverTimestamp() });
-    b.update(fs.doc(db, "discomfortFeedback", id), { status: "resubmitted", reAt: fs.serverTimestamp() });
-    b.commit().then(function () { btn.disabled = false; stopEdit(); toast("고쳐서 다시 올렸어요! 🐥"); }).catch(function (err) {
+    if (back) b.update(fs.doc(db, "discomfortFeedback", id), { status: "resubmitted", reAt: fs.serverTimestamp() });
+    b.commit().then(function () { btn.disabled = false; stopEdit(); toast(back ? "고쳐서 다시 올렸어요! 🐥" : "고쳤어요! 🐥"); }).catch(function (err) {
       console.warn(err); btn.disabled = false; toast("다시 올리지 못했어요. 새로고침하고 다시 해 볼까요?");
     });
   }
