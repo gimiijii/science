@@ -13,7 +13,7 @@
 <!-- 공통 디자인 (전체 디자인 담당) -->
 <link rel="stylesheet" href="../assets/style.css?v=21">
 <!-- 이 카테고리만의 디자인 -->
-<link rel="stylesheet" href="page.css?v=3">
+<link rel="stylesheet" href="page.css?v=4">
 </head>
 <body>
 <header class="top">
@@ -24,93 +24,98 @@
 </header>
 <main class="wrap">
 <!-- ===== 여기부터 이 페이지 내용 ===== -->
-<div class="ft-top">
-  <h1>내가 그리는 미래</h1>
-  <span class="ft-state" id="ft-state" role="status">불러오는 중이에요…</span>
-  <button class="btn ghost small" type="button" id="ft-print">인쇄하기</button>
-  <button class="btn ghost small" type="button" id="ft-del" hidden>삭제</button>
-  <button class="btn ghost small" type="button" id="ft-save" disabled>임시저장</button>
-  <button class="btn small" type="button" id="ft-done" data-send disabled>제출하기</button>
-  <button class="btn small" type="button" id="ft-edit" hidden>수정</button>
-</div>
+<div class="page-head"><div><h1>내가 그리는 미래</h1><p>어른이 된 나를 떠올려 적어 보세요. 임시저장한 글은 아직 안 보이고, 제출하면 친구들과 선생님이 같이 봐요.</p><a class="btn ghost small ft-jump" href="#ft-board">친구들 글 보러 가기</a></div></div>
 
-<div class="tabs ft-tabs" id="ft-tabs" role="tablist" aria-label="선생님 보기" hidden>
-  <button class="tab" type="button" role="tab" data-ft="list" aria-selected="false">학생들이 쓴 미래</button>
-  <button class="tab" type="button" role="tab" data-ft="write" aria-selected="true">쓰기 화면</button>
-</div>
-
+<div class="layout">
+<div class="side">
 <form class="box ft-paper" id="ft-form" autocomplete="off" inert>
+  <h2 id="ft-title">내 미래 쓰기</h2>
   <p class="ft-who" id="ft-who"></p>
-  <p class="ft-pass" id="ft-pass" role="status" hidden></p>
+  <p class="ft-note" id="ft-note" role="status" hidden></p>
+  <p class="ft-mine" id="ft-mine"></p>
   <section class="ft-part">
-    <h2>내가 어른이 되어 최종적으로 가지고 싶은 것은?</h2>
-    <p class="ft-ask">물건이 아니어도 괜찮아요. 능력, 직업, 사람, 시간, 마음도 가질 수 있어요. 여기에 쓴 글은 나와 선생님만 봐요.</p>
+    <h3>내가 어른이 되어 최종적으로 가지고 싶은 것은?</h3>
+    <p class="ft-ask">물건이 아니어도 괜찮아요. 능력, 직업, 사람, 시간, 마음도 가질 수 있어요.</p>
     <textarea class="ft-goal" id="ft-goal" name="goal" maxlength="300" rows="1" aria-label="어른이 되어 최종적으로 가지고 싶은 것" placeholder="예) 바다가 보이는 곳에 있는 나만의 동물병원"></textarea>
     <label for="ft-why">왜 그것을 가지고 싶을까?</label>
-    <textarea id="ft-why" name="why" maxlength="500" rows="2" placeholder="예) 아픈 동물을 끝까지 돌봐 주는 사람이 되고 싶어서"></textarea>
+    <textarea id="ft-why" name="why" maxlength="500" rows="1" placeholder="예) 아픈 동물을 끝까지 돌봐 주는 사람이 되고 싶어서"></textarea>
   </section>
   <section class="ft-part">
-    <h2>그 과정에서 나는 무엇을 보고, 듣고, 느낄까?</h2>
+    <h3>그 과정에서 나는 무엇을 보고, 듣고, 느낄까?</h3>
     <p class="ft-ask">눈을 감고 그 순간의 나를 떠올려 보세요. 어디부터 써도 좋아요.</p>
     <div class="ft-road">
       <section class="ft-scene" aria-labelledby="ft-h1">
-        <h3 id="ft-h1">첫걸음을 뗄 때</h3>
+        <h4 id="ft-h1">첫걸음을 뗄 때</h4>
         <label for="ft-1-when">언제쯤?</label>
         <input type="text" id="ft-1-when" name="s1_when" maxlength="40" placeholder="예) 고등학교 1학년">
         <label for="ft-1-do">무엇을 하고 있을까?</label>
-        <textarea id="ft-1-do" name="s1_do" maxlength="500" rows="2" placeholder="예) 학교 끝나고 동물 보호소에서 봉사를 한다"></textarea>
+        <textarea id="ft-1-do" name="s1_do" maxlength="500" rows="1" placeholder="예) 학교 끝나고 동물 보호소에서 봉사를 한다"></textarea>
         <label for="ft-1-see">무엇이 보일까?</label>
-        <textarea id="ft-1-see" name="s1_see" maxlength="500" rows="2" placeholder="예) 꼬리를 흔들며 달려오는 강아지들"></textarea>
+        <textarea id="ft-1-see" name="s1_see" maxlength="500" rows="1" placeholder="예) 꼬리를 흔들며 달려오는 강아지들"></textarea>
         <label for="ft-1-hear">무엇이 들릴까?</label>
-        <textarea id="ft-1-hear" name="s1_hear" maxlength="500" rows="2" placeholder="예) 철창 여닫는 소리, 멍멍 짖는 소리"></textarea>
+        <textarea id="ft-1-hear" name="s1_hear" maxlength="500" rows="1" placeholder="예) 철창 여닫는 소리, 멍멍 짖는 소리"></textarea>
         <label for="ft-1-feel">무엇을 느낄까?</label>
-        <textarea id="ft-1-feel" name="s1_feel" maxlength="500" rows="2" placeholder="예) 서툴러서 떨리지만 내일 또 오고 싶다"></textarea>
+        <textarea id="ft-1-feel" name="s1_feel" maxlength="500" rows="1" placeholder="예) 서툴러서 떨리지만 내일 또 오고 싶다"></textarea>
       </section>
       <section class="ft-scene" aria-labelledby="ft-h2">
-        <h3 id="ft-h2">한창 가고 있을 때</h3>
+        <h4 id="ft-h2">한창 가고 있을 때</h4>
         <label for="ft-2-when">언제쯤?</label>
         <input type="text" id="ft-2-when" name="s2_when" maxlength="40" placeholder="예) 대학생">
         <label for="ft-2-do">무엇을 하고 있을까?</label>
-        <textarea id="ft-2-do" name="s2_do" maxlength="500" rows="2" placeholder="예) 밤늦게까지 동물의 몸에 대해 공부한다"></textarea>
+        <textarea id="ft-2-do" name="s2_do" maxlength="500" rows="1" placeholder="예) 밤늦게까지 동물의 몸에 대해 공부한다"></textarea>
         <label for="ft-2-see">무엇이 보일까?</label>
-        <textarea id="ft-2-see" name="s2_see" maxlength="500" rows="2" placeholder="예) 두꺼운 책과 다 식은 컵라면"></textarea>
+        <textarea id="ft-2-see" name="s2_see" maxlength="500" rows="1" placeholder="예) 두꺼운 책과 다 식은 컵라면"></textarea>
         <label for="ft-2-hear">무엇이 들릴까?</label>
-        <textarea id="ft-2-hear" name="s2_hear" maxlength="500" rows="2" placeholder="예) 책장 넘기는 소리, 친구의 &quot;조금만 더 하자&quot;"></textarea>
+        <textarea id="ft-2-hear" name="s2_hear" maxlength="500" rows="1" placeholder="예) 책장 넘기는 소리, 친구의 &quot;조금만 더 하자&quot;"></textarea>
         <label for="ft-2-feel">무엇을 느낄까?</label>
-        <textarea id="ft-2-feel" name="s2_feel" maxlength="500" rows="2" placeholder="예) 지치지만 어제보다 아는 것이 늘어 뿌듯하다"></textarea>
+        <textarea id="ft-2-feel" name="s2_feel" maxlength="500" rows="1" placeholder="예) 지치지만 어제보다 아는 것이 늘어 뿌듯하다"></textarea>
       </section>
       <section class="ft-scene" aria-labelledby="ft-h3">
-        <h3 id="ft-h3">드디어 가지게 된 날</h3>
+        <h4 id="ft-h3">드디어 가지게 된 날</h4>
         <label for="ft-3-when">언제쯤?</label>
         <input type="text" id="ft-3-when" name="s3_when" maxlength="40" placeholder="예) 서른다섯 살">
         <label for="ft-3-do">무엇을 하고 있을까?</label>
-        <textarea id="ft-3-do" name="s3_do" maxlength="500" rows="2" placeholder="예) 우리 병원 문을 처음으로 연다"></textarea>
+        <textarea id="ft-3-do" name="s3_do" maxlength="500" rows="1" placeholder="예) 우리 병원 문을 처음으로 연다"></textarea>
         <label for="ft-3-see">무엇이 보일까?</label>
-        <textarea id="ft-3-see" name="s3_see" maxlength="500" rows="2" placeholder="예) 창밖의 바다와 내 이름이 적힌 간판"></textarea>
+        <textarea id="ft-3-see" name="s3_see" maxlength="500" rows="1" placeholder="예) 창밖의 바다와 내 이름이 적힌 간판"></textarea>
         <label for="ft-3-hear">무엇이 들릴까?</label>
-        <textarea id="ft-3-hear" name="s3_hear" maxlength="500" rows="2" placeholder="예) 파도 소리, 첫 손님의 &quot;잘 부탁드려요&quot;"></textarea>
+        <textarea id="ft-3-hear" name="s3_hear" maxlength="500" rows="1" placeholder="예) 파도 소리, 첫 손님의 &quot;잘 부탁드려요&quot;"></textarea>
         <label for="ft-3-feel">무엇을 느낄까?</label>
-        <textarea id="ft-3-feel" name="s3_feel" maxlength="500" rows="2" placeholder="예) 가슴이 벅차고, 힘들었던 날들이 고맙다"></textarea>
+        <textarea id="ft-3-feel" name="s3_feel" maxlength="500" rows="1" placeholder="예) 가슴이 벅차고, 힘들었던 날들이 고맙다"></textarea>
       </section>
     </div>
   </section>
-  <div class="row ft-end"><button class="btn" type="button" data-send disabled>제출하기</button><span class="ft-state">다 쓰면 선생님께 제출해요. 제출한 뒤에도 고칠 수 있어요.</span></div>
-</form>
-
-<section id="ft-list" hidden>
-  <div class="ft-bar">
-    <select id="ft-year" aria-label="학년도"></select>
-    <select id="ft-class" aria-label="반별로 보기"><option value="">모든 반</option></select>
-    <input type="search" id="ft-search" placeholder="이름·학번 검색" aria-label="이름이나 학번으로 찾기">
-    <button class="btn ghost small" type="button" id="ft-reload">새로고침</button>
-    <span class="ft-state" id="ft-count" role="status"></span>
+  <div class="ft-end">
+    <p class="ft-state" id="ft-state" role="status">불러오는 중이에요…</p>
+    <button class="btn" type="button" id="ft-send">제출하기</button>
+    <button class="btn" type="button" id="ft-edit" hidden>수정</button>
+    <button class="btn ghost" type="button" id="ft-save">임시저장</button>
+    <button class="btn ghost" type="button" id="ft-del" hidden>삭제</button>
+    <button class="btn ghost" type="button" id="ft-print" hidden>인쇄</button>
   </div>
-  <div class="box ft-rows" id="ft-rows"></div>
-</section>
+</form>
+</div>
+
+<div class="box content ft-board" id="ft-board">
+  <div class="ft-bar">
+    <h2>미래 게시판 <span id="ft-count"></span></h2>
+    <label class="ft-check"><input type="checkbox" id="ft-only"> 내 글만 보기</label>
+    <select id="ft-year" aria-label="학년도로 거르기"><option value="">전체 학년도</option></select>
+    <select id="ft-class" aria-label="반별로 보기" data-teacher hidden><option value="">모든 반</option></select>
+    <select id="ft-passed" aria-label="통과로 거르기" data-teacher hidden><option value="">모든 글</option><option value="no">통과 안 한 글</option><option value="yes">통과한 글</option></select>
+    <input type="search" id="ft-search" placeholder="이름·학번 검색" aria-label="이름이나 학번으로 찾기" data-teacher hidden>
+    <select id="ft-sort" aria-label="정렬"><option value="new">최신순</option><option value="like">응원순</option></select>
+    <button class="btn ghost small" type="button" id="ft-all" aria-pressed="false">모두 펼치기</button>
+  </div>
+  <details class="ft-not" id="ft-not" data-teacher hidden><summary></summary><p></p></details>
+  <p class="ft-state" id="ft-msg" role="status">게시판을 불러오는 중이에요…</p>
+  <div class="notes" id="ft-list"></div>
+</div>
+</div>
 <!-- ===== 여기까지 이 페이지 내용 ===== -->
 </main>
 <footer class="foot">이지쌤의 이지한 과학 · 적은 내용은 이 기기의 브라우저에 저장돼요</footer>
 <script src="../assets/common.js?v=22"></script>
-<script src="page.js?v=3"></script>
+<script src="page.js?v=4"></script>
 </body>
 </html>
